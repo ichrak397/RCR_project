@@ -1,0 +1,4 @@
+drug,source_name,tier,url,download_date,terms_of_use,language
+paracetamol,DailyMed,3,https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1d3ad31f-ef4d-45ba-a6e3-13d66b51d1d2,2026-11-13,"label_last_updated=November 12, 2026; voir terms_log.md",en
+ibuprofene,DailyMed,3,https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2f12a20c-4293-d18a-e063-6294a90a3afc,2026-11-13,"label_last_updated=November 12, 2026; voir terms_log.md",en
+amoxicilline,DailyMed,3,https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=26e1d503-ab8b-ca85-e063-6394a90aaae3,2026-11-13,"label_last_updated=November 12, 2026; voir terms_log.md",en

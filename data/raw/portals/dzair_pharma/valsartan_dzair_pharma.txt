@@ -1,0 +1,37 @@
+--- Données pour valsartan extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1325/co-valsartan-ival-160mg-25mg-comprime-pellicule
+
+Titre fiche : CO-VALSARTAN IVAL 160 mg/25 mg comprime pellicule
+
+[Identification]
+DCI (Substance active) : VALSARTAN/HYDROCHLOROTHIAZIDE
+Nom de marque : CO-VALSARTAN IVAL
+N° d'enregistrement : 195/06 E 238/14
+Code produit : 06 E 238
+Code ATC : C09CA03 – valsartan
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE EDQM 10221000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 160MG/25MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : PHARMA IVAL SPA
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2014-11-18
+Date de fin de validité : 2014-11-18
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

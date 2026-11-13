@@ -1,0 +1,37 @@
+--- Données pour céfixime extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/2919/winex-200mg-gelule
+
+Titre fiche : WINEX 200 mg gelule
+
+[Identification]
+DCI (Substance active) : CEFIXIME TRIHYDRATE EXPRIME EN CEFIXIME ANHYDRE
+Nom de marque : WINEX
+N° d'enregistrement : 173/13 B 201/07/17
+Code produit : 13 B 201
+Code ATC : J01DD08 – céfixime
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : GELULE EDQM 10210000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 200MG UCUM mg
+Conditionnement : B/08
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : TABUK ALGERIE
+Pays d'origine : 🇸🇦 ARABIE SAOUDITE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2007-04-30
+Date de fin de validité : 2017-06-21
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

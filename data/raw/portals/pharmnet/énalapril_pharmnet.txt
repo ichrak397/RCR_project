@@ -1,0 +1,16 @@
+--- Données pour énalapril extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-155-enalapril-20mg-comprime-secable-b-20
+
+Nom commercial : Enalapril comp. 20MG boîte de 28
+Molécule (DCI) : ENALAPRIL MALEATE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Tedec Meiji
+Conditionnement : B/28
+Code d'enregistrement : 038/06 E 060/97
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

@@ -1,0 +1,16 @@
+--- Données pour clarithromycine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-821-clarithromycine-ns-500mg-comprime-pellicule-b-14
+
+Nom commercial : Clarithromycine Ns comprime pellicule 500MG boîte de 14
+Molécule (DCI) : CLARITHROMYCINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Pharmidal Ns
+Conditionnement : B/14
+Code d'enregistrement : 318/13 E 215/24
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

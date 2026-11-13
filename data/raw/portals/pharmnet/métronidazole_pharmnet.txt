@@ -1,0 +1,16 @@
+--- Données pour métronidazole extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-861-metronidazole-beker-250mg-gelule-b-30
+
+Nom commercial : Metronidazole Beker gelule 250MG boîte de 30
+Molécule (DCI) : METRONIDAZOLE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Laboratoires Beker
+Conditionnement : B/30
+Code d'enregistrement : 447/13 F 039/15/25
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

@@ -1,0 +1,39 @@
+--- Données pour méloxicam extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/538/melox-15mg-comprime
+
+Titre fiche : MELOX 15 mg comprime
+
+[Identification]
+DCI (Substance active) : MELOXICAM
+Nom de marque : MELOX
+N° d'enregistrement : 178/04 B 058/09/16
+Code produit : 04 B 058
+Code ATC : M01AC06 – méloxicam
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME EDQM 10219000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 15MG UCUM mg
+Conditionnement : B/10 ET B/100
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : MEDOCHEMIE LTD
+Pays d'origine : 🇨🇾 CHYPRE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2009-12-06
+Date de fin de validité : 2017-03-12
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+[Observations]
+
+Prix public (PPA) : Prix non disponible

@@ -1,0 +1,16 @@
+--- Données pour ciprofloxacine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-389-ciprofloxacine-beker-750mg-comprime-pellicule-b-10
+
+Nom commercial : Ciprofloxacine Beker comprime pellicule 750MG boîte de 10
+Molécule (DCI) : CIPROFLOXACINE CHLORHYDRATE EXPRIME EN CIPROFLOXACINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Laboratoires Beker
+Conditionnement : B/10
+Code d'enregistrement : 447/13 K 254/13
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

@@ -1,0 +1,16 @@
+--- Données pour aténolol extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1002865-atenolol-biogaran-50mg-comp-sec-b-30
+
+Nom commercial : Atenolol Biogaran comp.sec. 50MG boîte de 30
+Molécule (DCI) : ATENOLOL
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Biogaran
+Conditionnement : B/30
+Code d'enregistrement : 295/06 F 149/05
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

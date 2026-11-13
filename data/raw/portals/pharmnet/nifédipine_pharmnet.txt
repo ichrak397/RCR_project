@@ -1,0 +1,16 @@
+--- Données pour nifédipine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1005492-nifedipine-ratiopharm-10mg-caps-b-30
+
+Nom commercial : Nifedipine-Ratiopharm caps. 10MG boîte de 30
+Molécule (DCI) : NIFEDIPINE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Lafon Ratiopharm
+Conditionnement : B/30
+Code d'enregistrement : 081/06 B 017/98
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

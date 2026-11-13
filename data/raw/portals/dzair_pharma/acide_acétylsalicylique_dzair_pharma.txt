@@ -1,0 +1,36 @@
+--- Données pour acide acétylsalicylique extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/2596/aspirine-cardio-100mg-gelule
+
+Titre fiche : ASPIRINE CARDIO 100 mg gelule
+
+[Identification]
+DCI (Substance active) : ACIDE ACETYLSALICYLIQUE
+Nom de marque : ASPIRINE CARDIO
+N° d'enregistrement : 263/12 A 131/07/24
+Code produit : 12 A 131
+Code ATC : A01AD05 – acide acétylsalicylique
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : GELULE EDQM 10210000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 100MG UCUM mg
+Conditionnement : B/30 ET B/90
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : BIOPHARM
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2007-11-04
+Date de fin de validité : 2025-07-30
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

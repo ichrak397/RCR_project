@@ -1,0 +1,16 @@
+--- Données pour clindamycine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-768-clindacin-150mg-gles-b-16
+
+Nom commercial : Clindacin gles. 150MG boîte de 16
+Molécule (DCI) : CLINDAMYCINE CHLORHYDRATE EXPRIME EN CLINDAMYCINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : United Pharmaceutical Manufacturing (Upm)
+Conditionnement : B/16
+Code d'enregistrement : 174/13 D 025/98
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

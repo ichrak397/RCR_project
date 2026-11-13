@@ -1,0 +1,36 @@
+--- Données pour énalapril extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1089/enalapril-mylan-5mg-comprime-secable
+
+Titre fiche : ENALAPRIL MYLAN 5 mg comprime secable
+
+[Identification]
+DCI (Substance active) : ENALAPRIL MALEATE
+Nom de marque : ENALAPRIL MYLAN
+N° d'enregistrement : 450/06 E 059/06/12
+Code produit : 06 E 059
+Code ATC : C09AA02 – énalapril
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME SECABLE EDQM 10219000 ⊂
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 5MG UCUM mg
+Conditionnement : B/28
+Liste : LISTE I
+Prescription : HOP
+
+[Fabricant]
+Laboratoire : MYLAN SAS
+Pays d'origine : 🇫🇷 FRANCE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2006-08-05
+Date de fin de validité : 2012-12-05
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

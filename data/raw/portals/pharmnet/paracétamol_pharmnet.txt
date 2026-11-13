@@ -1,0 +1,16 @@
+--- Données pour paracétamol extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-4141-paracetamol-physiopharm-500mg-comprime-b-20
+
+Nom commercial : Paracetamol Physiopharm comprime 500MG boîte de 20
+Molécule (DCI) : PARACETAMOL
+Classe pharmacologique : Antalgiques & Antipyrétiques
+Laboratoire : Physiopharm Laboratoires
+Conditionnement : B/20
+Code d'enregistrement : 462/03 B 005/15
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

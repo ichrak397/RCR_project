@@ -1,0 +1,16 @@
+--- Données pour nébivolol extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001230-temerit-5mg-comprime-quadri-secable-b-30
+
+Nom commercial : Temerit comprime quadri-secable 5MG boîte de 30
+Molécule (DCI) : NEBIVOLOL CHLORHYDRATE (NEBIVOLOL)
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Menarini International Operations Luxembourg Sa
+Conditionnement : B/30
+Code d'enregistrement : 203/06 F 273/09/17
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 600,00
+Tarif de référence : Remb.

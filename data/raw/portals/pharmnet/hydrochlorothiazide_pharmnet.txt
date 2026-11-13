@@ -1,0 +1,16 @@
+--- Données pour hydrochlorothiazide extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-3135-enalapril-hydrochlorothiazide-mylan-20mg-12-5mg-comprime-secable-b-30
+
+Nom commercial : Enalapril/Hydrochlorothiazide Mylan comprime secable 20MG**/12,5MG boîte de 30
+Molécule (DCI) : ENALAPRIL MALEATE/HYDROCHLOROTHIAZIDE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Mylan Sas
+Conditionnement : B/30
+Code d'enregistrement : 450/06 E 222/06
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

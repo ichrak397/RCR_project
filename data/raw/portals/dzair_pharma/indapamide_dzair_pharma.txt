@@ -1,0 +1,37 @@
+--- Données pour indapamide extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1593/indapamide-beker-lp-1-5mg-comprime-pellicule-a-liberation-prolongee
+
+Titre fiche : INDAPAMIDE BEKER LP 1,5 mg comprime pellicule a liberation prolongee
+
+[Identification]
+DCI (Substance active) : INDAPAMIDE
+Nom de marque : INDAPAMIDE BEKER LP
+N° d'enregistrement : 447/06 H 163/14/24
+Code produit : 06 H 163
+Code ATC : C03BA11 – indapamide
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE A LIBERATION PROLONGEE EDQM 10226000 ⊂
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 1,5MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE II
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES BEKER
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2014-04-28
+Date de fin de validité : 2024-07-30
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

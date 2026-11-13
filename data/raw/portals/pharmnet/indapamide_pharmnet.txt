@@ -1,0 +1,16 @@
+--- Données pour indapamide extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1488-indapamide-beker-lp-1-5mg-comprime-pellicule-a-liberation-prolongee-b-30
+
+Nom commercial : Indapamide Beker Lp comprime pellicule a liberation prolongee 1,5MG boîte de 30
+Molécule (DCI) : INDAPAMIDE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Laboratoires Beker
+Conditionnement : B/30
+Code d'enregistrement : 447/06 H 163/14/24
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 598,00
+Tarif de référence : Remb.

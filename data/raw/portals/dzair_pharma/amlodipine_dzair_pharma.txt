@@ -1,0 +1,37 @@
+--- Données pour amlodipine extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1021/amlodipine-beker-5mg-gelule
+
+Titre fiche : AMLODIPINE BEKER 5 mg gelule
+
+[Identification]
+DCI (Substance active) : AMLODIPINE BESILATE EXPRIME EN AMLODIPINE
+Nom de marque : AMLODIPINE BEKER
+N° d'enregistrement : 447/06 B 123/14/24
+Code produit : 06 B 123
+Code ATC : C08CA01 – amlodipine
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : GELULE EDQM 10210000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 5MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES BEKER
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2014-06-15
+Date de fin de validité : 2024-06-24
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

@@ -1,0 +1,16 @@
+--- Données pour méthyldopa extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-161-aldomet-250mg-comprime-pellicule-b-30
+
+Nom commercial : Aldomet comprime pellicule 250MG boîte de 30
+Molécule (DCI) : METHYLDOPA ANHYDRE SOUS FORME SESQUIHYDRATEE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Laboratoires Merinal
+Conditionnement : B/30
+Code d'enregistrement : 268/06 E 061/99/21
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

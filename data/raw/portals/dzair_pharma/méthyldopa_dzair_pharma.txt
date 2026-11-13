@@ -1,0 +1,36 @@
+--- Données pour méthyldopa extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1091/aldomet-250mg-comprime-pellicule
+
+Titre fiche : ALDOMET 250 mg comprime pellicule
+
+[Identification]
+DCI (Substance active) : METHYLDOPA ANHYDRE SOUS FORME SESQUIHYDRATEE
+Nom de marque : ALDOMET
+N° d'enregistrement : 268/06 E 061/99/21
+Code produit : 06 E 061
+Type de produit : Référence étrangère
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE EDQM 10221000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 250MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES MERINAL
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1999-01-16
+Date de fin de validité : 2024-06-30
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

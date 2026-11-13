@@ -1,0 +1,36 @@
+--- Données pour gentamicine extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/4549/gentamicine-chauvin-o-3-0-003-pommade-ophtalmique
+
+Titre fiche : GENTAMICINE CHAUVIN O,3% 0,003 pommade ophtalmique
+
+[Identification]
+DCI (Substance active) : GENTAMICINE (SOUS FORME DE SULFATE)
+Nom de marque : GENTAMICINE CHAUVIN O,3%
+N° d'enregistrement : 096/17 D 021/98
+Code produit : 17 D 021
+Code ATC : D06AX07 – gentamicine
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : POMMADE OPHTALMIQUE EDQM 10603000
+Voie d'administration : Voie ophtalmique EDQM 20051000
+Méthode d'administration : Application EDQM 0005
+Dosage : 0,003 UCUM %
+Conditionnement : T/5G
+Liste : LISTE I
+Prescription : HOP
+
+[Fabricant]
+Laboratoire : CHAUVIN S.A.
+Pays d'origine : 🇫🇷 FRANCE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1998-04-27
+Date de fin de validité : 1998-04-27
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

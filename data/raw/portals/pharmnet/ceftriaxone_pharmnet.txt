@@ -1,0 +1,16 @@
+--- Données pour ceftriaxone extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1000812-triaxone-200mg-comprime-secable-b-30
+
+Nom commercial : Triaxone comprime secable 200MG boîte de 30
+Molécule (DCI) : AMIODARONE CHLORHYDRATE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Pharmalliance
+Conditionnement : B/30
+Code d'enregistrement : 035/06 D 041/15/22
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

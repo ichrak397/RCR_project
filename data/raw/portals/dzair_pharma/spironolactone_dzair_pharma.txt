@@ -1,0 +1,37 @@
+--- Données pour spironolactone extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1587/aldactone-75mg-comprime-pellicule-secable
+
+Titre fiche : ALDACTONE 75 mg comprime pellicule secable
+
+[Identification]
+DCI (Substance active) : SPIRONOLACTONE MICRONISEE
+Nom de marque : ALDACTONE
+N° d'enregistrement : 045/06 H 095/97/16
+Code produit : 06 H 095
+Code ATC : C03DA01 – spironolactone
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE SECABLE EDQM 10221000 ⊂
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 75MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE II
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : PFIZER HOLDING FRANCE
+Pays d'origine : 🇫🇷 FRANCE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1997-08-26
+Date de fin de validité : 2017-03-12
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

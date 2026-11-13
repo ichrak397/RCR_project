@@ -1,0 +1,16 @@
+--- Données pour diclofénac extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001935-diclofenac-50mg-comp-b-30
+
+Nom commercial : Diclofenac comp. 50MG boîte de 30
+Molécule (DCI) : DICLOFENAC SODIQUE
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Ecobi
+Conditionnement : B/30
+Code d'enregistrement : 066/04 B 006/00
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

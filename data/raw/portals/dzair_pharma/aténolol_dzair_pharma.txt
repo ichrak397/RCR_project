@@ -1,0 +1,37 @@
+--- Données pour aténolol extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1505/tenormed-100mg-comprime-secable
+
+Titre fiche : TENORMED 100 mg comprime secable
+
+[Identification]
+DCI (Substance active) : ATENOLOL
+Nom de marque : TENORMED
+N° d'enregistrement : 097/06 F 069/19
+Code produit : 06 F 069
+Code ATC : C07AB03 – aténolol
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME SECABLE EDQM 10219000 ⊂
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 100MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 60 MOIS
+
+[Fabricant]
+Laboratoire : SANAMED
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2019-04-15
+Date de fin de validité : 2023-02-14
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

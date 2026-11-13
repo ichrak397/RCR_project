@@ -1,0 +1,16 @@
+--- Données pour valsartan extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-3171-co-valsartan-ival-160mg-25mg-comprime-pellicule-b-30
+
+Nom commercial : Co-Valsartan Ival comprime pellicule 160MG/25MG boîte de 30
+Molécule (DCI) : VALSARTAN/HYDROCHLOROTHIAZIDE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Pharma Ival Spa
+Conditionnement : B/30
+Code d'enregistrement : 195/06 E 238/14
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 2 190,00
+Tarif de référence : Remb.

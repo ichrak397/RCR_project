@@ -1,0 +1,16 @@
+--- Données pour périndopril extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001988-perindopril-beker-8mg-comprime-b-30
+
+Nom commercial : Perindopril Beker comprime 8MG boîte de 30
+Molécule (DCI) : PERINDOPRIL TER-BUTYLAMINE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Laboratoires Beker
+Conditionnement : B/30
+Code d'enregistrement : 447/06 E 246/12/23
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

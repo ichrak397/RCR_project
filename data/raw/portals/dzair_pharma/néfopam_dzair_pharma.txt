@@ -1,0 +1,38 @@
+--- Données pour néfopam extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/361/antapam-20mg-2ml-solution-injectable-iv-im
+
+Titre fiche : ANTAPAM 20 mg/2 ml solution injectable iv /im
+
+[Identification]
+DCI (Substance active) : CHLORHYDRATE DE NEFOPAM
+Nom de marque : ANTAPAM
+N° d'enregistrement : 433/03 H 112/22
+Code produit : 03 H 112
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : SOLUTION INJECTABLE IV /IM EDQM 11201000
+Voie d'administration : Voie intraveineuse EDQM 20045000 · Voie intramusculaire EDQM 20035000
+Méthode d'administration : Injection EDQM 0011
+Dosage : 20MG/2ML UCUM mg UCUM mL
+Conditionnement : B/05AMP DE 2ML+B/50AMP DE 2ML
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LES LABORATOIRES FRATER RAZES
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2022-07-14
+Date de fin de validité : 2022-11-28
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+[Observations]
+
+Prix public (PPA) : Prix non disponible

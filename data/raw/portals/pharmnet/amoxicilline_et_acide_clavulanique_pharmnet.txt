@@ -1,0 +1,16 @@
+--- Données pour amoxicilline + acide clavulanique extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-309-amoxicilline-eg-1g-comprime-dispersible-b-14
+
+Nom commercial : Amoxicilline Eg comprime dispersible 1G boîte de 14
+Molécule (DCI) : AMOXICILLINE TRIHYDRATEE EXPRIME EN AMOXICILLINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Hupp Pharma
+Conditionnement : B/14
+Code d'enregistrement : 380/13 G 230/03/14
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

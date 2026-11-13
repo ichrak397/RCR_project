@@ -1,0 +1,38 @@
+--- Données pour cotrimoxazole (sulfaméthoxazole + triméthoprime) extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/3218/cotrimoxal-400mg-80mg-comprime
+
+Titre fiche : COTRIMOXAL 400 mg/80 mg comprime
+
+[Identification]
+DCI (Substance active) : SULFAMETHOXAZOLE/TRIMETHOPRIME
+Nom de marque : COTRIMOXAL
+N° d'enregistrement : 039/13 M 092/99/18
+Code produit : 13 M 092
+Code ATC : J01EC01 – sulfaméthoxazole
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME EDQM 10219000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 400MG/80MG UCUM mg
+Criticité : Critique
+Conditionnement : B/20
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : SOCIETE PHARMACEUTIQUE ALGERIENNE SOPHAL
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1999-07-13
+Date de fin de validité : 2018-05-30
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

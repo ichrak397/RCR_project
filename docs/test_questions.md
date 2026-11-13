@@ -1,6 +1,6 @@
 # Questions de test — Semaine 1
 
-> Rédigées par : Person 4
+> Rédigées par : Person 1
 > Vérifiées par : Person 1
 > Date : 2026-11-XX
 > Usage : baseline Gemini seul (sans documents) — Person 5

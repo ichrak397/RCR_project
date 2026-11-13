@@ -1,120 +1,78 @@
---- Page 1 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-1
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 1. Dénomination du médicament :
-
 1.1. Dénomination commerciale, dosage et forme pharmaceutique
 CEBREX 100 mg, gélule.
-
 1.2. Dénomination commune internationale (DCI)
 Célécoxib
-
 2. Composition qualitative et quantitative :
-
 2.1. Description générale
 CEBREX 100 mg, boite de 20 et de 30 gélules.
-
 2.2. Formule centésimale
 Composition …………………………………………………………………………….Pour une gélule.
 Célécoxib........................................................................................................................ 100 mg.
-
 Excipient à effet notoire :
 Chaque gélule de CEBREX 100 mg contient 149,7 mg de lactose monohydraté.
 Pour la liste complète des excipients, voir rubrique 6.1.
-
 3. Forme pharmaceutique
 Gélule.
 Gélules blanches opaques présentant sur le corps 100 en noir.
-
 4. Données cliniques :
-
 4.1. Indications thérapeutiques
-
 CEBREX est indiqué chez l’adulte dans le soulagement des symptômes dans le traitement de l’arthrose,
 de la polyarthrite rhumatoïde et de la spondylarthrite ankylosante.
 La décision de prescrire un inhibiteur sélectif de la cyclo-oxygénase-2 (COX-2) doit être basée sur
 l’évaluation de l’ensemble des risques spécifiques à chaque patient (voir rubriques 4.3 et 4.4).
-
 4.2. Posologie et mode d’administration
-
 Posologie
-
 En raison de l’augmentation possible des risques cardiovasculaires (CV) du célécoxib en fonction de la
 dose et de la durée de traitement, ce médicament doit être prescrit à la dose minimale journalière efficace
 pendant la période la plus courte possible. La nécessité du traitement symptomatique et son efficacité
 
---- Page 2 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-2
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 thérapeutique pour le patient devront être réévaluées périodiquement, en particulier chez les patients
 atteints d’arthrose (voir rubriques 4.3, 4.4, 4.8 et 5.1).
-
 Arthrose
 La dose journalière usuelle recommandée est de 200 mg, répartie en une ou deux prises. Chez certains
 patients dont les symptômes sont insuffisamment soulagés, l’augmentation de la dose à 200 mg deux fois
 par jour peut accroître l’efficacité. En l’absence d’amélioration du bénéfice thérapeutique après 2
 semaines, d’autres options thérapeutiques doivent être envisagées.
-
 Polyarthrite rhumatoïde
 La dose initiale journalière recommandée est de 200 mg, répartie en 2 prises.
 Si nécessaire, la dose peut être augmentée ultérieurement à 200 mg deux fois par jour. En l’absence
 d’amélioration du bénéfice thérapeutique après 2 semaines, d’autres options thérapeutiques doivent être
 envisagées.
-
 Spondylarthrite ankylosante
 La dose journalière recommandée est de 200 mg, répartie en une ou deux prises. Pour un petit nombre de
 patients dont les symptômes sont insuffisamment soulagés, l’augmentation de la dose à 400 mg répartie
 en une ou deux prises peut accroître l’efficacité. En l’absence d’amélioration du bénéfice thérapeutique
 après 2 semaines, d’autres options thérapeutiques doivent être envisagées.
-
 La dose journalière maximale recommandée pour toutes les indications est de 400 mg.
-
 Populations particulières
 Personnes âgées
 Comme pour tout patient, le traitement sera débuté à 200 mg par jour.
 Si nécessaire, la dose peut être augmentée ultérieurement à 200 mg deux fois par jour. Une attention
 particulière doit être portée aux sujets âgés de poids corporel inférieur à 50 kg (voir rubriques 4.4 et 5.2).
-
 Population pédiatrique
 Le célécoxib n’est pas indiqué chez l’enfant.
-
 Métaboliseurs lents du CYP2C9
 Le risque d’effets indésirables dose-dépendants étant plus élevé, il convient d’administrer avec précaution
 le célécoxib aux patients connus ou suspectés être des métaboliseurs lents du CYP2C9, sur la base du
 génotypage ou des antécédents/expériences antérieurs avec d’autres substrats du CYP2C9. Une réduction
 de la dose, à la moitié de la dose la plus faible recommandée, est à envisager (voir rubrique 5.2).
-
 Insuffisance hépatique
 Chez les patients atteints d’insuffisance hépatique modérée avérée avec une albumine sérique comprise
 entre 25 et 35 g/l, le traitement doit être initié à la moitié de la dose recommandée. L’expérience chez ce
 type de patients se limite à celle des patients cirrhotiques (voir rubriques 4.3, 4.4 et 5.2).
-
 Insuffisance rénale
-
---- Page 3 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-3
 
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 L’expérience avec le célécoxib chez les patients atteints d’insuffisance rénale légère à modérée étant
 limitée, ces patients devront être traités avec précaution (voir rubriques 4.3, 4.4 et 5.2).
-
 Mode d'administration
 Voie orale.
-
 CEBREX peut être pris pendant ou en dehors des repas. Les patients qui ont des difficultés à avaler les
 gélules peuvent ajouter le contenu de la gélule de célécoxib à de la compote de pommes, du riz au lait, du
 yaourt ou de la purée de banane. Pour cela, l’intégralité du contenu de la gélule doit être soigneusement
@@ -123,9 +81,7 @@ froids ou à température ambiante et être ingéré immédiatement avec 240 ml 
 sur la compote de pommes, le riz au lait ou le yaourt, le contenu de la gélule reste stable pendant 6 heures
 placé au réfrigérateur (entre 2 et 8 °C). Si le contenu de la gélule est saupoudré sur de la purée de banane,
 il ne doit pas être mis au réfrigérateur et doit être immédiatement ingéré.
-
 4.3. Contre-indications
-
 • Hypersensibilité à la substance active ou à l'un des excipients mentionnés à la rubrique 6.1.
 • Hypersensibilité connue aux sulfamides.
 • Ulcère peptique évolutif ou saignement gastro-intestinal (GI).
@@ -143,9 +99,7 @@ exclu.
 • Insuffisance cardiaque congestive (NYHA II-IV).
 • Cardiopathie ischémique avérée, artériopathie périphérique et/ou antécédent d’accident vasculaire
 cérébral (y compris l’accident ischémique transitoire).
-
 4.4. Mises en garde spéciales et précautions d’emploi
-
 Effets gastro-intestinaux (GI)
 Des complications gastro-intestinales hautes et basses (perforations, ulcères ou hémorragies [PUH]),
 dont certaines d’issue fatale, ont été observées chez des patients traités par célécoxib.
@@ -153,14 +107,8 @@ La prudence sera de rigueur chez les patients les plus à risque de développer 
 intestinale avec les AINS :
 • Les sujets âgés,
 
---- Page 4 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-4
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 • Les patients également traités par d'autres AINS, ou par des médicaments antiplaquettaires (tel
 que l'acide acétylsalicylique), ou par des glucocorticoïdes de façon concomitante,
 • Les patients consommant de l’alcool,
@@ -171,13 +119,9 @@ acétylsalicylique (même à de faibles posologies).
 Une différence significative au niveau de la tolérance gastro-intestinale entre l’association inhibiteurs
 sélectifs de la COX-2 et acide acétylsalicylique comparée à l’association AINS et acide
 acétylsalicylique n’a pas été démontrée dans les essais cliniques à long terme (voir rubrique 5.1).
-
 Utilisation concomitante d’AINS
-
 L’utilisation concomitante de célécoxib et d’un AINS autre que l’aspirine doit être évitée.
-
 Effets cardio-vasculaires
-
 En comparaison au placebo, une augmentation du nombre d’événements cardiovasculaires (CV)
 graves, principalement des infarctus du myocarde, a été observée dans une étude au long cours chez
 les patients présentant des polypes adénomateux sporadiques traités par le célécoxib à des doses de
@@ -198,36 +142,24 @@ En raison de leur absence d'effets anti-plaquettaires, les inhibiteurs sélectif
 se substituer à l'acide acétylsalicylique dans la prévention des maladies cardiovasculaires
 thromboemboliques. Par conséquent, les traitements antiagrégants plaquettaires ne doivent pas être
 arrêtés (voir rubrique 5.1).
-
 Rétention hydrique et œdèmes
-
 Comme avec d’autres médicaments connus pour inhiber la synthèse des prostaglandines, une rétention
 hydrique et des œdèmes ont été observés chez des patients traités par le célécoxib. Par conséquent le
 célécoxib devra être administré avec précaution chez les patients présentant des antécédents
 d’insuffisance cardiaque, de dysfonction ventriculaire gauche ou d’hypertension artérielle et chez les
 patients avec des œdèmes pré-existants quelle qu’en soit l’origine car l’inhibition des prostaglandines
 
---- Page 5 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-5
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 peut entraîner une détérioration de la fonction rénale et une rétention hydrique. Des précautions seront
 également nécessaires chez les patients traités par des diurétiques ou présentant un risque
 d’hypovolémie.
-
 Hypertension
-
 Comme tous les AINS, le célécoxib peut entraîner une hypertension ou aggraver une hypertension
 préexistante, augmentant ainsi l’incidence d’évènements cardio-vasculaires. Une surveillance étroite
 de la pression artérielle au début du traitement par célécoxib puis au cours du traitement doit donc être
 effectuée.
-
 Effets rénaux et hépatiques
-
 L’existence d’une altération de la fonction rénale ou hépatique, et particulièrement d’un
 dysfonctionnement cardiaque, est plus probable chez les sujets âgés. Par conséquent, une surveillance
 médicale appropriée doit être assurée.
@@ -245,28 +177,17 @@ survenue était rapporté, la plupart des réactions hépatiques graves sont app
 le début du traitement (voir rubrique 4.8).
 Au cours du traitement, des mesures appropriées seront prises et l’arrêt du traitement par célécoxib
 doit être envisagé s’il existe une quelconque détérioration fonctionnelle des organes sus mentionnés.
-
 Inhibition du CYP2D6
-
 Le célécoxib inhibe le CYP2D6. Même s'il n'est pas un puissant inhibiteur de cette enzyme, une
 diminution de la posologie peut être nécessaire pour les médicaments dont la dose est adaptée pour
 chaque patient et qui sont métabolisés par le CYP2D6 (voir rubrique 4.5).
-
 Métaboliseurs lents du CYP2C9
-
 Les patients connus pour être des métaboliseurs lents du CYP2C9 doivent être traités avec précaution
 (voir rubrique 5.2).
-
 Réactions cutanées et réactions d’hypersensibilité systémique
-
---- Page 6 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-6
 
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Des réactions cutanées graves, dont certaines d’issue fatale, incluant la dermatite exfoliative, le
 syndrome de Stevens-Johnson et la nécrolyse épidermique toxique (syndrome de Lyell), ont été très
 rarement rapportées en association avec l’utilisation de célécoxib (voir rubrique 4.8). Le risque de
@@ -279,13 +200,9 @@ patients présentant des antécédents d’allergie aux sulfamides ou à tout au
 présenter un risque accru de réactions cutanées graves ou d’hypersensibilité (voir rubrique 4.3). Le
 célécoxib doit être arrêté dès les premiers signes de rash cutané, de lésions des muqueuses ou de tout
 autre signe d’hypersensibilité.
-
 Effets généraux
-
 Le célécoxib peut masquer une fièvre et d'autres signes d'inflammation.
-
 Utilisation avec des anticoagulants oraux
-
 Chez des patients traités conjointement par warfarine, des hémorragies graves, dont certaines d’issue
 fatale, ont été rapportées. Un temps de prothrombine (INR) augmenté a été rapporté avec des
 traitements concomitants. Il devra donc être étroitement surveillé chez les patients recevant de la
@@ -295,30 +212,18 @@ L’utilisation concomitante d’anticoagulants et d’AINS est susceptible d’
 d’hémorragie. La prudence sera de rigueur en cas de co-administration du célécoxib avec la warfarine
 ou d’autres anticoagulants oraux, y compris avec les nouveaux anticoagulants (par exemple : apixaban,
 dabigatran et rivaroxaban).
-
 Excipients
-
 Les gélules de CEBREX 100 mg contient 149,7 mg du lactose. Les patients présentant une intolérance
 au galactose, un déficit total en lactase ou un syndrome de malabsorption du glucose et du galactose
 (maladies héréditaires rares) ne doivent pas prendre ce médicament.
-
 Ce médicament contient moins de 1 mmol (23 mg) de sodium par gélule, c’est-à-dire qu’il est
 essentiellement « sans sodium ».
-
 4.5. Interactions avec d’autres médicaments et autres formes d’interactions
-
 Interactions pharmacodynamiques
-
 Anticoagulants
-
---- Page 7 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-7
 
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 L’activité anti-coagulante devra être contrôlée chez les patients prenant de la warfarine ou des produits
 similaires, particulièrement dans les premiers jours qui suivront l’initiation ou la modification de la
 posologie de célécoxib car ces patients ont un risque augmenté de complications hémorragiques. Pour
@@ -328,9 +233,7 @@ traitement par célécoxib ou lors d’un changement de la posologie du céléco
 hémorragies, dont certaines d’issue fatale, associées à un allongement du taux de prothrombine et de
 l’INR ont été observées chez des patients, notamment chez des sujets âgés, recevant de façon
 concomitante du célécoxib et de la warfarine.
-
 Anti-hypertenseurs
-
 Les AINS peuvent réduire les effets des médicaments anti-hypertenseurs, dont les IEC, les
 antagonistes des récepteurs de l’angiotensine II, les diurétiques et les bêta-bloquants. Comme pour les
 AINS, le risque d’insuffisance rénale aiguë, généralement réversible, peut être augmenté chez certains
@@ -350,35 +253,22 @@ lors de la visite clinique finale contre 27 % des patients traités par placebo 
 répondeurs, les sujets dont la pression artérielle diastolique mesurée au tensiomètre > 90 mmHg ou
 dont l’augmentation de la pression artérielle diastolique était de plus de 10 % comparativement à
 l’inclusion), cette différence était statistiquement significative.
-
 Ciclosporine et tacrolimus
-
 L’administration conjointe des AINS avec la ciclosporine ou le tacrolimus peut augmenter la
 néphrotoxicité de la ciclosporine ou du tacrolimus, respectivement. La fonction rénale devra être
 surveillée en cas d’association du célécoxib avec l’un de ces médicaments.
-
 Acide acétylsalicylique
-
 Le célécoxib peut être utilisé en association avec une faible dose d’acide acétylsalicylique mais ne
 peut se substituer à l’acide acétylsalicylique dans le cadre de la prévention CV. Dans les études
 soumises, comme avec d’autres AINS, un risque augmenté d’ulcération gastro-intestinale ou d’autres
 complications gastro-intestinales a été mis en évidence lors de l’administration concomitante de faibles
 doses d’acide acétylsalicylique, en comparaison à l’utilisation de célécoxib seul (voir rubrique 5.1).
 
---- Page 8 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-8
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Interactions pharmacocinétiques
-
 Effets du célécoxib sur les autres médicaments
-
 Inhibition du CYP2D6
-
 Le célécoxib est un inhibiteur du cytochrome CYP2D6. Les concentrations plasmatiques des
 médicaments substrats de cette enzyme peuvent être augmentées en cas d’association avec le
 célécoxib. Les médicaments métabolisés par le CYP2D6 sont, par exemple, les antidépresseurs
@@ -390,55 +280,37 @@ L’administration concomitante de 200 mg de célécoxib deux fois par jour a ab
 plasmatiques multipliées par 2,6 et 1,5 de dextrométhorphane et de métoprolol (substrats du CYP2D6),
 respectivement. Ces augmentations sont dues à l’inhibition du métabolisme des substrats du CYP2D6
 par le célécoxib.
-
 Inhibition du CYP2C19
-
 Des études in vitro ont montré que le célécoxib était susceptible d’inhiber le métabolisme catalysé par
 le cytochrome CYP2C19. La significativité clinique de cette observation in vitro n’est pas connue. Les
 médicaments métabolisés par le CYP2C19 sont, par exemple, le diazépam, le citalopram et
 l’imipramine.
-
 Méthotrexate
-
 Chez les patients souffrant de polyarthrite rhumatoïde, le célécoxib n’a pas d’effet statistiquement
 significatif sur les paramètres pharmacocinétiques (clairance plasmatique ou rénale) du méthotrexate
 (aux doses utilisées en rhumatologie). Toutefois, une surveillance adéquate de la toxicité du
 méthotrexate devra être envisagée lors de l’association de ces deux médicaments.
-
 Lithium
-
 Chez le sujet sain, l’administration concomitante de 200 mg, deux fois par jour, de célécoxib et 450
 mg, deux fois par jour, de lithium a entraîné une augmentation moyenne de 16% du Cmax et de 18%
 de l’aire sous la courbe (ASC) du lithium. Par conséquent, les patients traités par le lithium devront
 être étroitement surveillés lors de l’introduction ou de l’arrêt du célécoxib.
-
 Contraceptifs oraux
-
 Lors d’une étude d’interactions, le célécoxib n’a pas eu d’effets cliniquement significatifs sur les
 paramètres pharmacocinétiques de contraceptifs oraux (1 mg noréthistérone/ 35 µg éthinylestradiol).
 Glibenclamide/tolbutamide
 
---- Page 9 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-9
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Le célécoxib n’affecte pas les paramètres pharmacocinétiques du tolbutamide (substrat du CYP2C9)
 ou du glibenclamide de façon cliniquement significative.
 Effet des autres médicaments sur le célécoxib
-
 Métaboliseurs lents du CYP2C9
-
 Chez les sujets métaboliseurs lents du CYP2C9, présentant une exposition systémique accrue au
 célécoxib, un traitement concomitant par des inhibiteurs du CYP2C9, tels que le fluconazole, pourrait
 encore accroître l’exposition au célécoxib. Il convient d’éviter de telles associations chez les
 métaboliseurs lents connus du CYP2C9 (voir rubriques 4.2 et 5.2).
-
 Inhibiteurs et inducteurs du CYP2C9
-
 Le célécoxib étant principalement métabolisé par le cytochrome CYP2C9, il devra être utilisé à la
 moitié de la dose recommandée chez les patients traités par le fluconazole. L’utilisation concomitante
 d’une dose unique de 200 mg de célécoxib et de 200 mg, une fois par jour, de fluconazole, inhibiteur
@@ -446,20 +318,13 @@ puissant du CYP2C9, a résulté en une augmentation moyenne du Cmax de 60% et de
 du célécoxib. L’utilisation concomitante avec des inducteurs du CYP2C9 tels que la rifampicine, la
 carbamazépine, ou les barbituriques peut entraîner une réduction des concentrations plasmatiques du
 célécoxib.
-
 Kétoconazole et antiacides
-
 Il n’a pas été observé de modification des paramètres pharmacocinétiques du célécoxib avec le
 kétoconazole ou les antiacides.
-
 Population pédiatrique
-
 Les études d’interaction n’ont été réalisées que chez l’adulte.
-
 4.6. Fertilité, grossesse et allaitement
-
 Grossesse
-
 Les études réalisées chez l’animal (rats et lapins) ont mis en évidence une toxicité sur les fonctions
 de reproduction incluant des malformations (voir rubriques 4.3 et 5.3). L’inhibition de la synthèse des
 prostaglandines pourrait avoir un effet délétère sur la grossesse. Des données issues d’études
@@ -470,14 +335,8 @@ Comme les autres médicaments inhibant la synthèse des prostaglandines, le cél
 une inertie utérine et une fermeture prématurée du canal artériel lors du dernier trimestre de la
 grossesse.
 
---- Page 10 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-10
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Pendant le deuxième ou le troisième trimestre de la grossesse, les AINS y compris célécoxib peuvent
 provoquer un dysfonctionnement rénal fœtal qui peut se traduire par une réduction du volume du
 liquide amniotique ou un oligoamnios dans les cas graves. De tels effets peuvent apparaître
@@ -485,28 +344,20 @@ rapidement après l’instauration du traitement et sont en général réversibl
 Le célécoxib est contre-indiqué au cours de la grossesse et chez les femmes en âge de procréer (voir
 rubriques 4.3 et 4.4). En cas de découverte d’une grossesse au cours du traitement, le célécoxib devra
 être arrêté.
-
 Allaitement
-
 Le célécoxib est excrété dans le lait des rates à des concentrations similaires à celles retrouvées dans
 le plasma. L’administration de célécoxib à un nombre restreint de femmes qui allaitent a mis en
 évidence un très faible passage de célécoxib dans le lait maternel. Les patientes traitées par
 CEBREX® ne devront pas allaiter.
-
 Fertilité
-
 En raison de leur mécanisme d’action, l’utilisation d’AINS, dont le célécoxib, peut retarder ou
 empêcher la rupture des follicules ovariens, ce qui a été associé à une stérilité réversible chez certaines
 femmes.
-
 4.7. Effets sur l’aptitude à conduire des véhicules et à utiliser des machines
-
 Le célécoxib présente une influence mineure sur l’aptitude à conduire des véhicules et à utiliser des
 machines. Les patients qui présentent des étourdissements, des vertiges ou une somnolence lors de la
 prise de ce médicament, devront s’abstenir de conduire ou d’utiliser des machines.
-
 4.8. Effets indésirables
-
 Les effets indésirables listés par classe d’organe et classés par fréquence dans le Tableau 1
 correspondent aux données présentées dans les sources suivantes :
 • Effets indésirables rapportés à des taux d’incidence supérieurs à 0,01 % et supérieurs à ceux
@@ -524,14 +375,8 @@ mg de célécoxib par jour pendant les essais à long terme, d’une durée maxi
 prévention des polypes (essais Adenoma Prevention with Celecoxib (APC) et Prevention of
 Colorectal Sporadic Adenomatous Polyps (PreSAP) ; voir rubrique 5.1, Tolérance
 
---- Page 11 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-11
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 cardiovasculaire – Études à long terme portant sur des patients présentant des polypes
 adénomateux sporadiques).
 • Effets indésirables spontanément notifiés après la commercialisation du produit sur une période
@@ -542,7 +387,6 @@ fréquence. Les fréquences reposent sur une méta-analyse cumulative mettant en
 regroupant l’exposition de 38102 patients.
 Tableau 1. Effets indésirables observés au cours d’essais cliniques portant sur le célécoxib et
 pendant la surveillance après la commercialisation (termes MedDRA)1,2
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -575,7 +419,6 @@ disponibl
 es)
 Infections et
 infestations
-
 Sinusite,
 infection des
 voies
@@ -585,13 +428,11 @@ pharyngite,
 infection de
 l’appareil
 urinaire
-
 Affections
 hématologiqu
 es et du
 système
 lymphatique
-
 Anémie Leucopénie
 , thrombo-
 cytopénie
@@ -599,22 +440,14 @@ Pancytopénie4
 Affections du
 système
 immunitaire
-
 Hypersensibili
 té
-
 Choc
 anaphylactiqu
 e4, réaction
 
---- Page 12 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-12
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -651,14 +484,11 @@ Troubles du
 métabolisme
 et de la
 nutrition
-
 Hyperkali
 émie
-
 Affections
 psychiatrique
 s
-
 Insomnie Anxiété,
 dépression
 , fatigue
@@ -667,11 +497,9 @@ confusionn
 el,
 hallucinatio
 ns4
-
 Affections du
 système
 nerveux
-
 Vertiges,
 hypertonie,
 céphalées4
@@ -698,10 +526,8 @@ de
 l’épilepsie)4,
 agueusie4,
 anosmie4
-
 Affections
 oculaires
-
 Vision
 floue,
 conjonctiv
@@ -711,14 +537,8 @@ de l’œil4 Occlusion de l’artère
 rétinienne4,
 occlusion de
 
---- Page 13 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-13
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -754,15 +574,12 @@ rétinienne4
 Affections de
 l'oreille et du
 labyrinthe
-
 Acouphèn
 es,
 hypoacous
 ie1
-
 Affections
 cardiaques
-
 Infarctus du
 myocarde1 Insuffisan ce
 cardiaque,
@@ -779,7 +596,6 @@ aggravation
 de
 l’hypertensi
 on)
-
 Embolie
 pulmonaire
 4, bouffées
@@ -790,14 +606,11 @@ Affections
 respiratoires,
 thoraciques et
 médiastinales
-
 Rhinite, toux,
 dyspnée1 Bronchos pasme4 Pneumonite 4
-
 Affections
 gastro-
 intestinales
-
 Nausées4,
 douleurs
 abdominales,
@@ -823,14 +636,8 @@ ulcère
 gastrique,
 ulcère
 
---- Page 14 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-14
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -884,7 +691,6 @@ colite4
 Affections
 hépatobiliaire
 s
-
 Fonction
 hépatique
 anormale,
@@ -912,12 +718,10 @@ cholestase4,
 hépatite
 cholestatique4
 , ictère4
-
 Affections de
 la peau et du
 tissu sous-
 cutané
-
 Éruption,
 prurit (inclus
 un prurit
@@ -933,14 +737,8 @@ exfoliative4,
 érythème
 polymorphe4,
 
---- Page 15 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-15
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -998,7 +796,6 @@ musculo-
 squelettiques
 et
 systémiques
-
 Arthralgie4 Contractur
 es
 musculair
@@ -1007,11 +804,9 @@ es
 des
 membres
 inférieurs)
-
 Myosite4
 Affections du
 rein et des
-
 Créatininé
 mie
 augmenté
@@ -1022,14 +817,8 @@ Néphrite
 tubulo-
 interstitielle4,
 
---- Page 16 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-16
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Fréquence des effets indésirables
 Système
 classe Organe
@@ -1075,10 +864,8 @@ Affections des
 organes de
 reproduction
 et du sein
-
 Troubles
 menstruels4
-
 Infertilité
 féminine
 (diminutio
@@ -1092,7 +879,6 @@ anomalies au
 site
 d'administrat
 ion
-
 Syndrome
 pseudo-
 grippal,
@@ -1105,32 +891,23 @@ du visage,
 douleur
 thoracique
 4
-
 Lésions,
 intoxications
 et
 complications
 liées aux
 procédures
-
 Blessure
 (blessure
 accidentelle)
-
 1 Effets indésirables survenus au cours d’études menées dans la prévention des polypes, portant sur des sujets
 traités par 400 mg de célécoxib par jour au cours de deux essais cliniques d’une durée maximale de 3 ans
 (essais APC et PreSAP). Les effets indésirables listés ci-dessus pour les essais de prévention des polypes sont
 uniquement ceux déjà identifiés lors des notifications de pharmacovigilance ou survenus plus fréquemment
 que dans les essais portant sur l’arthrose.
 
---- Page 17 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-17
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 ² Par ailleurs, les effets indésirables suivants, précédemment inconnus, sont survenus dans les études menées
 dans la prévention des polypes, portant sur des sujets traités par 400 mg de célécoxib par jour au cours de deux
 essais cliniques d’une durée maximale de 3 ans (essais APC et PreSAP) :
@@ -1150,9 +927,7 @@ résultats des essais individuels, voir rubrique 5.1), pour les patients traité
 pendant 3 ans au maximum a montré une augmentation du nombre d’infarctus du myocarde de 7,6 évènements
 pour 1000 patients (peu fréquent) par rapport au placebo ; il n’a pas été observé d’augmentation du nombre
 d’AVC (types non différenciés) par rapport au placebo.
-
 Déclaration des effets indésirables suspectés
-
 La déclaration des effets indésirables suspectés après autorisation du médicament est importante. Elle permet
 une surveillance continue du rapport bénéfice/risque du médicament. Si vous ressentez un quelconque effet
 indésirable, parlez-en à votre médecin ou votre pharmacien. Ceci s’applique aussi à tout effets indésirables qui
@@ -1160,39 +935,25 @@ ne serait pas mentionné dans cette notice.
 Vous pouvez également déclarer les effets indésirables directement via le centre national de
 pharmacovigilance et de matériovigilance : CNPM, Sis Route Petit Staoueli (NIPA) Dely Ibrahim, Alger. Site
 internet : www.cnpm.org.dz
-
 4.9. Surdosage
-
 Il n'existe aucune expérience clinique de surdosage. Des doses uniques jusqu'à 1200 mg et des doses répétées
 jusqu'à 1200 mg, deux fois par jour, ont été administrées pendant 9 jours à des sujets sains sans provoquer
 d'effets indésirables cliniquement significatifs. En cas d’éventuel surdosage, une prise en charge médicale
 adaptée est nécessaire, par exemple évacuation du contenu gastrique, surveillance clinique et, si nécessaire, un
 traitement symptomatique. Il est peu probable que la dialyse soit un moyen efficace d'élimination du
 médicament en raison de sa forte liaison aux protéines.
-
 5. Propriétés pharmacologiques :
-
 5.1. Propriétés pharmacodynamiques
-
---- Page 18 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-18
 
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Classe pharmacothérapeutique : anti-inflammatoire non stéroïdien, antirhumatismal, AINS, Coxibs,
 code ATC : M01AH01.
-
 Mécanisme d’action
-
 Le célécoxib est un inhibiteur oral sélectif de la COX-2 aux doses utilisées en clinique (200 mg à 400 mg par
 jour). Aucune inhibition statistiquement significative de la COX-1 évaluée par l’inhibition ex-vivo de la
 formation de thromboxane B2 (TxB2) n’a été observée à ces doses chez des volontaires sains.
-
 Effets pharmacodynamiques
-
 La cyclo-oxygénase est responsable de la synthèse des prostaglandines. Deux isoformes, COX-1 et COX-2,
 ont été identifiées. La cyclo-oxygénase-2 (COX-2) est l’isoforme de l’enzyme induite par des stimuli pro-
 inflammatoires et est admise comme étant le principal responsable de la synthèse des médiateurs prostanoïdes
@@ -1213,9 +974,7 @@ Un effet dose-dépendant sur la formation de TxB2 a été observé après des do
 Cependant, chez des sujets sains et dans des études à faible effectif, à doses multiples avec 600 mg deux fois
 par jour (équivalant au triple de la plus forte posologie recommandée), le célécoxib n'a eu aucun effet sur
 l'agrégation plaquettaire, ni sur le temps de saignement comparativement au placebo.
-
 Efficacité et sécurité clinique
-
 Plusieurs essais cliniques confirmant l’efficacité et la sécurité du célécoxib dans le traitement de l’arthrose, de
 la polyarthrite rhumatoïde et de la spondylarthrite ankylosante ont été réalisés. Le célécoxib a été évalué
 pendant 12 semaines dans le traitement de l’inflammation et de la douleur de l’arthrose du genou et de la
@@ -1227,14 +986,8 @@ suivant l’administration. Le célécoxib a été évalué pendant 12 semaines 
 la spondylarthrite ankylosante chez 896 patients lors d’essais contrôlés versus placebo et produits de référence.
 Dans ces essais le célécoxib, aux doses de 100 mg deux fois par jour, 200 mg une fois par jour, 200 mg deux
 
---- Page 19 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-19
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 fois par jour et 400 mg une fois par jour, a démontré une amélioration significative de la douleur, de l’indice
 global de l’activité de la maladie et de la fonction dans la spondylarthrite ankylosante.
 Cinq essais contrôlés randomisés en double aveugle, comprenant une endoscopie de la partie haute du tractus
@@ -1281,14 +1034,8 @@ Deux études évaluant le célécoxib chez des sujets présentant des polypes ad
 menées : l’essai APC (Adenoma Prevention with Celecoxib) et l’essai PreSAP (Prevention of Spontaneous
 Adenomatous Polyps).
 
---- Page 20 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-20
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Dans l’essai APC, une augmentation dose-dépendante du critère composite associant décès d’origine CV,
 infarctus du myocarde (IDM) et Accident Vasculaire Cérébral (AVC) a été observée avec le célécoxib
 comparativement au placebo sur les 3 ans de traitement. L’essai PreSAP n’a pas montré d’augmentation
@@ -1332,14 +1079,8 @@ cardiovasculaires, gastro-intestinaux et rénaux. De plus, une étude de quatre 
 trois médicaments sur la pression artérielle, telle que mesurée par la surveillance ambulatoire (ABPM), a été
 menée.
 
---- Page 21 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-21
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Tableau 2. Analyse principale du critère d'évaluation composite APTC évalué
 Analyse de la population en intention de traiter (ITT – Intent to treat, jusqu’au 30e mois)
 Célécoxib
@@ -1401,19 +1142,11 @@ par jour ou au naproxène à raison de 375 mg à 500 mg deux fois par jour en ce
 indésirables cardiovasculaires. Les risques cardiovasculaires de la classe des AINS, y compris les coxibs,
 sont dose-dépendants ; par conséquent, les résultats pour le célécoxib à raison de 200 mg par jour sur le
 
---- Page 22 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-22
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 critère d’évaluation cardiovasculaire composite ne peuvent être extrapolés aux schémas posologiques
 utilisant les doses plus élevées de célécoxib.
-
 5.2. Propriétés pharmacocinétiques
-
 Absorption
 Le célécoxib est bien absorbé, et les concentrations plasmatiques maximales sont atteintes en 2 à 3 heures
 environ. La prise avec la nourriture (repas riche en graisses) retarde l’absorption du célécoxib d’environ
@@ -1422,14 +1155,10 @@ Chez des volontaires sains adultes, l’exposition systémique globale (ASC) du 
 que le célécoxib soit administré sous forme de gélule intacte ou que le contenu de la gélule soit saupoudré
 sur de la compote de pommes. Il n’y a pas eu de modifications significatives de la Cmax, du Tmax ou de
 la demi-vie après l’administration du contenu de la gélule avec de la compote de pommes.
-
 Distribution
-
 La liaison aux protéines plasmatiques est d’environ 97% aux concentrations plasmatiques thérapeutiques,
 et le médicament n’est pas préférentiellement lié aux érythrocytes.
-
 Biotransformation
-
 Le métabolisme du célécoxib utilise principalement le cytochrome P450 2C9. Trois métabolites, inactifs
 en tant qu’inhibiteurs de COX-1 ou de COX-2, ont été identifiés dans le plasma humain : un alcool
 primaire, l’acide carboxylique correspondant et la forme glucuroconjuguée.
@@ -1454,14 +1183,8 @@ ans).
 Comparés aux sujets avec une fonction hépatique normale, les patients avec une insuffisance hépatique
 légère présentaient une augmentation moyenne de 53 % de la Cmax et de 26% de l’ASC pour le célécoxib.
 
---- Page 23 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-23
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Les valeurs correspondantes chez les patients avec une insuffisance hépatique modérée étaient
 respectivement de 41 % et 146 %. Chez les patients présentant une insuffisance légère à modérée, la
 capacité métabolique était bien corrélée à leur taux d’albumine sérique. Le traitement devra être initié à
@@ -1474,17 +1197,13 @@ célécoxib n’a pas été étudiée chez des patients présentant une insuffis
 modifiée de façon notable chez ces patients. En conséquence, la prudence est recommandée lors du
 traitement de patients présentant une insuffisance rénale. L’insuffisance rénale sévère constitue une
 contre-indication.
-
 Élimination
-
 Le célécoxib est principalement éliminé par métabolisation. Moins de 1 % de la dose est excrétée sous
 forme inchangée dans les urines. La variabilité interindividuelle à l’exposition au célécoxib est d’environ
 d’un facteur 10. Aux posologies thérapeutiques, le célécoxib présente un profil pharmacocinétique
 indépendant du temps et de la dose. La demi-vie d’élimination est de 8 à 12 heures. Les concentrations
 plasmatiques à l’état d’équilibre sont atteintes au bout de 5 jours de traitement.
-
 5.3. Données de sécurité préclinique
-
 Les données de sécurité non cliniques issues des études conventionnelles de toxicologie en administration
 répétée, de mutagénicité ou de carcinogénicité n’ont pas révélé de risque particulier pour l’homme en plus
 de ceux mentionnés en rubriques 4.4, 4.6 et 5.1 du RCP.
@@ -1502,83 +1221,55 @@ Le célécoxib est excrété dans le lait des rates. Lors d’une étude de pér
 toxicité a été observée chez les petits.
 Au cours d’une étude de toxicité de 2 ans, une augmentation des thromboses non surrénaliennes a été
 observée à des doses élevées chez le rat mâle.
-
 6. Données pharmaceutiques :
-
 6.1. Liste des excipients
-
---- Page 24 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-24
 
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Excipients: Lactose monohydrate, Sodium lauryl sulfate, Povidone, K30, Croscarmellose sodium,
 stearate de Magnesium, Gélule de taille 1.
-
 6.2. Incompatibilités
 Sans objet.
-
 6.3. Durée de conservation
 3 ans.
-
 6.4. Précautions particulières de conservation
 A conserver à une température ne dépassant pas 30 °C.
-
 6.5. Nature et contenu de l’emballage extérieur
 Les gélules sont conditionnées sous blister en PVC transparent et Aluminium, emballé dans une boite
 en carton contenant une notice de la spécialité.
 CEBREX 100 mg : Boite de 20/30 gélules.
-
 6.6. Précautions particulières d’élimination et de manipulation
 Tout médicament non utilisé ou déchet doit être éliminé conformément à la réglementation en
 vigueur.
-
 7. Conditions de délivrance
 Liste I.
-
 8. Informations administratives :
-
 8.1. Nom et adresse du détenteur de la décision d’enregistrement
 Laboratoires de Diagnostic Maghrébins –LDM- Oued Hamimime
 EL KHROUB, CONSTANTINE.
 ALGERIE
-
 8.2. Nom et adresse de l’exploitant de la décision d’enregistrement
 Laboratoires de Diagnostic Maghrébins –LDM- Oued Hamimime
 EL KHROUB, CONSTANTINE.
 ALGERIE.
-
 8.3. Nom et adresse des différents intervenants dans la fabrication du produit fini, le site de
 production des : produits intermédiaires / vrac / conditionnements (primaire et secondaire),
 libération des lots, le cas échéant
 Laboratoires de Diagnostic Maghrébins –LDM- Oued Hamimime
 EL KHROUB, CONSTANTINE.
 ALGERIE.
-
 8.4. Numéro de la décision d’enregistrement
 CEBREX 100 mg: 24/14/04B 035/309
 
---- Page 25 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-25
-
 Email: contact@ldmgroupe.com
 CONSTANTINE: Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 8.5. Date de mise à jour du texte
 Avril 2024.
-
 9. Pour les médicaments radio pharmaceutiques, détails complets sur la dosimétrie interne des
 rayonnements
 Sans objet.
-
 10. Conditions ou restrictions en vue d’une utilisation sûre et efficace du médicament
 Sans objet.
-
 11. Pour les médicaments radio pharmaceutiques, instructions supplémentaires détaillées pour la
 préparation extemporanée et le contrôle de qualité de cette préparation et, le cas échéant,
 période maximale de stockage durant laquelle toute préparation intermédiaire, telle que l’éluât

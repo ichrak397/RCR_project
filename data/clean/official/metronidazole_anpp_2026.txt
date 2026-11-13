@@ -1,15 +1,10 @@
---- Page 1 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 1 sur 10
 Version : 02
-
 Page 1 sur 10
-
 ANNEXE I
 RÉSUMÉ DES CARACTÉRISTIQUES DU PRODUIT :
 1. DENOMINATION :
@@ -54,18 +49,13 @@ jours comportant :
 -0,50 g par jour par voie orale en deux prises,
 -1 ovule par jour.
 
---- Page 2 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 2 sur 10
 Version : 02
-
 Page 2 sur 10
-
 Que le partenaire présente ou non des signes cliniques d'infestation à Trichomonas vaginalis, il
 importe qu'il soit traité concurremment, même en l'absence d'une réponse positive du
 laboratoire.
@@ -107,18 +97,13 @@ La survenue de signes ou symptômes du Syndrome de Stevens-Jonhson, Syndrome de 
 muqueuses) ou AGEP (érythème généralisé fébrile associé à des pustules) impose l’arrêt du
 traitement et contre-indique toute nouvelle administration de métronidazole seul ou associée.
 
---- Page 3 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 3 sur 10
 Version : 02
-
 Page 3 sur 10
-
 Système nerveux central
 Si des symptômes évocateurs d’encéphalopathie ou de syndrome cérébelleux (par exemple :
 ataxie, dysarthrie, troubles de la démarche, nystagmus, tremblements, vertiges, confusions,
@@ -158,18 +143,13 @@ Les patients avec une allergie au blé (différente de la maladie cœliaque), ne
 ce médicament (voir rubrique 4.3).
 Population pédiatrique
 
---- Page 4 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 4 sur 10
 Version : 02
-
 Page 4 sur 10
-
 La prise de comprimé est contre-indiquée chez l’enfant âgé de moins de 6 ans, car elle peut
 entraîner une fausse route. Il existe d’autres présentations à base de métronidazole adaptées au
 jeune enfant.
@@ -209,18 +189,13 @@ association avec l’alcool est déconseillée.
 Associations déconseillées
 + Alcool (boisson ou excipient)
 
---- Page 5 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 5 sur 10
 Version : 02
-
 Page 5 sur 10
-
 Effet antabuse (chaleur, rougeurs, vomissements, tachycardie). Eviter la prise de boissons
 alcoolisées et de médicaments contenant de l’alcool.
 Tenir compte de l’élimination complète des médicaments en se référant à leur demi-vie avant
@@ -259,21 +234,15 @@ et l'état général du patient apparaissent comme des facteurs de risque. Dans 
 il apparaît difficile de faire la part entre la pathologie infectieuse et son traitement dans la
 survenue du déséquilibre de l'INR. Cependant, certaines classes d'antibiotiques sont davantage
 
---- Page 6 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 6 sur 10
 Version : 02
-
 Page 6 sur 10
-
 impliquées : il s'agit notamment des fluoroquinolones, des macrolides, des cyclines, du
 cotrimoxazole et de certaines céphalosporines.
-
 4.6. Grossesse et allaitement :
 Grossesse
 Les études chez l'animal n'ont pas mis en évidence d'effet tératogène. En l'absence d'effet
@@ -309,18 +278,13 @@ Affections du système nerveux
 - Vertiges,
 - Confusion,
 
---- Page 7 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 7 sur 10
 Version : 02
-
 Page 7 sur 10
-
 - Convulsions,
 - Encéphalopathie pouvant être associés à des modifications de l’IRM généralement
 réversibles à l’arrêt du traitement. D’exceptionnels cas d’évolution fatale ont été rapportés.
@@ -361,18 +325,13 @@ Les professionnels de santé déclarent tout effet indésirable suspecté via :
 - le système national de déclaration – Centre national de pharmacovigilance et de
 matériovigilance Tél : 020.39.66.18/ Email : cnpm@cnpm.org.dz
 
---- Page 8 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 8 sur 10
 Version : 02
-
 Page 8 sur 10
-
 - l’adresse mail de la pharmacovigilance de Biopharm spa : pharmacovigilance@biopharm.dz
 4.9. Surdosage :
 Des cas d'administration d'une dose unique jusqu'à 12 g ont été rapportés lors de tentatives de
@@ -398,66 +357,39 @@ bactérienne, elle est indiquée dans le tableau ci-dessous :
 Catégories Fréquence de résistance acquise en France
 (> 10%) (valeurs extrêmes)
 ESPÈCES SENSIBLES
-
 Aérobies à Gram négatif
-
 Helicobacter pylori 30 %
 Anaérobies
-
 Bacteroides fragilis
-
 Bifidobacterium 60 - 70 %
 Bilophila
-
 Clostridium
-
 Clostridium difficile
-
 Clostridium perfringens
-
 Eubacterium 20 - 30 %
 Fusobacterium
-
 Peptostreptococcus
-
 Porphyromonas
-
 Prevotella
-
 Veillonella
 
---- Page 9 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 9 sur 10
 Version : 02
-
 Page 9 sur 10
-
 ESPÈCES RÉSISTANTES
-
 Aérobies à Gram positif
-
 Actinomyces
-
 Anaérobies
-
 Mobiluncus
-
 Propionibacterium acnes
-
 ACTIVITÉ ANTIPARASITAIRE
-
 Entamoeba histolytica
-
 Giardia intestinalis
-
 Trichomonas vaginalis
-
 5.2. Pharmacocinétiques :
 Absorption :
 Après administration orale, le métronidazole est rapidement absorbé, 80 pour cent au moins
@@ -489,18 +421,13 @@ Forte concentration hépatique et biliaire. Faible concentration colique. Faible
 fécale. Excrétion surtout urinaire puisque le métronidazole et les métabolites oxydés, excrétés
 dans les urines représentent environ 35 à 65 pour cent de la dose administrée.
 
---- Page 10 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FLAGYL® 250mg, comprimé pelliculé, Boite de 20
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 10 sur 10
 Version : 02
-
 Page 10 sur 10
-
 6. DONNEES PHARMACEUTIQUES :
 6.1 Liste des excipients :
 Excipients : Amidon de blé, povidone K 30, stéarate de magnésium, hypromellose, dioxyde

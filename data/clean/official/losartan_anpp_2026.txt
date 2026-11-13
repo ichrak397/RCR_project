@@ -1,39 +1,24 @@
---- Page 1 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
-
 1.1. Dénomination commerciale, dosage et forme pharmaceutique
 LAZARTAN ® 50 mg, Comprimé pelliculé sécables.
-
 1.2. Dénomination commune internationale (DCI)
 Losartan potassique.
-
 2. Composition qualitative et quantitative
-
 2.1. Description générale
 Boîte de 30 comprimés.
-
 2.2. Formule centésimale
-
 Composition……………………………………………………...1 comprimé sécable.
 Losartan potassique............................................................................................ 50mg.
-
 Excipients : Cellulose microcristlline (E460), Lactose monohydrate, Stéarate de
 magnésium (E572), Amidon prégélatinisé,
 Pelliculage : Opadry 20A589900 : Hypromellose, Hydroxypropyl cellulose, Titanium
 dioxide.
-
 Excipients à effets notoire : Lactose monohydraté 28,9 mg.
-
 3. Forme pharmaceutique
 Comprimé pelliculé sécable.
 Comprimé pelliculé oblong, biconvexe de couleur blanche.
-
 4. Données cliniques
-
 4.1. Indications thérapeutiques
 • Traitement de l'hypertension artérielle essentielle.
 • Traitement de l'atteinte rénale chez les patients diabétiques de type 2, hypertendus,
@@ -46,12 +31,7 @@ une IEC. Les patients doivent avoir une fraction d'éjection ventriculaire gauch
 40 % et leur insuffisance cardiaque doit être stabilisée par traitement.
 • Réduction du risque d'accident vasculaire cérébral chez les patients hypertendus
 présentant une hypertrophie ventriculaire gauche à l’électrocardiogramme.
-
 4.2. Posologie et mode d’administration
-
---- Page 2 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -91,15 +71,10 @@ début du traitement. LAZARTAN® peut être administré avec d'autres antihypert
 (diurétiques, inhibiteurs calciques, alpha- ou bêtabloquants et antihypertenseurs d'action
 centrale par exemple) ainsi qu'avec l'insuline et d'autres hypoglycémiants couramment
 
---- Page 3 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 utilisés (par exemple sulfamides hypoglycémiants, glitazones et inhibiteurs de la
 glucosidase).
-
 Insuffisance cardiaque
 La posologie initiale habituelle de losartan est de 12,5 mg une fois par jour. La posologie
 sera généralement augmentée chaque semaine (à savoir 12,5 mg par jour, 25 mg par
@@ -128,10 +103,6 @@ bien qu'aucun ajustement posologique ne soit habituellement nécessaire chez ces
 patients.
 4.3. Contre-indications
 
---- Page 4 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 • Hypersensibilité à la substance active ou à l'un des excipients cités dans la rubrique
@@ -141,7 +112,6 @@ CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 0
 • Administration concomitante du LAZARTAN® avec les médicaments contentant de
 l'aliskiren est contre-indiquée chez les patients atteints de diabète ou d’insuffisance
 rénale (DFG <60 ml/min/1.73 m2) (voir rubriques 4.5 et 5.1).
-
 4.4. Mises en garde spéciales et précautions d'emploi
 Hypersensibilité
 Angio-œdème. Il convient de surveiller étroitement les patients ayant des antécédents
@@ -171,10 +141,6 @@ avec le losartan (voir rubrique 4.5).
 Insuffisance hépatique
 Compte tenu des données pharmacocinétiques mettant en évidence une augmentation
 significative des concentrations plasmatiques du losartan chez les patients cirrhotiques,
-
---- Page 5 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -212,10 +178,6 @@ Les patients présentant un hyperaldostéronisme primaire ne sont généralement
 répondeurs aux traitements antihypertenseurs agissant par inhibition du système rénine-
 angiotensine. Les comprimés de losartan ne devront donc pas être utilisés.
 Cardiopathie ischémique et maladie vasculaire cérébrale
-
---- Page 6 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -255,10 +217,6 @@ Il est établi que l'utilisation concomitante d’un IEC, d’un antagoniste des
 l’angiotensine II ou de l'aliskiren augmente le risque d'hypotension, d’hyperkaliémie et
 d’altération de la fonction rénale (incluant une insuffisance rénale aiguë). Le double
 
---- Page 7 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 blocage du SRAA par co-administration d’un IEC, d’un antagoniste des récepteurs de
@@ -272,7 +230,6 @@ Excipients
 Ce médicament contient du lactose. Son utilisation est déconseillée chez les patients
 présentant une intolérance au galactose, un déficit en lactase de Lapp ou un syndrome
 de malabsorption du glucose ou du galactose (maladies héréditaires rares).
-
 4.5. Interactions avec d'autres médicaments et autres formes d'interactions
 D'autres antihypertenseurs peuvent majorer l'action hypotensive du losartan. Autres
 substances entraînant une hypotension comme les antidépresseurs tricycliques, les
@@ -297,10 +254,6 @@ une élévation de la kaliémie. Une administration concomitante est déconseill
 Des augmentations réversibles de la lithémie avec ou sans phénomène toxique associé
 ont été rapportées lors de l'administration concomitante de lithium et d'IEC. De très rares
 cas ont également été rapportés avec les antagonistes des récepteurs de l'angiotensine II.
-
---- Page 8 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -342,10 +295,6 @@ pour un médicament ayant un profil de sécurité établi pendant la grossesse. 
 diagnostic de grossesse, le traitement par losartan doit être arrêté immédiatement et, si
 nécessaire, un traitement alternatif doit être débuté.
 
---- Page 9 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 L'exposition à un traitement par antagoniste de l'angiotensine II pendant les 2ème et 3ème
@@ -367,7 +316,6 @@ Les effets sur l'aptitude à conduire des véhicules et à utiliser des machines
 avertis que les traitements antihypertenseurs peuvent parfois provoquer des
 étourdissements ou une somnolence, en particulier en début de traitement ou lors d'une
 augmentation de la posologie.
-
 4.8. Effets indésirables
 Dans les études cliniques contrôlées menées dans l'hypertension artérielle essentielle, dans
 l'hypertension avec hypertrophie ventriculaire gauche, dans l'insuffisance cardiaque
@@ -379,24 +327,17 @@ suivante : très fréquent (≥ 1/10) ; fréquent (≥ 1/100, < 1/10) ; peu fré
 peut être estimée sur la base des données disponibles).
 Tableau 1. Fréquence des effets indésirables identifiés à partir des essais cliniques
 contrôlés versus placebo et depuis la mise sur le marché
-
 Effet indésirable Fréquence des effets indésirables par indication Autres
-
 Hypertension
 Hypertension
 avec
 hypertrophie
-
 Insuffisance
 cardiaque
 chronique
 Hypertension
 et diabète de
 type 2 avec
-
---- Page 10 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -408,7 +349,6 @@ Depuis la
 mise sur le
 marché
 Affections hématologiques et du système lymphatique
-
 Anémie Fréquent Fréquence
 indéterminée
 Thrombocytopénie Fréquence
@@ -420,7 +360,6 @@ réactions
 anaphylactiques,
 angiœdème1 et
 vascularite2
-
 Rare
 Affections psychiatriques
 Dépression Fréquence
@@ -430,7 +369,6 @@ Etourdissements Fréquent Fréquent Fréquent Fréquent
 Somnolence Peu fréquent
 Céphalées Peu fréquent Peu
 fréquent
-
 Troubles du sommeil Peu fréquent
 Paresthésies Rare
 Migraine Fréquence
@@ -459,15 +397,10 @@ Peu fréquent Fréquent Fréquent
 Affections respiratoires, thoraciques et médiastinales
 Dyspnée Peu
 fréquent
-
 Toux Peu
 fréquent
 Fréquence
 indéterminée
-
---- Page 11 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -480,10 +413,8 @@ Fréquence
 indéterminée
 Nausées Peu
 fréquent
-
 Vomissements Peu
 fréquent
-
 Affections hépatobiliaires
 Pancréatite Fréquence
 indéterminée
@@ -543,18 +474,12 @@ aminotransférase
 (ALAT) 6
 Rare
 
---- Page 12 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 Elévations de l’urémie,
 de la créatininémie et
 de la kaliémie
-
 Fréquent
-
 Hyponatrémie Fréquence
 indéterminée
 Hypoglycémie Fréquent
@@ -580,37 +505,26 @@ du système rénine- angiotensine-aldostérone, ont été rapportées chez des p
 Population pédiatrique
 Le profil des effets indésirables chez les patients pédiatriques semble être comparable à
 celui observé chez les adultes. Les données sont limitées dans cette population.
-
 Déclaration des effets indésirables suspectés
 Pour toutes déclarations relatives aux effets indésirables du produit veuillez contacter le
 centre national de pharmaco vigilance : CNPM, Sis Route Petit Staoueli (NIPA) Dely
 Ibrahim Alger Site internet : www.cnpm.org.dz
-
 4.9. Surdosage
-
 Symptômes d'une intoxication :
-
---- Page 13 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 A ce jour, il n'existe pas de données relatives à un surdosage chez l'homme. Les symptômes
 les plus probables, en fonction de l'importance du surdosage, sont une hypotension, une
 tachycardie et éventuellement une bradycardie.
-
 Traitement de l'intoxication :
 La conduite à tenir dépend du moment de l'ingestion du médicament ainsi que du type et
 de la sévérité des symptômes. La priorité doit être donnée à la stabilisation du système
 circulatoire. Après une ingestion orale, il est recommandé d'administrer une dose suffisante
 de charbon activé et de surveiller ensuite étroitement les paramètres vitaux, en les
 corrigeant si nécessaire.
-
 Ni le losartan ni son métabolite actif ne peuvent être éliminés par hémodialyse.
-
 5. PROPRIETES PHARMACOLOGIQUES
-
 5.1. Propriétés pharmacodynamiques
 Classe pharmacothérapeutique : Antagonistes de l'angiotensine II, non associés
 Code ATC : C09CA01
@@ -636,10 +550,6 @@ l'angiotensine II sur la sécrétion de rénine induit une augmentation de l'act
 plasmatique (ARP). Cette augmentation entraîne une élévation de l'angiotensine II
 plasmatique. Malgré ces augmentations, l'activité antihypertensive et la diminution de
 l'aldostérone plasmatique sont maintenues, ce qui indique une inhibition efficace des
-
---- Page 14 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -681,10 +591,6 @@ cardiovasculaires, d'accidents vasculaires cérébraux et d'infarctus du myocard
 pression artérielle a été diminuée significativement à des niveaux similaires dans les
 deux groupes. Le traitement par le losartan a induit une réduction du risque de 13,0 %
 
---- Page 15 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 (p = 0,021, intervalle de confiance à 95 % 0,77-0,98) par rapport à l'aténolol pour le
@@ -698,7 +604,6 @@ Dans l'étude LIFE, le risque de présenter le critère composite principal, c'e
 événement cardiovasculaire (infarctus du myocarde, décès cardiovasculaire) et en
 particulier AVC, a été plus élevé chez les patients de race noire traités par le losartan
 que chez ceux recevant l'aténolol. Les résultats de morbi-mortalité cardiovasculaires,
-
 Observés dans l'étude LIFE avec le losartan versus aténolol, ne concernent donc pas les
 patients hypertendus de race noire avec hypertrophie ventriculaire gauche.
 Etude RENAAL
@@ -722,10 +627,6 @@ Le critère principal de l'étude était un critère composite comprenant le dou
 la créatininémie, l'évolution vers l'insuffisance rénale terminale (nécessité de dialyse ou
 de transplantation) ou le décès.
 
---- Page 16 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 Les résultats ont montré une réduction du risque de 16,1 % (p = 0,022) avec le losartan
@@ -740,7 +641,6 @@ doublement de la créatininémie ou l'insuffisance rénale terminale (p = 0,01).
 de mortalité toute cause n'a pas été significativement différente entre les deux groupes.
 Dans cette étude, le losartan a été généralement bien toléré, le nombre d'arrêts de
 traitement pour événements indésirables étant comparable entre les deux groupes.
-
 Etude HEAAL
 L'étude HEAAL (Heart Failure Endpoint Evaluation of Angiotensin II Antagonist Losartan)
 était une étude clinique contrôlée, internationale, menée chez 3 834 patients insuffisants
@@ -767,10 +667,6 @@ patients traités par le losartan et ceux traités par le captopril pour le crit
 modification à long terme de la fonction rénale. La réduction du risque de mortalité avec
 le losartan par rapport au captopril observée dans l'étude ELITE I n'a pas été confirmée
 dans l'étude ELITE II ultérieure, qui est décrite ci-après.
-
---- Page 17 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -817,10 +713,6 @@ fréquents dans le groupe aliskiren que dans le groupe placebo et les événemen
 les événements indésirables graves (hyperkaliémie, hypotension et insuffisance rénale) ont été
 plus fréquemment rapportés dans le groupe aliskiren que dans le groupe placebo.
 Hypertension en pédiatrie
-
---- Page 18 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -870,16 +762,11 @@ diastolique était plus importante dans le groupe losartan (-5,5/-3,8 mmHg) que 
 amlodipine (-0,1/ +0,8 mmHg). Chez les enfants normotendus, une légère diminution de la
 pression artérielle a été observée dans le groupe losartan (-3,7/-3,4 mmHg) par rapport au
 
---- Page 19 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 placebo. Aucune corrélation significative n'a été notée entre la diminution de la protéinurie et
 celle de la pression artérielle, cependant il est possible que la diminution de la pression artérielle
 soit responsable, en partie, de la diminution de la protéinurie dans le groupe traité par le losartan.
-
 Les effets à long terme du losartan chez les enfants présentant une protéinurie ont été étudiés
 pendant une période allant jusqu'à 3 ans dans la phase d'extension en ouvert évaluant la sécurité
 d'emploi de la même étude, dans laquelle tous les patients suivis pendant les 12 semaines de
@@ -891,7 +778,6 @@ intervalles des doses de losartan et d'énalapril, à la discrétion de l'invest
 respectivement de 0,30 à 4,42 mg/kg/jour et 0,02 à 1,13 mg/kg/jour. Les doses quotidiennes
 maximales de 50 mg pour un poids < 50 kg et de 100 mg pour un poids > 50 kg n'ont pas été
 dépassées chez la plupart des patients pendant la phase d'extension de cette étude.
-
 En résumé, les résultats de la phase d'extension évaluant la sécurité d'emploi ont montré que le
 losartan avait été bien toléré et avait conduit à des diminutions prolongées de la protéinurie sans
 modification notable du débit de filtration glomérulaire (DFG) au cours des 3 ans. Chez les
@@ -901,7 +787,6 @@ protéinurie comparé au losartan (-33,0 % (IC 95 % -47,2 ; -15,0) vs -16,6 % (I
 Chez les patients hypertendus (n = 49), le losartan a eu un effet numériquement supérieur sur la
 protéinurie (-44,5 % (IC 95 % -64,8 ; -12,4) vs -39,5 % (IC 95 % -62,5 ; -2,2)) et sur le DFG
 (18,9 (IC 95 % 5,2 ; 32,5) vs -13,4 (IC 95 % -27,3 ; 0,6) ml/min/1,73 m2).
-
 Une étude clinique en ouvert sur plusieurs doses a été menée pour évaluer la sécurité d’emploi
 et l'efficacité du losartan chez les patients pédiatriques âgés de 6 mois à 6 ans souffrant
 d'hypertension. Au total, 101 patients ont été randomisés à l'un des trois différents dosages de
@@ -911,7 +796,6 @@ patients étaient des nourrissons, définis comme des enfants âgés de 6 mois �
 étude a été étendue à la dose supérieure aux semaines 3, 6, et 9 chez les patients qui n'avaient
 pas atteint le niveau de la pression artérielle, sans nécessité d’utilisation de la dose maximale
 (1,4 mg/kg/jour, ne dépassant pas 100 mg/jour) du losartan.
-
 Parmi 99 patients traités avec le médicament, 90 (90,9%) ont poursuivi l'étude de prolongation,
 avec des visites de suivi tous les 3 mois. La durée moyenne du traitement était de 264 jours.
 En résumé, le niveau moyen de la diminution de la pression artérielle comparé à la valeur initiale
@@ -926,13 +810,8 @@ hypertendus âgés de 6 mois à 6 ans, après 12 semaines de traitement. Le prof
 d’emploi apparaissait comparable entre les groupes de traitement.
 5.2. Propriétés pharmacocinétiques
 
---- Page 20 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
-
 Absorption
 Après administration orale, le losartan est bien absorbé et subit un métabolisme de
 premier passage, pour former un métabolite acide carboxylique actif, et d'autres
@@ -943,7 +822,6 @@ atteintes en 1 heure et 3 à 4 heures respectivement.
 Distribution
 Le losartan et son métabolite actif sont liés à 99 % au moins aux protéines plasmatiques,
 essentiellement à l'albumine. Le volume de distribution du losartan est de 34 litres.
-
 Métabolisme
 Environ 14 % d'une dose de losartan administrée par voie intraveineuse ou orale sont
 transformés en son métabolite actif. Après une administration orale et intraveineuse de
@@ -967,10 +845,6 @@ Le losartan et ses métabolites sont éliminés par voies biliaire et urinaire. 
 après administration d'une dose orale/intraveineuse de losartan marqué au 14C, environ
 35 %/43 % de la radioactivité sont retrouvés dans les urines et 58 %/50 % dans les fèces.
 Populations de patients particulières
-
---- Page 21 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
@@ -1013,78 +887,54 @@ augmentations occasionnelles de la créatinine sérique, une diminution du poids
 muqueuses, ulcères, érosions, hémorragies). Comme d'autres substances qui agissent
 directement sur le système rénine-angiotensine, le losartan a provoqué des effets
 
---- Page 22 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 indésirables sur le développement tardif du fœtus, entraînant la mort du fœtus et des
 malformations.
 6. DONNEES PHARMACEUTIQUES
-
 6.1 Liste des excipients
 Cellulose microcristlline (E460), Lactose monohydrate, Stéarate de magnésium (E572),
 Amidon prégélatinisé, Opadry 20A589900.
-
 6.2. Incompatibilités
 Sans objet.
-
 6.3. Durée de conservation
 3 ans.
-
 6.4. Précautions particulières de conservation
 A conserver à une température ne dépassant pas 30°C
-
 6.5.Nature et contenu de l’emballage extérieur
 LAZARTAN® est conditionné dans un étui à base d’un cartonnage sérigraphié et étiqueté
 contenant une notice de la spécialité ainsi qu’un blister à base de feuille d’aluminium 20
 µm et film PVC 250/ PE25/ PVDC 90 blanc.
 Boite de 30 comprimés.
-
 6.6.Précautions particulières d’élimination et de manipulation des médicaments
 utilisés ou des déchets dérivés de ces médicaments, le cas échéant
 Pas de précautions particulières.
-
 7. Conditions de délivrance :
 Liste I.
-
 8. Informations administratives
-
 8.1. Nom et adresse du détenteur de la décision d’enregistrement
 Laboratoires de Diagnostic Maghrébins –LDM- Oued Hamimime
 EL KHROUB, CONSTANTINE.
 ALGERIE.
-
 8.2.Nom et adresse de l’exploitant de la décision d’enregistrement
 Non applicable.
-
 8.3.Nom et adresse des différents intervenants dans la fabrication du produit fini, le
 site de production des produits intermédiaires / vrac / conditionnements (primaire
 et secondaire), libération des lots, le cas échéant
 Laboratoires de Diagnostic Maghrébins –LDM- Oued Hamimime
 
---- Page 23 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Z.I Oued Hamimime – 25100 El Khroub – Tél. : 030 30 73 63 & 030 30 71 88
 EL KHROUB, CONSTANTINE. ALGERIE.
-
 8.4.Numéro de la décision d’enregistrement
 24/12/06 E 126/309.
-
 8.5.Date de mise à jour du texte
 22/09/2022
-
 9. Pour les médicaments radio pharmaceutiques, détails complets sur la dosimétrie
 interne des rayonnements
 Sans objet.
-
 10. Conditions ou restrictions en vue d’une utilisation sûre et efficace du médicament
 Sans objet.
-
 11. Pour les médicaments radio pharmaceutiques, instructions supplémentaires
 détaillées pour la préparation extemporanée et le contrôle de qualité de cette
 préparation et, le cas échéant, période maximale de stockage durant laquelle toute

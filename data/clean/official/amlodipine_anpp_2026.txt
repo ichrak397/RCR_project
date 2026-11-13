@@ -1,45 +1,27 @@
---- Page 1 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-1
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 1. Dénomination du médicament
-
 1.1. Dénomination commerciale, dosage et forme pharmaceutique
 MIBRAL® 5 mg, gélule
-
 1.2. Dénomination commune internationale (DCI)
 Amlodipine
-
 2. Composition qualitative et quantitative
-
 2.1. Description générale
 Boite de 30 gélules.
-
 2.2. Formule centésimale
 Composition……………………………………………………………….pour une gélule
 Bésilate d'amlodipine ....................................................................................... .6,944 mg
 Quantité correspondant à amlodipine.............................................................. ..5,000 mg
-
 Pour la liste complète des excipients, voir rubrique 6.1.
-
 3. Forme pharmaceutique
 Gélule
-
 4. Données cliniques
-
 4.1. Indications thérapeutiques
 − Hypertension.
 − Angor chronique stable.
 − Angor vasospastique (syndrome de Prinzmetal).
-
 4.2. Posologie et mode d’administration
-
 Posologie
-
 Adultes
 Pour l’hypertension et l’angor, la posologie initiale habituelle est de 5 mg d’MIBRAL® une fois
 par jour, qui peut être augmentée jusqu’à une posologie maximale de 5 mg en fonction de la
@@ -53,21 +35,14 @@ Aucun ajustement posologique d’MIBRAL® n’est nécessaire lors de l’admini
 concomitante de diurétiques thiazidiques, de bêtabloquants et d’inhibiteurs de l’enzyme de
 conversion de l’angiotensine.
 
---- Page 2 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-2
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Populations particulières
 Patients âgés
 MIBRAL® utilisé à des doses similaires montre une bonne tolérance équivalente chez les patients
 âgés et les patients plus jeunes. Des schémas posologiques normaux sont recommandés chez les
 sujets âgés, mais une augmentation de la posologie doit être effectuée avec précaution (voir
 rubriques 4.4 et 5.2).
-
 Patients atteints d’insuffisance hépatique
 Les recommandations de posologie n’ont pas été établies chez les patients atteints d’insuffisance
 hépatique légère à modérée donc la dose doit être choisie avec précaution et doit démarrer à la
@@ -75,12 +50,10 @@ dose efficace la plus faible (voir rubriques 4.4 et 5.2). Les propriétés pharm
 l’amlodipine n’ont pas été étudiées en cas d’insuffisance hépatique sévère. L’amlodipine doit être
 débutée à la dose la plus faible et augmentée lentement chez les patients atteints d’insuffisance
 hépatique sévère.
-
 Patients atteints d’insuffisance rénale
 Les changements des concentrations plasmatiques d’amlodipine ne sont pas corrélés avec le degré
 d’insuffisance rénale, une posologie usuelle est donc recommandée. L’amlodipine n’est pas
 dialysable.
-
 Population pédiatrique
 • Enfants et adolescents hypertendus de 6 ans à 17 ans
 La posologie antihypertensive orale recommandée chez les enfants âgés de 6 à 17 ans est de 2,5
@@ -89,13 +62,10 @@ si la pression artérielle souhaitée n’est pas atteinte après quatre semaine
 supérieures à 5 mg une fois par jour n’ont pas été étudiées chez les patients pédiatriques (voir
 rubriques 5.1 et 5.2).
 Une posologie d’amlodipine de 2,5 mg n’est pas possible avec ce médicament.
-
 • Enfants de moins de 6 ans
 Il n’existe pas de donnée disponible.
-
 Mode d’administration
 Gélule pour administration orale.
-
 4.3. Contre-indications
 L’amlodipine est contre-indiquée chez les patients présentant :
 · Une hypersensibilité aux dérivés de la dihydropyridine, à l’amlodipine ou à l’un des excipients
@@ -105,19 +75,11 @@ mentionnés à la rubrique 6.1.
 · Une obstruction de la voie d’éjection du ventricule gauche (par exemple, sténose aortique de
 degré élevé).
 · Une insuffisance cardiaque hémodynamiquement instable après un infarctus aigu du myocarde.
-
 4.4. Mises en garde spéciales et précautions d’emploi
-
 La sécurité d’emploi et l’efficacité de l’amlodipine au cours d’une crise hypertensive n’ont
-
---- Page 3 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-3
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 pas été établies.
 Patients atteints d’insuffisance cardiaque
 Les patients atteints d’insuffisance cardiaque doivent être traités avec précaution. Dans une étude à
@@ -127,7 +89,6 @@ dans le groupe traité par l’amlodipine par rapport au groupe placebo (voir ru
 inhibiteurs calciques dont l’amlodipine doivent être utilisés avec précaution chez les patients
 atteints d’insuffisance cardiaque congestive parce qu’ils peuvent augmenter le risque d’évènements
 cardiovasculaires et de mortalité.
-
 Patients atteints d’insuffisance hépatique
 La demi-vie de l’amlodipine est augmentée et son ASC (Aire Sous la Courbe) est plus grande chez
 les patients atteints d’insuffisance hépatique ; les recommandations posologiques n’ont pas été
@@ -138,14 +99,11 @@ patients avec une insuffisance hépatique sévère.
 Patients âgés
 Chez les sujets âgés, une augmentation de la posologie doit être effectuée avec précaution (voir
 rubriques 4.2 et 5.2).
-
 Patients atteints d’insuffisance rénale
 L’amlodipine peut être utilisée chez ces patients à des doses normales. Les changements des
 concentrations plasmatiques d’amlodipine ne sont pas corrélés avec le degré d’insuffisance rénale.
 L’amlodipine n’est pas dialysable.
-
 4.5. Interactions avec d’autres médicaments et autres formes d’interactions
-
 Effets des autres médicaments sur l’amlodipine
 o Inhibiteurs du CYP3A4
 L’utilisation concomitante d’amlodipine avec des inhibiteurs forts ou modérés du CYP3A4
@@ -166,20 +124,13 @@ recommandée, car la biodisponibilité peut être augmentée chez certains patie
 entraîner une augmentation des effets hypotenseurs.
 o Dantrolène (perfusion)
 
---- Page 4 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-4
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Chez l’animal, une fibrillation ventriculaire et un collapsus cardiovasculaire létaux ont été observés
 en association avec une hyperkaliémie après l’administration de vérapamil et de dantrolène IV.
 Compte tenu du risque d’hyperkaliémie, il est recommandé d’éviter l’administration concomitante
 d’inhibiteurs calciques comme l’amlodipine chez les patients susceptibles de présenter une
 hyperthermie maligne et dans la prise en charge de l’hyperthermie maligne.
-
 Effets de l’amlodipine sur d’autres médicaments
 Les effets hypotenseurs de l’amlodipine s’ajoutent à ceux d’autres médicaments présentant des
 propriétés antihypertensives.
@@ -207,7 +158,6 @@ simvastatine seule. La dose quotidienne de simvastatine doit être limitée à 2
 traités par amlodipine.
 Dans les études d’interactions cliniques, l’amlodipine n’a pas affecté les propriétés
 pharmacocinétiques de l’atorvastatine, la digoxine ou la warfarine.
-
 4.6. Fertilité, grossesse et allaitement
 Grossesse
 Chez la femme, la sécurité d’emploi de l’amlodipine au cours de la grossesse n’a pas été établie.
@@ -215,53 +165,39 @@ Dans les études chez l’animal, une reprotoxicité a été observée à doses 
 L’utilisation au cours de la grossesse n’est recommandée que si aucune alternative plus sûre n’est
 disponible et lorsque la maladie elle-même présente des risques plus importants pour la mère et le
 fœtus.
-
 Allaitement
 L’amlodipine est excrétée dans le lait maternel. La proportion de dose maternelle reçue par le
 nourrisson a été estimée à un intervalle interquartile de 3 à 7 %, avec un maximum de 15 %. L’effet
 de l’amlodipine sur les nourrissons est inconnu. La décision de poursuivre ou d’interrompre
 l’allaitement ou de poursuivre ou d’interrompre le traitement par l’amlodipine doit être prise en
 
---- Page 5 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-5
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 tenant compte du bénéfice de l’allaitement pour l’enfant et du bénéfice du traitement par
 l’amlodipine pour la mère.
-
 Fertilité
 Des modifications biochimiques réversibles au niveau de la tête des spermatozoïdes ont été
 rapportées chez certains patients traités par des inhibiteurs calciques. Les données cliniques sont
 insuffisantes concernant l’effet potentiel de l’amlodipine sur la fertilité. Dans une étude menée chez
 le rat, des effets indésirables ont été détectés sur la fertilité des mâles (voir rubrique 5.3).
-
 4.7. Effets sur l’aptitude à conduire des véhicules et à utiliser des machines
 MIBRAL peut avoir une influence mineure ou modérée sur l’aptitude à conduire des véhicules et à
 utiliser des machines. Si les patients traités par MIBRAL présentent des sensations vertigineuses,
 des maux de tête, une fatigue ou des nausées, leur aptitude à réagir peut être altérée. Des
 précautions sont recommandées en particulier au début du traitement.
-
 4.8. Effets indésirables
-
 Résumé du profil de sécurité
 Les effets indésirables les plus fréquemment rapportés en cours de traitement sont des
 somnolences, des sensations vertigineuses, des céphalées, des palpitations, des bouffées
 vasomotrices, des douleurs abdominales, des nausées, des œdèmes des chevilles, des œdèmes et de
 la fatigue.
-
 Liste des effets indésirables
 Les effets indésirables suivants ont été observés et rapportés au cours du traitement par
 l’amlodipine selon les fréquences suivantes : très fréquent (≥ 1/10) ; fréquent (≥ 1/100 à < 1/10) ;
 peu fréquent (≥ 1/1 000 à < 1/100) ; rare (≥ 1/10 000 à < 1/1 000) ; très rare (< 1/10 000) ;
 fréquence indéterminée (ne peut être estimée sur la base des données disponibles).
-
 Dans chaque groupe de fréquence, les effets indésirables sont présentés par ordre de sévérité
 décroissante.
-
 Classe de systèmes d’organes Fréquence Effets indésirables
 Affections hématologiques et du système
 lymphatique
@@ -278,14 +214,8 @@ Affections du système nerveux Fréquent Somnolence, sensation
 vertigineuse, céphalée (en
 particulier au début du traitement)
 
---- Page 6 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-6
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Peu fréquent Tremblement, dysgueusie,
 syncope, hypoesthésie, paresthésie
 Très rare Hypertonie, neuropathie
@@ -340,14 +270,8 @@ Affections du rein et des voies urinaires Peu fréquent Trouble de la miction, n
 augmentation de la fréquence
 urinaire
 
---- Page 7 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-7
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Affections des organes de reproduction et
 du sein
 Peu fréquent Impuissance, gynécomastie
@@ -361,7 +285,6 @@ Investigations Peu fréquent Augmentation du poids,
 diminution du poids
 * Évoquant généralement une choléstase.
 Des cas exceptionnels de syndrome extrapyramidal ont été rapportés.
-
 Déclaration des effets indésirables suspectés
 Si vous ressentez un quelconque effet indésirable, parlez-en à votre médecin ou votre pharmacien.
 Ceci s’applique aussi à tout effets indésirables qui ne serait pas mentionné dans cette notice.
@@ -370,16 +293,12 @@ pharmacovigilance et de matériovigilance : CNPM, Sis Route Petit Staoueli (NIPA
 Alger. Site internet : www.cnpm.org.dz
 En signalant les effets indésirables, vous contribuez à fournir davantage d’informations sur la
 sécurité du médicament.
-
 4.9. Surdosage
-
 Chez l’homme, l’expérience d’un surdosage intentionnel est limitée.
-
 Symptômes
 Les données disponibles suggèrent qu’un surdosage important peut entraîner une vasodilatation
 périphérique excessive et éventuellement une tachycardie réflexe. Une hypotension systémique
 marquée et probablement prolongée pouvant atteindre un choc avec issue fatale a été rapportée.
-
 Traitement
 Une hypotension cliniquement significative due à un surdosage à l’amlodipine nécessite un soutien
 cardiovasculaire actif comprenant une surveillance fréquente de la fonction respiratoire et
@@ -393,25 +312,16 @@ charbon jusqu’à deux heures après l’administration d’amlodipine 5 mg a m
 taux d’absorption de l’amlodipine.
 Dans la mesure où l’amlodipine est fortement liée aux protéines, une dialyse n’apportera
 probablement aucun bénéfice.
-
 5. Propriétés pharmacologiques
-
 5.1. Propriétés pharmacodynamiques
-
---- Page 8 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-8
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Classe pharmacothérapeutique : inhibiteur calcique sélectif à principalement effet vasculaire,
 code ATC : C08 CA01.
 L’amlodipine est un inhibiteur de l’influx d’ions calcium du groupe de la dihydropyridine
 (inhibiteur des canaux lents ou antagoniste des ions calcium) et de l’influx transmembranaire des
 ions calcium dans le muscle cardiaque et les muscles lisses vasculaires.
-
 Le mécanisme de l’effet antihypertenseur de l’amlodipine est lié à un effet relaxant direct au niveau
 du muscle lisse vasculaire. Le mécanisme précis par lequel l’amlodipine soulage l’angor n’a pas été
 entièrement déterminé, mais l’amlodipine réduit la charge ischémique totale par les deux actions
@@ -424,7 +334,6 @@ myocardique et les besoins en oxygène.
 principales artères coronaires et artérioles coronaires, dans les régions normales et ischémiques.
 Cette dilatation augmente la délivrance d’oxygène au myocarde chez les patients présentant un
 spasme des artères coronaires (angor de Prinzmetal).
-
 Chez les patients hypertendus, l’administration en une prise unique journalière apporte des
 réductions cliniquement significatives de la pression artérielle à la fois en décubitus dorsal et en
 position debout pendant un intervalle de 24 heures. Grâce au délai d’action lent, une hypotension
@@ -435,7 +344,6 @@ segment ST de 1 mm, et elle diminue à la fois la fréquence des crises d’ango
 de comprimés de trinitrate de glycéryle.
 L’amlodipine n’a pas été associée à des effets métaboliques indésirables ou des changements des
 lipides plasmatiques, et convient aux patients atteints d’asthme, de diabète et de goutte.
-
 Utilisation chez les patients atteints de coronaropathie
 L’efficacité de l’amlodipine pour la prévention des événements cliniques chez les patients atteints
 de coronaropathies a été évaluée au cours d’une étude indépendante, multicentrique, randomisée,
@@ -449,7 +357,6 @@ le Tableau 1. Les résultats indiquent que le traitement par l’amlodipine a é
 moins important d’hospitalisations pour angor et de procédures de revascularisation chez les
 patients atteints de coronaropathies.
 Tableau 1. Incidence des critères d’évaluation cliniques significatifs de l’étude CAMELOT
-
 Taux d’événements cardiovasculaires,
 nombre (%) Amlodipine versus placebo
 Critères d’évaluation Amlodipine Placebo Enalapril
@@ -457,16 +364,9 @@ Risque relatif (IC
 à 95 %) Valeur de p
 Critère principal
 
---- Page 9 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-9
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Tableau 1. Incidence des critères d’évaluation cliniques significatifs de l’étude CAMELOT
-
 Taux d’événements cardiovasculaires,
 nombre (%) Amlodipine versus placebo
 Critères d’évaluation Amlodipine Placebo Enalapril
@@ -487,7 +387,6 @@ Apparition d’une maladie
 vasculaire périphérique 5 (0,8) 2 (0,3) 8 (1,2) 2,6 (0,50-13,4) 0,24
 Abréviations : ICC, insuffisance cardiaque congestive ; IC, intervalle de confiance ; IDM, infarctus du
 myocarde ; AIT, accidents ischémiques transitoires ; AVC, accident vasculaire cérébral.
-
 Utilisation chez les patients atteints d’insuffisance cardiaque
 Des études hémodynamiques et des études contrôlées basées sur des épreuves d’effort menées chez
 des patients atteints d’insuffisance cardiaque de classes NYHA II-IV ont montré que l’amlodipine
@@ -503,7 +402,6 @@ ni résultats objectifs suggérant ou sous-jacents à une maladie ischémique, t
 stables d’inhibiteurs de l’ECA, de digitaliques et de diurétiques, l’amlodipine n’a eu aucun effet sur
 la mortalité cardiovasculaire totale. Dans cette même population, l’amlodipine a été associé à une
 augmentation des notifications d’œdème pulmonaire.
-
 Étude sur le traitement préventif de l’insuffisance cardiaque (Treatment to Prevent Heart
 Attack Trial, ALLHAT)
 L’étude ALLHAT (Antihypertensive and Lipid-Lowering Treatment to Prevent Heart Attack Trial,
@@ -512,24 +410,16 @@ randomisée, en double aveugle, portant sur la morbidité et la mortalité a ét
 des traitements récents : amlodipine 2,5 à 10 mg/jour (inhibiteur calcique) ou lisinopril 10 à 40
 mg/jour (inhibiteur de l’ECA) comme traitement de première ligne par rapport à un diurétique
 thiazidique, la chlortalidone à la dose de 12,5 à 25 mg/jour dans l’hypertension légère à modérée.
-
 Au total, 33 357 patients hypertendus âgés de 55 ans ou plus ont été randomisés et suivis pendant
 une moyenne de 4,9 ans. Les patients présentaient au moins un facteur de risque de coronaropathie
 
---- Page 10 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-10
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 supplémentaire, notamment : antécédents d’infarctus du myocarde ou d’accident vasculaire
 cérébral (plus de six mois avant l’inclusion) ou documentation d’autres maladies cardiovasculaires
 athéroscléreuses (au total 51,5 %), diabète de type 2 (36,1 %), cholestérol HDL < 35 mg/dL (11,6
 %), hypertrophie ventriculaire gauche diagnostiquée par électrocardiographie ou échocardiographie
 (20,9 %), tabagisme actuel (21,9 %).
-
 Le critère d’évaluation principal composite a regroupé les coronaropathies fatales ou l’infarctus du
 myocarde non fatal. Il n’a été observé aucune différence significative au niveau du critère principal
 entre le traitement à base d’amlodipine et le traitement à base de chlortalidone : RR : 0,98 ; IC à 95
@@ -539,7 +429,6 @@ de l’amlodipine par rapport au groupe de la chlortalidone (10,2 % versus 7,7 %
 95 % [1,25 à 1,52] ; p < 0,001). Cependant, il n’a été observé aucune différence significative dans
 la mortalité de toute cause entre le traitement à base d’amlodipine et le traitement à base de
 chlortalidone : RR : 0,96 ; IC à 95 % [0,89 à 1,02] ; p = 0,20.
-
 Utilisation chez l’enfant (âgés d’au moins six ans)
 Dans une étude portant sur 268 enfants âgés de 6 à 17 ans présentant une hypertension secondaire
 prédominante, une dose de 2,5 mg et une dose de 5,0 mg d’amlodipine ont été comparées à un
@@ -549,7 +438,6 @@ statistiquement significative.
 Les effets à long terme de l’amlodipine sur la croissance, la puberté et le développement général
 n’ont pas été étudiés. L’efficacité à long terme de l’amlodipine d’un traitement chez l’enfant
 destiné à réduire la morbidité et la mortalité cardiovasculaire à l’âge adulte n’a pas été établie.
-
 5.2. Propriétés pharmacocinétiques
 Absorption, distribution, liaison aux protéines plasmatiques
 Après une administration orale de doses thérapeutiques, l’amlodipine a été bien absorbée avec des
@@ -558,35 +446,25 @@ La biodisponibilité absolue a été estimée entre 64 et 80 %. Le volume de dis
 approximativement de 21 L/kg. Des études in vitro ont montré qu’environ 97,5 % de l’amlodipine
 circulante étaient liés aux protéines plasmatiques.
 La biodisponibilité de l’amlodipine n’est pas affectée par la prise d’aliments.
-
 Biotransformation / élimination
 La demi-vie d’élimination plasmatique terminale est d’environ 35 à 50 heures, et compatible avec
 une administration en une prise unique journalière. L’amlodipine est intensément métabolisée par
 le foie en métabolites inactifs, 10 % de la molécule mère et 60 % de métabolites étant excrétés dans
 l’urine.
-
 Insuffisance hépatique
 Des données cliniques très limitées sont disponibles concernant l’administration d’amlodipine chez
 les patients présentant une insuffisance hépatique. Les patients atteints d’insuffisance hépatique ont
 une clairance de l’amlodipine diminuée résultant d’une demi-vie plus longue et d’une augmentation
 de l’ASC d’environ 40-60%.
-
 Patients âgés
-
---- Page 11 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-11
 
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Le délai pour atteindre les concentrations plasmatiques maximales de l’amlodipine est similaire
 chez les sujets âgés et plus jeunes. La clairance de l’amlodipine a tendance à diminuer avec pour
 conséquence une augmentation de l’ASC et de la demi-vie d’élimination chez les patients âgés.
 L’augmentation de l’ASC et de la demi-vie d’élimination chez les patients atteints d’insuffisance
 cardiaque congestive a été conforme aux attentes dans la tranche d’âge des patients étudiés.
-
 Population pédiatrique
 Une étude pharmacocinétique de population a été menée chez 74 enfants hypertendus âgés de 1 à
 17 ans (34 patients étant âgés de 6 à 12 ans et 28 patients de 13 à 17 ans), traités par une posologie
@@ -595,13 +473,11 @@ enfants âgés de 6 à 12 ans et chez les adolescents âgés de 13 à 17 ans, la
 (CL/F) a été respectivement de 22,5 et 27,4 L/h chez les garçons et de 16,4 et 21,3 L/h chez les
 filles. Une large variabilité de l’exposition entre les individus a été observée. Les données
 disponibles chez les enfants âgés de moins de 6 ans sont limitées.
-
 5.3. Données de sécurité préclinique
 Reprotoxicité
 Les études de reprotoxicité chez le rat et la souris ont montré un retard de la mise bas, une durée
 prolongée du travail et une diminution de la survie de la descendance à des doses environ 50 fois
 supérieures à la dose maximale recommandée chez l’homme sur une base en mg/kg.
-
 Altération de la fertilité
 Il n’a été observé aucun effet sur la fertilité chez des rats traités par l’amlodipine (mâles pendant 64
 jours et femelles pendant 14 jours avant l’accouplement) à des doses ayant atteint 10 mg/kg/jour
@@ -620,89 +496,60 @@ proche de la dose maximale tolérée pour la souris mais non pour le rat.
 Des études de mutagénicité n’ont révélé aucun effet lié au médicament que ce soit au niveau
 génique ou chromosomique.
 *Sur la base d’un patient pesant 50 kg.
-
 6. Données pharmaceutiques
-
 6.1. Liste des excipients
 Cellulose microcristalline, amidon de maïs desséché, stéarate de magnésium.
 Composition de l'enveloppe de la gélule :
 Gélatine, jaune de quinoléine, oxyde de fer noir, dioxyde de titane.
 Encre d’impression :
 
---- Page 12 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-12
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 Gomme laque, oxyde de fer noir.
-
 6.2. Incompatibilités
 Sans objet.
-
 6.3. Durée de conservation, si nécessaire après reconstitution du médicament ou lorsque le
 conditionnement primaire est ouvert pour la première fois
 3 ans.
-
 6.4. Précautions particulières de conservation
 A conserver à une température ne dépassant pas 30°C.
 Garder en dehors de la vue et de la portée des enfants.
-
 6.5. Nature et contenu de l’emballage extérieur
 MIBRAL est conditionné dans un étui à base d’un cartonnage sérigraphié et étiqueté contenant
 une notice de la spécialité ainsi qu’un blister à base de :
-
 PVC 250 µm/ PVDC 60 g/m² transparent et Aluminium.
 Boite de 30 gélules.
-
 6.6. Précautions particulières d’élimination et de manipulation des médicaments utilisés ou des
 déchets dérivés de ces médicaments, le cas échéant
 Tout médicament non utilisé ou déchet doit être éliminé conformément à la réglementation en
 vigueur.
-
 7. Conditions de délivrance
 Liste I.
-
 8. Informations administratives
-
 8.1. Nom et adresse du détenteur de la décision d’enregistrement
 Laboratoires de Diagnostic Maghrébins –LDM-
 Oued Hamimime EL-KHROUB, CONSTANTINE.
 ALGERIE
-
 8.2. Nom et adresse de l’exploitant de la décision d’enregistrement
 Non applicable.
-
 8.3. Nom et adresse des différents intervenants dans la fabrication du produit fini, le site de
 production des produits intermédiaires / vrac / conditionnements (primaire et secondaire),
 libération des lots, le cas échéant
 Laboratoires de Diagnostic Maghrébins –LDM-
 Oued Hamimime EL-KHROUB, CONSTANTINE.
 ALGERIE
-
 8.4. Numéro de la décision d’enregistrement
 22/15/06 B 123/309
 
---- Page 13 ---
-ANNEXE I
-RESUME DES CARACTERISTIQUES DU PRODUIT
-13
-
 Email : contact@ldmgroupe.com
 CONSTANTINE : Oued Hamimime – 25100 El Khroub – Tél.: 031 95 53 03 & 95 53 04 Fax.: 031 95 51 82
-
 8.1. Date de mise à jour du texte
 Octobre /2022
-
 9. Pour les médicaments radio pharmaceutiques, détails complets sur la dosimétrie interne des
 rayonnements
 Sans objet.
-
 10. Conditions ou restrictions en vue d’une utilisation sûre et efficace du médicament
 Sans objet.
-
 11. Pour les médicaments radio pharmaceutiques, instructions supplémentaires détaillées pour la
 préparation extemporanée et le contrôle de qualité de cette préparation et, le cas échéant, période
 maximale de stockage durant laquelle toute préparation intermédiaire, telle que l’éluât ou le

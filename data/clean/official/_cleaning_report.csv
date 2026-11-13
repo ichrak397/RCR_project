@@ -1,16 +1,16 @@
 source_file,output_file,format,units,characters,status,note
-acide_acetylsalicylique_anpp_2026.pdf,acide_acetylsalicylique_anpp_2026.txt,pdf,17,37796,OK,
-amlodipine_anpp_2026.pdf,amlodipine_anpp_2026.txt,pdf,13,35046,OK,
-bisoprolol_anpp_2026.pdf,bisoprolol_anpp_2026.txt,pdf,9,24210,OK,
-celecoxib_anpp_2026.pdf,celecoxib_anpp_2026.txt,pdf,25,63279,OK,
-ciprofloxacine_anpp_2026.pdf,ciprofloxacine_anpp_2026.txt,pdf,28,60509,OK,
-diclofenac_anpp_2026.pdf,diclofenac_anpp_2026.txt,pdf,27,60735,OK,
-hydrochlorothiazide_anpp_2026.pdf,hydrochlorothiazide_anpp_2026.txt,pdf,25,68482,OK,
-ibuprofene_anpp_2026.pdf,ibuprofene_anpp_2026.txt,pdf,8,12619,OK,
-ketoprofene_anpp_2026.pdf,ketoprofene_anpp_2026.txt,pdf,6,11986,OK,
-losartan_anpp_2026.pdf,losartan_anpp_2026.txt,pdf,23,60438,OK,
-metronidazole_anpp_2026.pdf,metronidazole_anpp_2026.txt,pdf,10,24035,OK,
+acide_acetylsalicylique_anpp_2026.pdf,acide_acetylsalicylique_anpp_2026.txt,pdf,17,36209,OK,34 running header/footer line(s) removed
+amlodipine_anpp_2026.pdf,amlodipine_anpp_2026.txt,pdf,13,34092,OK,39 running header/footer line(s) removed
+bisoprolol_anpp_2026.pdf,bisoprolol_anpp_2026.txt,pdf,9,24043,OK,
+celecoxib_anpp_2026.pdf,celecoxib_anpp_2026.txt,pdf,25,61413,OK,75 running header/footer line(s) removed
+ciprofloxacine_anpp_2026.pdf,ciprofloxacine_anpp_2026.txt,pdf,28,59823,OK,28 running header/footer line(s) removed
+diclofenac_anpp_2026.pdf,diclofenac_anpp_2026.txt,pdf,27,57514,OK,54 running header/footer line(s) removed
+hydrochlorothiazide_anpp_2026.pdf,hydrochlorothiazide_anpp_2026.txt,pdf,25,66754,OK,75 running header/footer line(s) removed
+ibuprofene_anpp_2026.pdf,ibuprofene_anpp_2026.txt,pdf,8,12087,OK,24 running header/footer line(s) removed
+ketoprofene_anpp_2026.pdf,ketoprofene_anpp_2026.txt,pdf,6,11540,OK,18 running header/footer line(s) removed
+losartan_anpp_2026.pdf,losartan_anpp_2026.txt,pdf,23,58894,OK,46 running header/footer line(s) removed
+metronidazole_anpp_2026.pdf,metronidazole_anpp_2026.txt,pdf,10,23451,OK,20 running header/footer line(s) removed
 nomenclature_miph_2026-08.xlsx,nomenclature_miph_2026-08.txt,xlsx,3,2016942,OK,
-paracetamol_anpp_2026.pdf,paracetamol_anpp_2026.txt,pdf,9,26589,OK,
-piroxicam_anpp_2026.pdf,piroxicam_anpp_2026.txt,pdf,8,19369,OK,
-tramadol_anpp_2026.pdf,tramadol_anpp_2026.txt,pdf,22,47781,OK,
+paracetamol_anpp_2026.pdf,paracetamol_anpp_2026.txt,pdf,9,26355,OK,
+piroxicam_anpp_2026.pdf,piroxicam_anpp_2026.txt,pdf,8,18906,OK,16 running header/footer line(s) removed
+tramadol_anpp_2026.pdf,tramadol_anpp_2026.txt,pdf,22,46458,OK,44 running header/footer line(s) removed

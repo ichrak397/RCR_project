@@ -1,12 +1,7 @@
---- Page 1 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 1 sur 17
-
 Version : 02
-
 Annexe I
 RESUME DES CARACTERUSTIQUE DU PRODUIT
 1. DENOMINATION DU MEDICAMENT :
@@ -26,20 +21,14 @@ Excipients à effet notoire : N/A
 Gélules, boite de 90.
 4. DONNEES CLINIQUES :
 4.1. Indications thérapeutiques :
-
 • ASPIRINE CARDIO® 100mg, gélules est réservé à la prévention secondaire dans le
 cadre d’un traitement chronique :
 · Prévention secondaire de l’infarctus du myocarde.
 
---- Page 2 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 2 sur 17
-
 Version : 02
-
 · Prévention de la morbidité cardiovasculaire chez les patients atteints d’angor
 stable.
 · Antécédents d’angor instable, en dehors de la phase aiguë.
@@ -49,7 +38,6 @@ stable.
 accidents vasculaires cérébraux (AVC), à condition que des hémorragies
 intracérébrales aient été exclues.
 ASPIRINE CARDIO® 100mg , gélules n’est pas recommandé dans les situations d’urgence.
-
 4.2. Posologie et mode d'administration :
 Posologie
 Adultes
@@ -67,20 +55,14 @@ Mode d’administration
 Voie orale.
 Les gélules doivent être avalés entiers au moins 30 minutes avant le repas avec un verre d’eau
 plein.
-
 4.3. Contre-indications :
 • Hypersensibilité composés dérivés de l’acide acétylsalicylique ou à l'un des excipients
 mentionnés à la rubrique 6.1.
 
---- Page 3 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 3 sur 17
-
 Version : 02
-
 • Dosage de plus de 100 mg par jour : Grossesse, à partir du début du 6ème mois (24
 semaines d’aménorrhée) pour des doses d’aspirine supérieures à 100 mg par jour (voir
 rubrique 4.6).
@@ -109,7 +91,6 @@ ASPIRINE CARDIO® est contre-indiqué chez la femme enceinte à partir du début
 6ème mois de grossesse (24 semaines d'aménorrhée).
 En cas de grossesse planifiée ou au cours des 5 premiers mois (avant 24 semaines
 d'aménorrhée), ASPIRINE CARDIO® ne doit être prescrit qu’en cas de nécessité absolue.
-
 ASPIRINE CARDIO® 100 mg gélules n’est pas destiné à être utilisé en tant qu'anti-
 inflammatoire, analgésique ou antipyrétique.
 Recommandé pour une utilisation chez les adultes et les adolescents à partir de 16 ans. Ce
@@ -124,15 +105,10 @@ comportement accompagnés de nausées et de vomissements surviennent, le patient
 consulter un médecin car ces symptômes peuvent constituer un signe précoce du syndrome de
 Reye, qui nécessite un traitement médical immédiat.
 
---- Page 4 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 4 sur 17
-
 Version : 02
-
 Il y a un risque accru d'hémorragie, particulièrement au cours ou après une intervention
 chirurgicale (y compris dans le cas d'interventions mineures, par exemple une extraction
 dentaire). A utiliser avec prudence avant une intervention chirurgicale, y compris une
@@ -179,15 +155,10 @@ inhibiteurs sélectifs de recapture de la sérotonine et le déférasirox (voir 
 Le risque de saignement gastro-intestinal peut aussi être augmenté par l’alcool (voir aussi
 rubrique 4.5).
 
---- Page 5 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 5 sur 17
-
 Version : 02
-
 L’acide acétylsalicylique à faible dose diminue l'excrétion d'acide urique. De ce fait, les
 patients qui souffrent d'une diminution de l'excrétion d'acide urique peuvent avoir des crises
 de goutte (voir rubrique 4.5).
@@ -195,7 +166,6 @@ L’acide acétylsalicylique doit être utilisé avec précaution chez les perso
 déficit en glucose-6-phosphate déshydrogénase (G6PD).
 Le risque d'induction d'une hypoglycémie par les sulfamides hypoglycémiants et l'insuline
 peut être potentialisé en cas de prise d’ASPIRINE CARDIO® (voir rubrique 4.5).
-
 4.5. Interactions avec d’autres médicaments et autres formes d’interactions :
 Associations contre-indiquées
 + Méthotrexate (utilisé à des posologies >15 mg/semaine)
@@ -211,7 +181,6 @@ Les salicylates inversent l'effet du probénécide et du sulfinpyrazone. L'assoc
 Alcool
 L'administration concomitante d'alcool et d'acide acétylsalicylique augmente le risque de
 saignements gastro-intestinaux. L'association doit être évitée.
-
 Associations faisant l'objet de précautions d’emploi ou à prendre en compte
 + Anticoagulants et thrombolytiques (dérivés de la coumarine comme la warfarine,
 l’héparine et l’altéplase)
@@ -229,15 +198,10 @@ Augmentation du risque de saignements gastro-intestinaux (voir rubrique 4.4).
 + Antidiabétiques (comme les sulfonylurées et l’insuline)
 Les salicylés peuvent augmenter l'effet hypoglycémiant des antidiabétiques.
 
---- Page 6 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 6 sur 17
-
 Version : 02
-
 Par conséquent, un réajustement à la baisse de la dose d’antidiabétique peut être approprié si
 de fortes doses de salicylés sont utilisées. Une augmentation des contrôles de la glycémie est
 recommandée.
@@ -285,15 +249,10 @@ gastro-intestinales induites par les AINS.
 Des données expérimentales suggèrent que l'ibuprofène peut inhiber l'effet de faibles doses
 d'acide acétylsalicylique sur l'agrégation plaquettaire lorsque les deux médicaments sont
 
---- Page 7 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 7 sur 17
-
 Version : 02
-
 administrés simultanément. Cependant, les limites de ces données et les incertitudes
 concernant l'extrapolation des données ex vivo au contexte clinique ne permettent pas d'établir
 de conclusions définitives concernant une utilisation régulière de l'ibuprofène, et un effet
@@ -332,15 +291,10 @@ Doses supérieures ou égales à 500 mg par jour :
 A partir du début du 6ème mois de grossesse (24 semaines d'aménorrhée) : toute prise
 d’ASPIRINE CARDIO®, même ponctuelle, est contre-indiquée. Une prise même unique à
 
---- Page 8 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 8 sur 17
-
 Version : 02
-
 partir de 24 semaines d’aménorrhée justifie un contrôle échographique cardiaque et rénal du
 fœtus et/ou du nouveau-né.
 Sauf nécessité absolue, ASPIRINE CARDIO® ne doit pas être prescrit chez une femme qui
@@ -351,7 +305,6 @@ En cas de prise à partir de la 20ème semaine d’aménorrhée, une surveillanc
 rénale du fœtus pourrait s’avérer nécessaire.
 En cas de survenue d'oligoamnios, ou de constriction du canal artériel, le traitement par
 ASPIRINE CARDIO® doit être interrompu.
-
 L’inhibition de la synthèse des prostaglandines par les AINS peut affecter le déroulement de
 la grossesse et/ou le développement de l’embryon ou du fœtus.
 Risques associés à l’utilisation au cours du 1er trimestre
@@ -367,7 +320,6 @@ Chez l’animal, l’administration d’un inhibiteur de la synthèse des prosta
 la phase d’organogénèse provoque une perte pré et post-implantatoire accrue, une
 augmentation de la létalité embryo-fœtale et une incidence supérieure de certaines
 malformations, y compris cardiovasculaires.
-
 Risques associés à l’utilisation au cours du 2ème et 3ème trimestre
 A partir de la 12ème semaine d’aménorrhée
 La prise maternelle d’un AINS expose le fœtus à un risque d’atteinte fonctionnelle rénale :
@@ -382,15 +334,10 @@ En plus de l’atteinte fonctionnelle rénale (cf. supra), la prise maternelle d
 fœtus à un risque de constriction du canal artériel (le plus souvent réversible à l’arrêt du
 traitement).
 
---- Page 9 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 9 sur 17
-
 Version : 02
-
 A partir de la 24ème semaine d’aménorrhée :
 Le risque de toxicité cardio-pulmonaire (fermeture prématurée du canal artériel et
 hypertension artérielle pulmonaire) devient plus important et peut conduire à une insuffisance
@@ -413,7 +360,6 @@ Fertilité
 Certains éléments indiquent que les médicaments qui inhibent la synthèse de la
 cyclooxygénase/prostaglandine peuvent affecter la fertilité féminine par le biais d'un effet sur
 l'ovulation. Cet effet est réversible après l'arrêt du traitement.
-
 4.7. Effets sur l’aptitude à conduire des véhicules et à utiliser des machines :
 L’acide acétylsalicylique n’a aucun effet ou qu’un effet négligeable sur l’aptitude à conduire
 des véhicules et à utiliser des machines.
@@ -422,21 +368,15 @@ Les effets indésirables les plus fréquents de l’acide acétylsalicylique son
 intestinaux, notamment des nausées et des vomissements. Des hémorragies et des ulcères
 gastro-intestinaux ont également été observés.
 
---- Page 10 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 10 sur 17
-
 Version : 02
-
 Les effets indésirables sont regroupés par classe de systèmes d'organes. Dans chaque classe de
 systèmes d'organes, les effets indésirables sont présentés en fonction de la fréquence à
 laquelle ils sont observés, en utilisant la convention suivante : très fréquent (>1/10); fréquent
 (> 1/100, < 1/10); peu fréquent (> 1/1 000, < 1/100); rare (> 1/10 000, < 1/1 000); très rare (<
 1/10 000); fréquence indéterminée (ne peut être estimée sur la base des données disponibles).
-
 Fréquent
 (> 1/100, <
 1/10)
@@ -455,15 +395,12 @@ lymphatique
 Augmentation
 du risque
 hémorragique.
-
 Thrombopénie,
 agranulocytose,
 anémie aplasique
-
 Affections du
 système
 immunitaire
-
 Réaction
 d'hypersensibilité,
 angiœdème,
@@ -471,17 +408,14 @@ angiœdème,
 réactions
 anaphylactiques,
 choc compris.
-
 Troubles du
 métabolisme et
 de la nutrition
-
 Hyperuricémie,
 hypoglycémie
 Affections du
 système
 nerveux
-
 Hémorragie
 intracrânienne
 Maux de tête,
@@ -489,20 +423,14 @@ vertiges,
 Affections de
 l’oreille et du
 labyrinthe
-
 Baisse de l'acuité
 auditive,
 acouphènes.
 
---- Page 11 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 11 sur 17
-
 Version : 02
-
 Fréquent
 (> 1/100, <
 1/10)
@@ -516,22 +444,17 @@ Fréquence
 indéterminée
 Affections
 vasculaires
-
 Vascularite
 hémorragique
-
 Affections
 respiratoires,
 thoraciques et
 médiastinales
-
 Dyspnée, rhinite Bronchospasme,
 crise d’asthme,
-
 Affections
 gastro-
 intestinales
-
 Dyspepsie,
 nausées,
 vomissements,
@@ -545,7 +468,6 @@ intestinales
 sévères.
 Affections
 hépatobiliaires
-
 Syndrome de
 Reye
 Insuffisance
@@ -556,7 +478,6 @@ hépatiques.
 Affections de la
 peau et du tissu
 sous-cutané
-
 Réactions
 allergiques
 (urticaire)
@@ -567,25 +488,18 @@ Lyell, purpura,
 érythème noueux,
 érythème
 polymorphe.
-
 Affections du
 rein et des
 voies urinaires
-
 Altération de la
 fonction rénale,
 insuffisance
 rénale aiguë.
 
---- Page 12 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 12 sur 17
-
 Version : 02
-
 Fréquent
 (> 1/100, <
 1/10)
@@ -601,9 +515,7 @@ Affections des
 organes de
 reproduction et
 du sein
-
 Ménorragie
-
 Augmentation du risque hémorragique
 Des cas d'hémorragie avec un temps de saignement prolongé comme épistaxis, saignement
 gingival. Les symptômes peuvent persister pendant une période de 4 à 8 jours après l'arrêt du
@@ -630,15 +542,10 @@ Symptômes d'une intoxication modérée
 Acouphènes, troubles de l'audition, céphalées, vertiges, confusion et symptômes gastro-
 intestinaux (nausées, vomissements et douleurs abdominales).
 
---- Page 13 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 13 sur 17
-
 Version : 02
-
 Symptômes d'une intoxication sévère
 Les symptômes sont liés à de graves perturbations de l'équilibre acido-basique. Une
 hyperventilation apparaît en premier lieu, suivie d'une alcalose respiratoire. Il s'ensuit une
@@ -665,7 +572,6 @@ autres mesures thérapeutiques seront symptomatiques.
 5.1. Propriétés pharmacodynamiques
 Classe pharmacothérapeutique : ANTITHROMBOTIQUES/ANTIAGRÉGANTS
 PLAQUETTAIRES, À L’EXCLUSION DE L’HÉPARINE, Code ATC : B01AC06.
-
 L’acide acétylsalicylique inhibe l'activation plaquettaire : en bloquant par acétylation la cyclo-
 oxygénase plaquettaire, il inhibe la synthèse de thromboxane A2, substance activatrice
 physiologique libérée par les plaquettes et qui jouerait un rôle dans les complications des
@@ -678,21 +584,15 @@ Des doses répétées de 20 à 325 mg entraînent une inhibition de l'activité 
 Compte tenu de la nature irréversible de la liaison, l'effet persiste pendant toute la durée de
 vie des plaquettes sanguines (7 à 10 jours).
 
---- Page 14 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 14 sur 17
-
 Version : 02
-
 L'effet inhibiteur ne s'épuise pas au cours de traitements prolongés et l'activité enzymatique
 reprend progressivement au fur et à mesure du renouvellement des plaquettes 24 à 48 heures
 après l'arrêt du traitement.
 L'acide acétylsalicylique allonge le temps de saignement d'environ 50 à 100 % en moyenne,
 mais des variations individuelles peuvent être observées.
-
 Des données expérimentales suggèrent que l'ibuprofène peut inhiber l'effet de faibles doses
 d'acide acétylsalicylique sur l'agrégation plaquettaire, lorsque les deux médicaments sont
 administrés simultanément. Au cours d'une étude, l'administration d'une dose unique de 400
@@ -725,15 +625,10 @@ corporel. L'acide salicylique diffuse lentement dans le liquide synovial, traver
 placentaire et passe dans le lait maternel.
 Biotransformation
 
---- Page 15 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 15 sur 17
-
 Version : 02
-
 L'acide acétylsalicylique est rapidement métabolisé en acide salicylique, avec une demi-vie de
 15 à 30 minutes. L'acide salicylique est ensuite converti en conjugués de glycine et de l'acide
 glucuronique, et en traces d'acide gentisique.
@@ -742,7 +637,6 @@ est limité par la capacité des enzymes hépatiques. Ainsi la demi-vie d'élimi
 elle est de 2 à 3 heures après administration de doses faibles, de 12 heures après
 l'administration de doses analgésiques usuelles et de 15 à 30 heures après administration de
 fortes doses thérapeutiques ou en cas d'intoxication.
-
 Élimination
 L'acide salicylique et ses métabolites sont principalement excrétés par les reins.
 5.3. Données de sécurité préclinique
@@ -754,7 +648,6 @@ avec l'acide acétylsalicylique administré à des doses toxiques pour la mère.
 clinique de ces observations est inconnue dans la mesure où les posologies utilisées au cours
 des études non cliniques sont très supérieures (au moins d'un facteur 7) aux posologies
 maximales recommandées pour les indications cardio-vasculaires concernées.
-
 Les effets mutagènes et cancérigènes de l'acide acétylsalicylique ont été étudiés de façon
 approfondie. L'ensemble des résultats ne montrent pas de signes pertinents d'un quelconque
 effet mutagène ou cancérigène au cours des études menées chez la souris et le rat.
@@ -768,15 +661,10 @@ Sans objet.
 36 Mois.
 6.4 Précautions particulières de conservation :
 
---- Page 16 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 16 sur 17
-
 Version : 02
-
 A conserver à une température ne dépassant pas 25 °C et à l’abri de L’humidité
 6.5 Nature et contenance de l’emballage extérieur :
 Plaquettes (PVC/Aluminium).
@@ -801,15 +689,10 @@ Algérie
 8.4 Numéro(s) d’autorisation de mise sur le marché : 18/07/12A131/263
 8.5 Date de mise à jour du texte : 06/2025
 
---- Page 17 ---
-Résumé des caractéristiques du produit
-ASPIRINE Cardio® 100 mg en gélules
 Code : E0002/3.07.0002/TR
 Version : 02
 Page 17 sur 17
-
 Version : 02
-
 ATTENTION si le dosage est supérieur à 100 mg par jour
 ASPIRINE CARDIO®100 mg, comprimé gastro-résistant QUI EST UN ANTI-
 INFLAMMATOIRE NON STEROIDIEN (AINS) PEUT ENTRAINER UNE MORT

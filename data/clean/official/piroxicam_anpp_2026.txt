@@ -1,32 +1,22 @@
---- Page 1 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 1 sur 8 Version : 02
-
 Page 1 sur 8
-
 ANNEXE I
 RÉSUMÉ DES CARACTÉRISTIQUES DU PRODUIT
-
 1. DENOMINATION DU MEDICAMENT:
 FENOXAM® GEL.
 2. COMPOSITION QUA LITATIVE ET QUANTITATIVE :
 Piroxicam (DCI) …………………………………………………………………………0.5g
 Pour 100g.
-
 Excipients : Ethanol, disopropanolamine, carbomère, hydroxyéthylcellulose, propylène glycol,
 alcool benzylique, eau purifiée.
-
 Excipient à effet notoire : propylène glycol, alcool benzylique, éthanol.
-
 3. FORME PHARMACEUTIQUE :
 Gel pour application locale. Tube de 50g.
-
 4. DONNEES CLINIQUES :
 4.1. Indications thérapeutiques :
 - Traitement symptomatique des tendinites superficielles.
@@ -49,18 +39,13 @@ d'activité proche telles que les autres AINS, l’aspirine,
 • Peau lésée, quelle que soit la lésion : dermatoses suintantes, eczéma, lésion infectée,
 brûlure ou plaie.
 
---- Page 2 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 2 sur 8 Version : 02
-
 Page 2 sur 8
-
 4.4. Mises en garde spéciales et précautions particulières d'emploi :
 Mises en garde spéciales
 Des réactions cutanées graves, dont certaines d’évolution fatale, incluant syndrome
@@ -95,18 +80,13 @@ Ce médicament contient du propylène glycol et peut provoquer des irritations c
 Les AINS, dont le piroxicam, peuvent provoquer une néphrite interstitielle, un syndrome
 néphrotique et une insuffisance rénale. Des cas de néphrite interstitielle, de syndrome
 
---- Page 3 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 3 sur 8 Version : 02
-
 Page 3 sur 8
-
 néphrotique et d'insuffisance rénale ont également été rapportés avec le piroxicam pour
 application locale bien que la relation de cause à effet entre ces atteintes et le traitement par
 piroxicam pour application locale n'ait pas été établie. On ne peut donc pas exclure la possibilité
@@ -126,10 +106,8 @@ zones de peau lésée ou endommagée (telles que des brûlures).
 L'alcool benzylique peut provoquer une légère irritation locale et peut également provoquer une
 hypersensibilité.
 4.5. Interactions médicamenteuses et autres formes d'interactions :
-
 En raison du faible passage systémique lors d’un usage normal du gel, les interactions
 médicamenteuses signalées pour le piroxicam en per os sont peu probables.
-
 4.6. Fertilité, Grossesse et allaitement :
 Grossesse
 L’inhibition de la synthèse des prostaglandines par les AINS peut affecter le déroulement de la
@@ -139,18 +117,13 @@ Les données des études épidémiologiques suggèrent une augmentation du risqu
 couche, de malformations cardiaques et de gastroschisis, après traitement par un inhibiteur de
 la synthèse des prostaglandines en début de grossesse. Le risque absolu de malformation
 
---- Page 4 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 4 sur 8 Version : 02
-
 Page 4 sur 8
-
 cardiovasculaire est passé de moins de 1 % dans la population générale, à approximativement
 1,5 % chez les personnes exposées aux AINS. Le risque paraît augmenter en fonction de la dose
 et de la durée du traitement. Chez l’animal, il a été montré que l’administration d’un inhibiteur
@@ -167,11 +140,9 @@ fonctionnelle rénale :
 ➢ In utero pouvant s'observer dès 12 semaines d'aménorrhée (mise en route de la
 diurèse fœtale) : oligoamnios (le plus souvent réversible à l'arrêt du traitement),
 voire anamnios en particulier lors d'une exposition prolongée.
-
 ➢ À la naissance, une insuffisance rénale (réversible ou non) peut persister en
 particulier en cas d'exposition tardive et prolongée (avec un risque d'hyperkaliémie
 sévère retardée).
-
 Risques associés à l’utilisation au-delà de la 24ème semaine d’aménorrhée et jusqu’à la
 naissance :
 Au-delà de la 24ème semaine d’aménorrhée, les AINS peuvent exposer le fœtus à une toxicité
@@ -188,18 +159,13 @@ survenir même après administration de très faibles doses de médicament ;
 accouchement prolongé.
 En conséquence :
 
---- Page 5 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 5 sur 8 Version : 02
-
 Page 5 sur 8
-
 Sauf nécessité absolue, ce médicament ne doit pas être prescrit chez une femme qui envisage
 une grossesse ou au cours des 5 premiers mois de grossesse (24 premières semaines
 d’aménorrhée). Si ce médicament est administré chez une femme souhaitant être enceinte ou
@@ -219,7 +185,6 @@ concevoir un enfant. Chez les femmes rencontrant des difficultés pour concevoir
 des tests de fertilité, l'arrêt du traitement doit être envisagé.
 4.7. Effets sur la capacité à conduire des véhicules et à utiliser des machines :
 Sans Objet.
-
 4.8. Effets indésirables :
 Réactions cutanées :
 - Allergiques de type rash, prurit, érythème, réactions cutanées bulleuses, réactions de
@@ -233,28 +198,21 @@ de la durée de traitement et de l’utilisation ou non d’un pansement occlusi
 rénaux).
 Déclaration des effets indésirables suspectés
 
---- Page 6 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 6 sur 8 Version : 02
-
 Page 6 sur 8
-
 La déclaration des effets indésirables suspectés après autorisation du médicament est
 importante. Elle permet une surveillance continue du rapport bénéfice/risque du médicament.
 Les professionnels de santé déclarent tout effet indésirable suspecté via :
 - le système national de déclaration – Centre national de pharmacovigilance et de
 matériovigilance Tél : 020.39.66.18/ Email : cnpm@cnpm.org.dz
 - l’adresse mail de la pharmacovigilance de Biopharm spa : pharmacovigilance@biopharm.dz
-
 4.9. Surdosage :
 En cas de surdosage, rincer abondamment à l'eau.
-
 5. PROPRIETES PHARMACOLOGIQUES :
 5.1. Pharmacodynamiques :
 Classe pharmacothérapeutique : ANTI-INFLAMMATOIRE NON STEROÏDIEN EN
@@ -272,9 +230,7 @@ La fixation aux protéines plasmatiques est importante : de l’ordre de 99 %
 Biotransformation et Elimination:
 Le piroxicam est éliminé lentement. Il est presque totalement métabolisé.
 Une proportion importante est éliminée dans les urines sous forme de hydroxy-5-métabolite.
-
 5.3. Données de sécurité préclinique :
-
 Des études portant sur la toxicité subaiguë et chronique ont été menées chez le rat, la souris, le
 chien et le singe à des doses orales allant de 0,3 mg/kg/jour à 25 mg/kg/jour.
 Les données non cliniques montrent des effets typiques d’un AINS non COX-sélectif, à savoir
@@ -288,18 +244,13 @@ des prostaglandines entraînait une augmentation des pertes avant et après la n
 observations ont été faites suite à une administration par voie orale, et, comme mentionné en
 rubrique 5.2, les taux plasmatiques de piroxicam à l’équilibre obtenus chez les patients utilisant
 
---- Page 7 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 7 sur 8 Version : 02
-
 Page 7 sur 8
-
 le gel atteignent seulement environ 5 % des taux obtenus avec une dose équivalente du produit
 administré par voie orale.
 De plus, la toxicité aiguë et chronique, ainsi que l'irritation, ont été étudiées avec le produit
@@ -344,18 +295,13 @@ Une étude préliminaire indique que le piroxicam est présent dans le lait mate
 concentration correspondant à environ 1 % de la concentration plasmatique atteinte après
 administration orale.
 
---- Page 8 ---
-RÉSUMÉ DES CARACTÉRISTIQUES DU
-PRODUIT
 FENOXAM® Gel pour application cutanée. Tube
 de 50g.
 Code :
 E0002/3.07.0002/TR
 Version : 02
 Page 8 sur 8 Version : 02
-
 Page 8 sur 8
-
 6. DONNEES PHARMACEUTIQUES :
 6.1. Liste des excipients : Ethanol, disopropanolamine, carbomère, hydroxyéthylcellulose,
 propylène glycol, alcool benzylique, eau purifiée.
@@ -370,7 +316,6 @@ Tenir ce médicament hors de la vue et de la portée des enfants.
 Tube en aluminium de 50g.
 7. Condition de délivrance :
 Liste I
-
 8. Informations administratives :
 8.1 Nom et adresse du détenteur de la décision d’enregistrement :
 Biopharm Spa , 18, zone industrielle, Route de la gare, Haouche Mehieddine, Réghaia, Alger,

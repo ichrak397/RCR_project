@@ -1,24 +1,17 @@
---- Page 1 ---
 1/9
 RESUME DES CARACTERISTIQUES DU PRODUIT
-
 1. DENOMINATION DU MEDICAMENT
 DETENSIEL 10 mg, comprimé pelliculé sécable
-
 2. COMPOSITION QUALITATIVE ET QUANTITATIVE
 Fumarate de bisoprolol .....................................................................................................................10 mg
 Pour un comprimé pelliculé sécable.
 Pour la liste complète des excipients, voir rubrique 6.1.
-
 3. FORME PHARMACEUTIQUE
 Comprimés pelliculés sécables.
-
 4. DONNEES CLINIQUES
-
 4.1. Indications thérapeutiques
  Hypertension artérielle.
  Prophylaxie des crises d'angor d'effort.
-
 4.2. Posologie et mode d'administration
 Posologie
 Adultes : Dans les deux indications, la posologie habituelle est de un comprimé de DETENSIEL 10 mg
@@ -45,14 +38,12 @@ Sujets âgés
 Le traitement doit être initié avec des faibles doses (5mg) et sous surveillance étroite.
 Population pédiatrique
 
---- Page 2 ---
 2/9
 Aucune donnée n’étant disponible avec le bisoprolol en pédiatrie, son utilisation ne peut donc être
 recommandée chez les patients pédiatriques.
 Mode d’administration
 Les comprimés de DETENSIEL doivent être pris le matin, avant, pendant ou après le petit déjeuner.
 Ils doivent être avalés avec un peu de liquide et ne doivent pas être mâchés.
-
 4.3. Contre-indications
 DETENSIEL est contre-indiqué dans les cas suivants :
  insuffisance cardiaque aigüe ou épisodes de décompensation de l’insuffisance cardiaque
@@ -69,7 +60,6 @@ nécessitant un traitement inotrope par intraveineuse,
  acidose métabolique.
 DETENSIEL est contre-indiqué chez les patients présentant une hypersensibilité au bisoprolol ou à
 l’un des excipients mentionnés à la rubrique 6.1.
-
 4.4. Mises en garde spéciales et précautions d'emploi
 Plus particulièrement chez les patients présentant une cardiopathie ischémique, le traitement par
 DETENSIEL ne doit pas être arrêté brusquement sauf en cas de nécessité absolue, car cela pourrait
@@ -102,7 +92,6 @@ la capacité réflexe de compensation en cas de perte de sang. Si l’arrêt du 
 jugé nécessaire avant l’intervention, il devra se faire progressivement et être terminé 48 heures environ
 avant l’anesthésie.
 
---- Page 3 ---
 3/9
 Bien que les bêtabloquants cardiosélectifs (bêta 1) puissent avoir moins d’effet sur la fonction
 pulmonaire que les bêtabloquants non-sélectifs, il faudrait, comme avec tout bêtabloquant, éviter leur
@@ -117,7 +106,6 @@ antihypertenseurs d’action centrale n’est en général pas recommandée (voi
 Sportifs
 L'attention des sportifs est attirée sur le fait que cette spécialité contient un principe actif pouvant induire
 une réaction positive des tests pratiqués lors des contrôles antidopage.
-
 4.5. Interactions avec d'autres médicaments et autres formes d'interactions
 Médicaments bradycardisants
 De nombreux médicaments peuvent entraîner une bradycardie. C’est le cas notamment des
@@ -155,7 +143,6 @@ Risque de potentialisation de l’effet sur le temps de conduction auriculo-vent
 de l’effet inotrope négatif.
 + Inhibiteurs calciques de type dihydropyridine (par exemple nifédipine)
 
---- Page 4 ---
 4/9
 Le risque d'hypotension peut être majoré en cas d'administration concomitante et un risque accru de
 détérioration plus sévère de la fonction ventriculaire chez les patients présentant une insuffisance
@@ -191,7 +178,6 @@ Associations à prendre en compte
 Majoration de l’effet hypotenseur des bêta-bloquants, mais également risque de crise hypertensive.
 + Méfloquine
 Majoration du risque de bradycardie.
-
 4.6. Fertilité, grossesse et allaitement
 Grossesse
 Le bisoprolol possède des propriétés pharmacologiques susceptibles d’entraîner des effets nocifs sur
@@ -205,7 +191,6 @@ bisoprolol s’avère nécessaire, le flux sanguin utéro-placentaire et la croi
 surveillés. En cas d’effets nocifs sur la grossesse ou sur le fœtus, il faut envisager de mettre en route
 un autre traitement.
 
---- Page 5 ---
 5/9
 Le nouveau-né doit faire l’objet d’une surveillance étroite. Les symptômes d’hypoglycémie et de
 bradycardie apparaissent généralement dans les 3 premiers jours de la vie.
@@ -213,14 +198,12 @@ Allaitement
 Il n’existe pas de données sur l’excrétion du bisoprolol dans le lait maternel humain ou sur l’innocuité
 de l’exposition au bisoprolol chez le nourrisson. Par conséquent, l'allaitement est déconseillé pendant
 l’administration du bisoprolol.
-
 4.7. Effets sur l'aptitude à conduire des véhicules et à utiliser des machines
 Dans une étude menée chez des patients coronariens, le bisoprolol n’a pas eu d’effets sur l’aptitude à
 conduire. Cependant, en raison de la variabilité interindividuelle des réactions au médicament, l’aptitude
 à conduire des véhicules et à utiliser des machines peut être altérée. Cet effet doit être pris en compte,
 notamment en début de traitement, en cas de modification du traitement ainsi qu’en cas d’association
 avec l’alcool.
-
 4.8. Effets indésirables
 Les termes de fréquence utilisés ci-après répondent aux définitions suivantes.
 Fréquents (≥ 1 % et < 10 %), peu fréquents (≥ 0,1 % et < 1 %), rares (≥ 0,01 % et < 0,1 %), très rares
@@ -254,7 +237,6 @@ Affections vasculaires
 Fréquents : sensation de froid ou d’engourdissement dans les extrémités, hypotension en particulier
 chez les patients avec insuffisance cardiaque.
 
---- Page 6 ---
 6/9
 Troubles généraux
 Fréquents : fatigue*
@@ -276,7 +258,6 @@ Centre National de Pharmacovigilance et Matériovigilance (C.N.P.M):
 Tel/Fax: 00213 20 39 66 18 / 00213 20 39 66 16.
 Mail: cnpm@cnpm.org.dz
 http:// www.cnpm.org.dz.
-
 4.9. Surdosage
 Symptômes
 Les signes les plus fréquents prévisibles en cas de surdosage par un bêta-bloquant sont : bradycardie,
@@ -305,16 +286,13 @@ sympatomimétiques et/ou aminophylline.
 Hypoglycémie : administration intraveineuse de glucose.
 Des données limitées suggèrent que bisoprolol n’est pas dialysable.
 
---- Page 7 ---
 7/9
 En cas de décompensation cardiaque chez le nouveau-né de mère traitée par bêta-bloquants :
  glucagon sur la base de 0,3 mg/kg,
  hospitalisation en soins intensifs,
  isoprénaline et dobutamine : les posologies en général élevées et le traitement prolongé
 nécessitent une surveillance spécialisée (cf Grossesse).
-
 5. PROPRIETES PHARMACOLOGIQUES
-
 5.1. Propriétés pharmacodynamiques
 Classe pharmacothérapeutique : Bêta-bloquants sélectifs, code ATC : C07AB07.
 Le bisoprolol est un inhibiteur sélectif des récepteurs bêta-1-adrénergiques, sans activité
@@ -338,7 +316,6 @@ Le bisoprolol diminue la réponse sympatho-adrénergique à l’exercice par inh
 cardiaques. Cela entraîne une diminution de la fréquence cardiaque et de la contractilité et donc une
 réduction de la consommation d’oxygène myocardique, ce qui est l’effet souhaité dans l’angor
 accompagné d’une cardiopathie ischémique sous-jacente.
-
 5.2. Propriétés pharmacocinétiques
 Absorption
 Le bisoprolol est presque complètement (à plus de 90 %) absorbé au niveau des voies gastro-
@@ -355,13 +332,11 @@ légère à modérée.
 La clairance totale est d’environ 15l/h. La demi-vie d’élimination plasmatique est de 10 à 12 heures.
 Linéarité
 La cinétique du bisoprolol est linéaire et indépendante de l’âge.
-
 5.3. Données de sécurité préclinique
 Les données non cliniques issues des études conventionnelles de pharmacologie ou de toxicologie en
 administration unique et répétée, génotoxicité/mutagénicité ou cancérogenèse n’ont pas révélé de
 risque particulier pour l’homme.
 
---- Page 8 ---
 8/9
 Reproduction
 Dans les études de toxicologie de la reproduction, le bisoprolol n’a pas eu d’effets sur la fertilité ou sur
@@ -370,64 +345,48 @@ Comme les autres bêta-bloquants, le bisoprolol a induit une toxicité maternell
 alimentaire et diminution de la prise de poids) et embryo-foetale (incidence accrue d’avortements
 spontanés, diminution du poids de naissance, retard de développement physique) à des doses élevées,
 mais il n’a pas eu d’effets tératogènes.
-
 6. DONNEES PHARMACEUTIQUES
-
 6.1. Liste des excipients
 Noyau : amidon de maïs, hydrogénophosphate de calcium anhydre, cellulose microcristalline, stéarate
 de magnésium, crospovidone, silice colloïdale anhydre.
 Pelliculage : hypromellose, dioxyde de titane (E171), macrogol 400, diméticone, oxyde de fer jaune
 (E172), oxyde de fer rouge (E172).
-
 6.2. Incompatibilités
 Sans objet.
-
 6.3. Durée de conservation
 3 ans.
-
 6.4. Précautions particulières de conservation
 A conserver à une température ne dépassant pas 30°C.
-
 6.5. Nature et contenu de l'emballage extérieur
 30 comprimés pelliculés sécables sous plaquettes thermoformées (PVC/Aluminium).
 6.6. Précautions particulières d’élimination et de manipulation
 Pas d’exigences particulières.
 Tout médicament non utilisé ou déchet doit être éliminé conformément à la réglementation en vigueur.
-
 7. CONDITIONS DE DELIVRANCE
-
 Liste I
 8. INFORMATIONS ADMINISTRATIVES
 8.1. Nom et adresse du détenteur de la décision d’enregistrement
 MERCK SANTE SAS
 37, RUE SAINT-ROMAIN
 69379 LYON CEDEX 08- France
-
 8.2. Nom et adresse de l’exploitant de la décision d’enregistrement
-
 SARL NOVAPHARM Production
 Route de Koléa, Bou Ismail- Tipaza- Algérie
-
 8.3. Nom et adresse des différents intervenants dans la fabrication du produit fini, le
 site de production des : produits intermédiaires/ vrac/ conditionnement (primaire
 et secondaire), libération des lots, le cas échéant ;
-
 SARL NOVAPHARM Production
 Route de Koléa, Bou Ismail- Tipaza- Algérie
 
---- Page 9 ---
 9/9
 8.4. NUMERO(S) D’AUTORISATION DE MISE SUR LE MARCHE
  24/02/06F162/062 : 30 comprimés sous plaquettes thermoformées (PVC/Aluminium).
 8.5. DATE DE MISE A JOUR DU TEXTE
 04/2025
-
 9. DOSIMETRIE
-
 Sans objet.
 10. CONDITIONS OU RESTRICTIONS EN VUE D’UNE UTILISATION SURE ET EFFICACE
 DU MEDICAMENT ;
 Sans objet.
-
 11. INSTRUCTIONS POUR LA PREPARATION DES RADIOPHARMACEUTIQUES
 Sans objet.

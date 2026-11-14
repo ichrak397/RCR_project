@@ -1,0 +1,48 @@
+source_file,output_file,format,units,characters,status,note
+acide_acetylsalicylique_dailymed_2026.pdf,acide_acetylsalicylique_dailymed_2026.txt,pdf,6,5386,OK,
+amlodipine_dailymed_2026.pdf,amlodipine_dailymed_2026.txt,pdf,19,47293,OK,22 running header/footer line(s) removed
+amoxicilline_acide_clavulanique_dailymed_2026.pdf,amoxicilline_acide_clavulanique_dailymed_2026.txt,pdf,28,61872,OK,9 running header/footer line(s) removed
+amoxicilline_dailymed_2026.pdf,amoxicilline_dailymed_2026.txt,pdf,20,40019,OK,6 running header/footer line(s) removed
+atenolol_dailymed_2026.pdf,atenolol_dailymed_2026.txt,pdf,18,41845,OK,32 running header/footer line(s) removed
+azithromycine_dailymed_2026.pdf,azithromycine_dailymed_2026.txt,pdf,37,80725,OK,9 running header/footer line(s) removed
+bisoprolol_dailymed_2026.pdf,bisoprolol_dailymed_2026.txt,pdf,14,28599,OK,12 running header/footer line(s) removed
+cefixime_dailymed_2026.pdf,cefixime_dailymed_2026.txt,pdf,13,33859,OK,9 running header/footer line(s) removed
+ceftriaxone_dailymed_2026.pdf,ceftriaxone_dailymed_2026.txt,pdf,29,56507,OK,17 running header/footer line(s) removed
+cefuroxime_dailymed_2026.pdf,cefuroxime_dailymed_2026.txt,pdf,23,44516,OK,6 running header/footer line(s) removed
+celecoxib_dailymed_2026.pdf,celecoxib_dailymed_2026.txt,pdf,38,100964,OK,
+ciprofloxacine_dailymed_2026.pdf,ciprofloxacine_dailymed_2026.txt,pdf,54,128331,OK,38 running header/footer line(s) removed
+clarithromycine_dailymed_2026.pdf,clarithromycine_dailymed_2026.txt,pdf,50,113095,OK,27 running header/footer line(s) removed
+clindamycine_dailymed_2026.pdf,clindamycine_dailymed_2026.txt,pdf,19,32193,OK,6 running header/footer line(s) removed
+cotrimoxazole_dailymed_2026.pdf,cotrimoxazole_dailymed_2026.txt,pdf,23,48465,OK,26 running header/footer line(s) removed
+diclofenac_dailymed_2026.pdf,diclofenac_dailymed_2026.txt,pdf,23,62838,OK,4 running header/footer line(s) removed
+doxycycline_dailymed_2026.pdf,doxycycline_dailymed_2026.txt,pdf,18,34470,OK,13 running header/footer line(s) removed
+ema_medicines_report_2026-11.xlsx,ema_medicines_report_2026-11.txt,xlsx,1,2083288,OK,
+enalapril_dailymed_2026.pdf,enalapril_dailymed_2026.txt,pdf,21,53578,OK,14 running header/footer line(s) removed
+enalapril_ema_2026.pdf,enalapril_ema_2026.txt,pdf,43,79914,OK,43 running header/footer line(s) removed
+gentamicine_dailymed_2026.pdf,gentamicine_dailymed_2026.txt,pdf,17,33276,OK,
+hydrochlorothiazide_dailymed_2026.pdf,hydrochlorothiazide_dailymed_2026.txt,pdf,11,19465,OK,6 running header/footer line(s) removed
+hydrochlorothiazide_ema_2026.pdf,hydrochlorothiazide_ema_2026.txt,pdf,147,365957,OK,147 running header/footer line(s) removed
+ibuprofene_dailymed_2026.pdf,ibuprofene_dailymed_2026.txt,pdf,19,55285,OK,1 running header/footer line(s) removed
+indapamide_dailymed_2026.pdf,indapamide_dailymed_2026.txt,pdf,12,25546,OK,3 running header/footer line(s) removed
+index_classes_ansm_2023-09.pdf,index_classes_ansm_2023-09.txt,pdf,11,34202,OK,
+index_substances_ansm_2023-09.pdf,index_substances_ansm_2023-09.txt,pdf,43,111033,OK,
+ketoprofene_dailymed_2026.pdf,ketoprofene_dailymed_2026.txt,pdf,29,66957,OK,15 running header/footer line(s) removed
+levofloxacine_dailymed_2026.pdf,levofloxacine_dailymed_2026.txt,pdf,57,147981,OK,22 running header/footer line(s) removed
+losartan_dailymed_2026.pdf,losartan_dailymed_2026.txt,pdf,31,70443,OK,17 running header/footer line(s) removed
+meloxicam_dailymed_2026.pdf,meloxicam_dailymed_2026.txt,pdf,36,77355,OK,1 running header/footer line(s) removed
+methyldopa_dailymed_2026.pdf,methyldopa_dailymed_2026.txt,pdf,13,25258,OK,5 running header/footer line(s) removed
+metronidazole_dailymed_2026.pdf,metronidazole_dailymed_2026.txt,pdf,18,37654,OK,2 running header/footer line(s) removed
+naproxene_dailymed_2026.pdf,naproxene_dailymed_2026.txt,pdf,33,81356,OK,4 running header/footer line(s) removed
+nebivolol_dailymed_2026.pdf,nebivolol_dailymed_2026.txt,pdf,28,52811,OK,13 running header/footer line(s) removed
+nifedipine_dailymed_2026.pdf,nifedipine_dailymed_2026.txt,pdf,16,40121,OK,4 running header/footer line(s) removed
+paracetamol_codeine_dailymed_2026.pdf,paracetamol_codeine_dailymed_2026.txt,pdf,42,109714,OK,15 running header/footer line(s) removed
+paracetamol_dailymed_2026.pdf,paracetamol_dailymed_2026.txt,pdf,4,4099,OK,
+perindopril_dailymed_2026.pdf,perindopril_dailymed_2026.txt,pdf,22,48698,OK,11 running header/footer line(s) removed
+piroxicam_dailymed_2026.pdf,piroxicam_dailymed_2026.txt,pdf,30,68801,OK,8 running header/footer line(s) removed
+ramipril_dailymed_2026.pdf,ramipril_dailymed_2026.txt,pdf,29,64087,OK,7 running header/footer line(s) removed
+spironolactone_dailymed_2026.pdf,spironolactone_dailymed_2026.txt,pdf,18,38731,OK,2 running header/footer line(s) removed
+spironolactone_ema_2026.pdf,spironolactone_ema_2026.txt,pdf,31,56070,OK,31 running header/footer line(s) removed
+thesaurus_ansm_2024-06.pdf,thesaurus_ansm_2024-06.txt,pdf,263,835009,OK,261 running header/footer line(s) removed
+tramadol_dailymed_2026.pdf,tramadol_dailymed_2026.txt,pdf,50,136661,OK,7 running header/footer line(s) removed
+valsartan_amlodipine_ema_2026.pdf,valsartan_amlodipine_ema_2026.txt,pdf,59,91489,OK,59 running header/footer line(s) removed
+valsartan_dailymed_2026.pdf,valsartan_dailymed_2026.txt,pdf,27,68861,OK,10 running header/footer line(s) removed

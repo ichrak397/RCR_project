@@ -1,30 +1,97 @@
-# Pharmeazor — Base de connaissances médicamenteuses
+# Pharmeazor — Medication Knowledge Base
 
-Projet 2 — Module RCR | M1-IA
+Project 2 of the RCR module — M1-AI.
 
-## Objectif
-Construire un assistant qui lit des documents sur les médicaments (notices, RCP, tableaux d'interactions),
-les croise, repère les désaccords et répond aux questions de pharmacien avec citations exactes.
+## Overview
 
-## Structure du dépôt
-- `data/raw/official/`  : documents officiels algériens (ANPP, Nomenclature)
-- `data/raw/foreign/`   : références institutionnelles étrangères (ANSM, DailyMed, EMA)
-- `data/raw/portals/`   : portails professionnels algériens (Pharm'Net, MEDAlgérie, dzair-pharma)
-- `data/clean/`         : textes nettoyés (un fichier .txt par document)
-- `src/`                : code source (collecte, extraction, recherche, réponse)
-- `tests/`              : scripts de test et réponses sauvegardées
-- `docs/`               : mission, provenance, liste des médicaments, questions de test
+Pharmeazor is a document-based assistant project intended primarily for pharmacists and
+healthcare students. It is designed to retrieve reliable information about medicines marketed
+or registered in Algeria, compare multiple sources, and provide answers with verifiable citations.
 
-## Règles
-- Aucune clé API dans le dépôt (utiliser `.env`).
-- Sources officielles d'abord ; pas de forums ni blogs.
-- Modèle imposé : `openai/gpt-oss-120b` via Groq (le baseline de la semaine 1 utilise Gemini seul).
+The project covers:
 
-## Équipe
-| Rôle | Nom |
+- medicine identification, including brand name, INN and ATC code;
+- indications, contraindications, dosages, adverse effects and interactions;
+- finding Algerian equivalents with the same INN, dosage and pharmaceutical form;
+- detecting disagreements between sources and presenting their provenance.
+
+The project is currently at the stage of building its document base and defining its baseline.
+The data, mission and test questions are available; document ingestion, RAG search and answer
+generation still need to be implemented in `src/`.
+
+## Sources and Data
+
+Documents are organized by authority level and origin:
+
+- `data/raw/official/`: Algerian official documents, including ANPP and the national formulary;
+- `data/raw/foreign/`: foreign institutional references, such as ANSM, DailyMed and EMA;
+- `data/raw/portals/`: Algerian professional portals, including Pharm'Net, MEDAlgérie and
+  dzair-pharma;
+- `data/clean/`: cleaned text versions intended for extraction and search.
+
+The current catalogue describes 40 medicines across analgesics and anti-inflammatory drugs,
+antibiotics and antihypertensives. Provenance metadata, URLs, source levels and terms of use
+are stored in `docs/Provenance.csv`.
+
+Official-source collection is still pending. The directories `data/raw/official/` and
+`data/clean/official/` are currently empty: ANPP-approved SmPCs and patient leaflets, as well
+as the official Ministry nomenclature of registered medicines, still need to be collected,
+cleaned and recorded. The current provenance sheet contains tier 4 portal sources only; tier 1
+and tier 2 official documents have not yet been added.
+
+## Planned Workflow
+
+The target system should:
+
+1. load and clean documents;
+2. extract relevant passages and their metadata;
+3. search for passages relevant to a question;
+4. compare information from multiple sources;
+5. flag contradictions and prioritize official sources;
+6. generate a concise answer with precise references.
+
+The planned model is `openai/gpt-oss-120b` through Groq. The Week 1 baseline uses Gemini alone,
+without documents, to measure errors before adding the RAG system.
+
+## Repository Structure
+
+```text
+data/
+├── raw/       # Collected documents organized by origin
+└── clean/     # Cleaned documents
+docs/
+├── mission.md          # Objectives, limitations and response rules
+├── drugs.csv           # Catalogue of 40 medicines
+├── Provenance.csv      # Sources and terms of use
+└── test_questions.md   # Baseline questions and expected answers
+src/                    # Collection, extraction, search and generation (to be developed)
+tests/                  # Automated tests and saved answers (to be developed)
+```
+
+## Safety and Limitations
+
+Pharmeazor is a documentation research aid, not a diagnostic or prescribing tool. It must not
+recommend personalized treatment, invent a dosage, or present medical information without a
+verifiable source. When information is missing or contradictory, the system must state this
+clearly and avoid unsupported conclusions.
+
+Answers must remain grounded in the retrieved documents. Official sources take priority; forums
+and blogs are excluded. API keys must never be committed to the repository and must be provided
+through a local `.env` file.
+
+## Documentation
+
+- [Mission and detailed rules](docs/mission.md)
+- [Medicine catalogue](docs/drugs.csv)
+- [Source provenance](docs/Provenance.csv)
+- [Test questions](docs/test_questions.md)
+
+## Team
+
+| Role | Name |
 |------|-----|
 | Leader | ... |
-| Sources officielles | ... |
-| Sources étrangères | ... |
-| Liste & portails & questions | ... |
+| Official sources | ... |
+| Foreign sources | ... |
+| Catalogue, portals and questions | ... |
 | Baseline LLM | ... |

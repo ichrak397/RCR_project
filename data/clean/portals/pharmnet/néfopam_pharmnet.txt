@@ -1,0 +1,16 @@
+--- Données pour néfopam extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-2695-acupan-10mg-ml-ou-20mg-2ml-sol-inj-im-iv-b-05amp-de-2ml
+
+Nom commercial : Acupan sol. inj. im/iv 10MG/ML (OU 20MG/2ML) boîte de 05amp. de 2ml
+Molécule (DCI) : CHLORHYDRATE DE NEFOPAM
+Classe pharmacologique : Antalgiques & Antipyrétiques
+Laboratoire : Biocodex
+Conditionnement : B/05AMP. DE 2ML
+Code d'enregistrement : 101/03 H 112/09
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

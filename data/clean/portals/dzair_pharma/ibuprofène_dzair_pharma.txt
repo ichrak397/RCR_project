@@ -1,0 +1,37 @@
+--- Données pour ibuprofène extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/391/ibuprofene-beker-400mg-comprime-pellicule
+
+Titre fiche : IBUPROFENE BEKER 400 mg comprime pellicule
+
+[Identification]
+DCI (Substance active) : IBUPROFENE
+Nom de marque : IBUPROFENE BEKER
+N° d'enregistrement : 447/04 B 010/15
+Code produit : 04 B 010
+Code ATC : C01EB16 – ibuprofène
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE EDQM 10221000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 400MG UCUM mg
+Conditionnement : B/20 ET B/100
+Liste : LISTE II
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES BEKER
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2015-12-02
+Date de fin de validité : 2015-12-02
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

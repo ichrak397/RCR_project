@@ -1,0 +1,16 @@
+--- Données pour doxycycline extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1005261-doxycycline-ratiopharm-100mg-caps-b-05
+
+Nom commercial : Doxycycline-Ratiopharm caps. 100MG boîte de 05
+Molécule (DCI) : DOXYCYCLINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Lafon Ratiopharm
+Conditionnement : B/05
+Code d'enregistrement : 081/13 C 020/98
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

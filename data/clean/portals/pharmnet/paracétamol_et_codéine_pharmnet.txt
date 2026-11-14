@@ -1,0 +1,16 @@
+--- Données pour paracétamol + codéine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-4149-paracetamol-ival-500mg-comprime-b-20
+
+Nom commercial : Paracetamol Ival comprime 500MG boîte de 20
+Molécule (DCI) : PARACETAMOL
+Classe pharmacologique : Antalgiques & Antipyrétiques
+Laboratoire : Pharma Ival Spa
+Conditionnement : B/20
+Code d'enregistrement : 195/03 B 005/06
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

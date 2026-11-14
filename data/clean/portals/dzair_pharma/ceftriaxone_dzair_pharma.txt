@@ -1,0 +1,37 @@
+--- Données pour ceftriaxone extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1072/triaxone-200mg-comprime-secable
+
+Titre fiche : TRIAXONE 200 mg comprime secable
+
+[Identification]
+DCI (Substance active) : AMIODARONE CHLORHYDRATE
+Nom de marque : TRIAXONE
+N° d'enregistrement : 035/06 D 041/15/22
+Code produit : 06 D 041
+Code ATC : C01BD01 – amiodarone
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME SECABLE EDQM 10219000 ⊂
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 200MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE II
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : PHARMALLIANCE
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2015-11-10
+Date de fin de validité : 2022-07-13
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

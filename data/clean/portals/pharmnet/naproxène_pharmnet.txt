@@ -1,0 +1,16 @@
+--- Données pour naproxène extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001915-naproxene-physiopharm-275mg-comprime-pellicule-b-20
+
+Nom commercial : Naproxene Physiopharm comprime pellicule 275MG boîte de 20
+Molécule (DCI) : NAPROXENE SODIQUE
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Physiopharm Laboratoires
+Conditionnement : B/20
+Code d'enregistrement : 462/04 B 019/22
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

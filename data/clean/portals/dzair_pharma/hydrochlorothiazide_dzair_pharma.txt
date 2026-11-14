@@ -1,0 +1,37 @@
+--- Données pour hydrochlorothiazide extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1283/co-atabek-8mg-12-5mg-comprime
+
+Titre fiche : CO-ATABEK 8 mg/12,5 mg comprime
+
+[Identification]
+DCI (Substance active) : CANDESARTAN CILEXETIL/HYDROCHLOROTHIAZIDE
+Nom de marque : CO-ATABEK
+N° d'enregistrement : 447/06 E 230/12/23
+Code produit : 06 E 230
+Code ATC : C09CA06 – candésartan
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME EDQM 10219000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 8MG/12,5MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES BEKER
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2012-10-15
+Date de fin de validité : 2023-04-12
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

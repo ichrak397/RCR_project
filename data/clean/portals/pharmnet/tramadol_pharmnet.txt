@@ -1,0 +1,16 @@
+--- Données pour tramadol extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001366-tramadol-ls-50mg-gelule-b-30
+
+Nom commercial : Tramadol Ls gelule 50MG boîte de 30
+Molécule (DCI) : TRAMADOL CHLORHYDRATE EXPRIME EN TRAMADOL
+Classe pharmacologique : Antalgiques & Antipyrétiques
+Laboratoire : Laboratoires Salem
+Conditionnement : B/30
+Code d'enregistrement : 231/03 F 047/08/17
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

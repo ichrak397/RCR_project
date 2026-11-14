@@ -1,0 +1,16 @@
+--- Données pour acide acétylsalicylique extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-4113-aspirine-beker-500mg-comprime-b-28
+
+Nom commercial : Aspirine Beker comprime 500MG boîte de 28
+Molécule (DCI) : ACIDE ACETYLSALICYLIQUE
+Classe pharmacologique : Antalgiques & Antipyrétiques
+Laboratoire : Beker Laboratoires Sarl
+Conditionnement : B/28
+Code d'enregistrement : 447/03 A 001/10
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

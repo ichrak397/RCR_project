@@ -1,0 +1,37 @@
+--- Données pour clindamycine extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/2988/clinaram-150mg-gelule
+
+Titre fiche : CLINARAM 150 mg gelule
+
+[Identification]
+DCI (Substance active) : CLINDAMYCINE CHLORHYDRATE EXPRIME EN CLINDAMYCINE
+Nom de marque : CLINARAM
+N° d'enregistrement : 166/13 D 025/98/15
+Code produit : 13 D 025
+Code ATC : D10AF01 – clindamycine
+Type de produit : Générique
+Origine de fabrication : 📦 Importé
+
+[Conditionnement]
+Forme pharmaceutique : GELULE EDQM 10210000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 150MG UCUM mg
+Conditionnement : B/16
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : RAM PHARMACEUTICAL INDUSTRIES
+Pays d'origine : 🇯🇴 JORDANIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1998-06-30
+Date de fin de validité : 2015-05-31
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

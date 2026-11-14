@@ -1,0 +1,16 @@
+--- Données pour amlodipine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-68-amlodipine-beker-5mg-gelule-b-30
+
+Nom commercial : Amlodipine Beker gelule 5MG boîte de 30
+Molécule (DCI) : AMLODIPINE BESILATE EXPRIME EN AMLODIPINE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Laboratoires Beker
+Conditionnement : B/30
+Code d'enregistrement : 447/06 B 123/14/24
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 557,00
+Tarif de référence : Remb.

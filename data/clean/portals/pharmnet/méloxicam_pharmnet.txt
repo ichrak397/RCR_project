@@ -1,0 +1,16 @@
+--- Données pour méloxicam extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-946-melox-7-5mg-comprime-b-10-b-100
+
+Nom commercial : Melox comprime 7,5MG boîte de 10 - b/100*
+Molécule (DCI) : MELOXICAM
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Medochemie Ltd
+Conditionnement : B/10 - B/100*
+Code d'enregistrement : 178/04 B 060/09/16
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

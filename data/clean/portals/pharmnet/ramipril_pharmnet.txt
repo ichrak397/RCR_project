@@ -1,0 +1,16 @@
+--- Données pour ramipril extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-176-ramipril-ival-5mg-comprime-secable-b-30
+
+Nom commercial : Ramipril Ival comprime secable 5MG boîte de 30
+Molécule (DCI) : RAMIPRIL
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Pharma Ival Spa
+Conditionnement : B/30
+Code d'enregistrement : 195/06 E 128/11
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

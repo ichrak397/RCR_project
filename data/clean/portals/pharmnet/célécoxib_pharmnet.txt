@@ -1,0 +1,16 @@
+--- Données pour célécoxib extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-2811-celecoxib-beker-100mg-gelule-b-20
+
+Nom commercial : Celecoxib Beker gelule 100MG boîte de 20
+Molécule (DCI) : CELECOXIB
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Laboratoires Beker
+Conditionnement : B/20
+Code d'enregistrement : 447/04 B 035/14/25
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 535,00
+Tarif de référence : Remb.

@@ -1,0 +1,16 @@
+--- Données pour ibuprofène extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-903-ibuprofene-ival-200mg-comprime-pellicule-b-20
+
+Nom commercial : Ibuprofene Ival comprime pellicule 200MG boîte de 20
+Molécule (DCI) : IBUPROFENE
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Pharma Ival Spa
+Conditionnement : B/20
+Code d'enregistrement : 195/04 B 040/09
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

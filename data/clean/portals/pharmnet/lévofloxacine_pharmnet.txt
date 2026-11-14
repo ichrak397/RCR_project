@@ -1,0 +1,16 @@
+--- Données pour lévofloxacine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-369-levofloxacine-razes-5mg-ml-solution-pour-perfusion-fl-100ml
+
+Nom commercial : Levofloxacine Razes solution pour perfusion 5MG/ML fl/100ml
+Molécule (DCI) : LEVOFLOXACINE HEMIHYDRATE EXPRIME EN LEVOFLOXACINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Les Laboratoires Frater Razes
+Conditionnement : FL/100ML
+Code d'enregistrement : 433/13 K 231/13/23
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

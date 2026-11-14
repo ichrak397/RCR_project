@@ -1,0 +1,87 @@
+﻿drug,ema_trouve,type,medicine,status,inn,atc,last_updated,url
+paracetamol,non,,,,,,,
+ibuprofene,oui,substance seule,Vlustozik (previously Ibuprofen Gen.Orph),Authorised,ibuprofen,C01EB16,03/11/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/vlustozik
+ibuprofene,oui,substance seule,Pedea,Authorised,ibuprofen,C01EB16,25/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/pedea
+diclofenac,non,,,,,,,
+ketoprofene,oui,substance seule,Diractin,Application withdrawn,ketoprofen,,24/07/2008,https://www.ema.europa.eu/en/medicines/human/EPAR/diractin
+naproxene,non,,,,,,,
+acide_acetylsalicylique,oui,association,DuoPlavin,Authorised,clopidogrel;acetylsalicylic acid,B01AC30,15/09/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/duoplavin
+acide_acetylsalicylique,oui,association,Clopidogrel / Acetylsalicylic acid Viatris (previously Clopidogrel / Acetylsalicylic acid Mylan),Authorised,clopidogrel;acetylsalicylic acid,B01AC30,05/05/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-acetylsalicylic-acid-viatris
+acide_acetylsalicylique,oui,association,Clopidogrel/Acetylsalicylic acid Zentiva (previously DuoCover),Authorised,clopidogrel;acetylsalicylic acid,B01AC30,13/11/2019,https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-acetylsalicylic-acid-zentiva
+acide_acetylsalicylique,oui,association,Clopidogrel/Acetylsalicylic acid Teva,Withdrawn,clopidogrel;acetylsalicylic acid,B01AC30,28/04/2017,https://www.ema.europa.eu/en/medicines/human/EPAR/clopidogrel-acetylsalicylic-acid-teva
+acide_acetylsalicylique,oui,association,DuoPlavin,Application withdrawn,clopidogrel;acetylsalicylic acid,,27/05/2008,https://www.ema.europa.eu/en/medicines/human/EPAR/duoplavin-0
+acide_acetylsalicylique,oui,association,DuoCover,Application withdrawn,clopidogrel;acetylsalicylic acid,,27/05/2008,https://www.ema.europa.eu/en/medicines/human/EPAR/duocover
+meloxicam,oui,association,Zynrelef,Withdrawn,bupivacaine;meloxicam,N01B,22/11/2023,https://www.ema.europa.eu/en/medicines/human/EPAR/zynrelef
+piroxicam,non,,,,,,,
+celecoxib,oui,substance seule,Onsenal,Withdrawn,celecoxib,L01XX33,06/04/2011,https://www.ema.europa.eu/en/medicines/human/EPAR/onsenal
+tramadol,non,,,,,,,
+paracetamol_codeine,non,,,,,,,
+nefopam,non,,,,,,,
+amoxicilline,non,,,,,,,
+amoxicilline_acide_clavulanique,non,,,,,,,
+cefixime,non,,,,,,,
+cefuroxime,non,,,,,,,
+ceftriaxone,non,,,,,,,
+azithromycine,non,,,,,,,
+clarithromycine,non,,,,,,,
+ciprofloxacine,non,,,,,,,
+levofloxacine,oui,substance seule,Quinsair,Authorised,levofloxacin,J01MA12,09/04/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/quinsair
+doxycycline,non,,,,,,,
+cotrimoxazole,non,,,,,,,
+metronidazole,non,,,,,,,
+gentamicine,non,,,,,,,
+clindamycine,non,,,,,,,
+amlodipine,oui,association,Amlodipine  / Valsartan Mylan,Authorised,amlodipine;valsartan,C09DB01,12/06/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/amlodipine-valsartan-mylan
+amlodipine,oui,association,Exforge HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/exforge-hct
+amlodipine,oui,association,Dafiro HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/dafiro-hct
+amlodipine,oui,association,Copalia HCT,Authorised,amlodipine;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/copalia-hct
+amlodipine,oui,association,Dafiro,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/dafiro
+amlodipine,oui,association,Copalia,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/copalia
+amlodipine,oui,association,Exforge,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/exforge
+amlodipine,oui,association,Twynsta,Authorised,telmisartan;amlodipine,C09DB04,28/04/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/twynsta
+amlodipine,oui,association,Imprida,Withdrawn,amlodipine;valsartan,C09DB01,11/05/2017,https://www.ema.europa.eu/en/medicines/human/EPAR/imprida
+amlodipine,oui,association,Rasilamlo,Withdrawn,aliskiren hemifumarate;amlodipine besilate,C09XA53,28/03/2017,https://www.ema.europa.eu/en/medicines/human/EPAR/rasilamlo
+amlodipine,oui,association,Onduarp,Withdrawn,telmisartan;amlodipine,C09DB04,02/04/2014,https://www.ema.europa.eu/en/medicines/human/EPAR/onduarp
+amlodipine,oui,association,Rasitrio,Withdrawn,aliskiren;amlodipine;hydrochlorothiazide,C09XA54,20/09/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/rasitrio
+amlodipine,oui,association,Imprida HCT,Lapsed,amlodipine;valsartan;hydrochlorothiazide,C09DX01,22/10/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/imprida-hct
+nifedipine,non,,,,,,,
+perindopril,non,,,,,,,
+ramipril,non,,,,,,,
+enalapril,oui,substance seule,Aqumeldi,Authorised,enalapril maleate,C09AA02,21/10/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/aqumeldi
+losartan,non,,,,,,,
+valsartan,oui,association,Neparvis,Authorised,sacubitril;valsartan,C09DX04,06/11/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/neparvis
+valsartan,oui,association,Entresto,Authorised,sacubitril;valsartan,C09DX04,06/11/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/entresto
+valsartan,oui,association,Amlodipine  / Valsartan Mylan,Authorised,amlodipine;valsartan,C09DB01,12/06/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/amlodipine-valsartan-mylan
+valsartan,oui,association,Exforge HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/exforge-hct
+valsartan,oui,association,Dafiro HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/dafiro-hct
+valsartan,oui,association,Copalia HCT,Authorised,amlodipine;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/copalia-hct
+valsartan,oui,association,Dafiro,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/dafiro
+valsartan,oui,association,Copalia,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/copalia
+valsartan,oui,association,Exforge,Authorised,amlodipine;valsartan,C09DB01,19/11/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/exforge
+valsartan,oui,association,Imprida,Withdrawn,amlodipine;valsartan,C09DB01,11/05/2017,https://www.ema.europa.eu/en/medicines/human/EPAR/imprida
+valsartan,oui,association,Imprida HCT,Lapsed,amlodipine;valsartan;hydrochlorothiazide,C09DX01,22/10/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/imprida-hct
+bisoprolol,non,,,,,,,
+atenolol,non,,,,,,,
+nebivolol,non,,,,,,,
+hydrochlorothiazide,oui,association,Kinzalkomb,Withdrawn,telmisartan;hydrochlorothiazide,C09DA07,05/10/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/kinzalkomb
+hydrochlorothiazide,oui,association,PritorPlus,Withdrawn,telmisartan;hydrochlorothiazide,C09DA07,05/10/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/pritorplus
+hydrochlorothiazide,oui,association,Irbesartan Hydrochlorothiazide Zentiva (previously Irbesartan Hydrochlorothiazide Winthrop),Authorised,irbesartan;hydrochlorothiazide,C09DA04,04/08/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/irbesartan-hydrochlorothiazide-zentiva
+hydrochlorothiazide,oui,association,Tolucombi,Authorised,telmisartan;hydrochlorothiazide,C09DA07,21/07/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/tolucombi
+hydrochlorothiazide,oui,association,MicardisPlus,Authorised,telmisartan;hydrochlorothiazide,C09DA07,28/04/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/micardisplus
+hydrochlorothiazide,oui,association,Exforge HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/exforge-hct
+hydrochlorothiazide,oui,association,Dafiro HCT,Authorised,amlodipine besilate;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/dafiro-hct
+hydrochlorothiazide,oui,association,Copalia HCT,Authorised,amlodipine;valsartan;hydrochlorothiazide,C09DX01,06/02/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/copalia-hct
+hydrochlorothiazide,oui,association,Ifirmacombi,Authorised,irbesartan;hydrochlorothiazide,C09DA04,16/01/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/ifirmacombi
+hydrochlorothiazide,oui,association,Irbesartan/Hydrochlorothiazide Teva,Authorised,irbesartan;hydrochlorothiazide,C09DA04,16/01/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/irbesartan-hydrochlorothiazide-teva
+hydrochlorothiazide,oui,association,Karvezide,Authorised,irbesartan;hydrochlorothiazide,C09DA04,25/09/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/karvezide
+hydrochlorothiazide,oui,association,CoAprovel,Authorised,irbesartan;hydrochlorothiazide,C09DA04,25/09/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/coaprovel
+hydrochlorothiazide,oui,association,Actelsar HCT,Authorised,telmisartan;hydrochlorothiazide,C09DA07,13/05/2025,https://www.ema.europa.eu/en/medicines/human/EPAR/actelsar-hct
+hydrochlorothiazide,oui,association,Rasilez HCT,Withdrawn,aliskiren;hydrochlorothiazide,C09XA52,20/05/2022,https://www.ema.europa.eu/en/medicines/human/EPAR/rasilez-hct
+hydrochlorothiazide,oui,association,Rasitrio,Withdrawn,aliskiren;amlodipine;hydrochlorothiazide,C09XA54,20/09/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/rasitrio
+hydrochlorothiazide,oui,association,Imprida HCT,Lapsed,amlodipine;valsartan;hydrochlorothiazide,C09DX01,22/10/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/imprida-hct
+hydrochlorothiazide,oui,association,Riprazo HCT,Withdrawn,aliskiren;hydrochlorothiazide,C09XA52,20/09/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/riprazo-hct
+hydrochlorothiazide,oui,association,Sprimeo HCT,Withdrawn,aliskiren;hydrochlorothiazide,C09XA52,28/08/2012,https://www.ema.europa.eu/en/medicines/human/EPAR/sprimeo-hct
+hydrochlorothiazide,oui,association,Irbesartan Hydrochlorothiazide BMS,Withdrawn,irbesartan;hydrochlorothiazide,C09DA04,24/11/2009,https://www.ema.europa.eu/en/medicines/human/EPAR/irbesartan-hydrochlorothiazide-bms
+indapamide,non,,,,,,,
+spironolactone,oui,substance seule,Qaialdo,Authorised,spironolactone,C03DA01,14/07/2026,https://www.ema.europa.eu/en/medicines/human/EPAR/qaialdo
+methyldopa,non,,,,,,,

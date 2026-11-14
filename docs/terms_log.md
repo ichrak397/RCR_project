@@ -79,3 +79,40 @@
 - Afficher « Source: National Library of Medicine (DailyMed) » avec la date de collecte pour toute information tirée de DailyMed.
 - Signaler que la notice est américaine et peut différer de la notice algérienne; source de complément seulement.
 - Dépôt Git privé; ne pas redistribuer les notices.
+
+---
+
+## EMA (European Medicines Agency)
+
+- **Source**: EMA, Agence européenne des médicaments
+- **Documents**: tableau des médicaments autorisés (procédure centralisée) et informations produit (notice / RCP)
+- **URL**: https://www.ema.europa.eu/en/medicines/download-medicine-data
+- **Date de collecte**: 14/11/2026
+- **Date du tableau**: généré automatiquement par l'EMA le 13/11/2026 à 18:00
+- **Autorité**: niveau 3 (référence institutionnelle étrangère, complément, jamais substitut)
+- **Langue**: EN
+
+### Conditions d'utilisation (page "Legal notice", mise à jour le 27/11/2025, consultée le 14/11/2026)
+
+- Contenu © EMA. Reproduction et distribution autorisées, y compris commerciales, à condition que l'EMA soit toujours indiquée comme source, dans chaque copie. Citations autorisées avec mention de la source.
+- Ne s'applique pas aux contenus fournis par des tiers.
+- Logo EMA: usage interdit sans autorisation écrite.
+- L'information n'est pas forcément complète ni à jour; en cas de divergence, le texte officiel adopté prévaut.
+- Liens vers le site autorisés; l'information liée ne doit pas être modifiée.
+
+### robots.txt
+
+- Consulté le 14/11/2026 (https://www.ema.europa.eu/robots.txt): fichier Drupal standard. Interdictions: /core/, /profiles/, /admin/, /search/, pages utilisateur et fichiers techniques. Autorisation explicite des fichiers JSON de rapports. Aucune interdiction pour /en/medicines/ ni /en/documents/.
+- Respect: pas d'utilisation automatisée de la recherche du site (/search/).
+
+### Décision
+
+- Téléchargement manuel du tableau des médicaments (Excel) et de 4 notices.
+- Rapprochement des 40 médicaments avec le tableau: résultat dans data/ema_matches.csv (29 sans fiche EMA, 6 avec fiche pour la substance seule, 5 uniquement en association).
+- Médicaments sans fiche EMA: notés "pas de fiche EMA" (colonne ema_trouve = non).
+
+### Conséquences pour le projet
+
+- Afficher « Source: European Medicines Agency » et la date de collecte avec toute information tirée de l'EMA.
+- Signaler que la notice européenne peut différer de la notice algérienne; source de complément seulement.
+- Ne pas modifier les textes cités; ne pas utiliser le logo EMA.

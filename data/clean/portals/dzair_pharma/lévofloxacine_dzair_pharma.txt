@@ -1,0 +1,37 @@
+--- Données pour lévofloxacine extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/3185/levofloxacine-razes-5mg-ml-solution-pour-perfusion
+
+Titre fiche : LEVOFLOXACINE RAZES 5 mg/ML solution pour perfusion
+
+[Identification]
+DCI (Substance active) : LEVOFLOXACINE HEMIHYDRATE EXPRIME EN LEVOFLOXACINE
+Nom de marque : LEVOFLOXACINE RAZES
+N° d'enregistrement : 433/13 K 231/13/23
+Code produit : 13 K 231
+Code ATC : J01MA12 – lévofloxacine
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : SOLUTION POUR PERFUSION EDQM 11210000
+Voie d'administration : Voie intraveineuse EDQM 20045000
+Méthode d'administration : Perfusion EDQM 0009
+Dosage : 5MG/ML UCUM mg UCUM mL
+Conditionnement : FL/100ML
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 60 MOIS
+
+[Fabricant]
+Laboratoire : LES LABORATOIRES FRATER RAZES
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2013-06-04
+Date de fin de validité : 2024-12-31
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

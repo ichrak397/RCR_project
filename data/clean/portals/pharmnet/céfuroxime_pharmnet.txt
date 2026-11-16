@@ -1,0 +1,16 @@
+--- Données pour céfuroxime extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-706-zinnat-250mg-comprime-b-14
+
+Nom commercial : Zinnat comprime 250MG boîte de 14
+Molécule (DCI) : CEFUROXIME AXETIL EXPRIME EN CEFUROXIME
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Glaxo Wellcome Uk Limited
+Conditionnement : B/14
+Code d'enregistrement : 112/13 B 208/00/17
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

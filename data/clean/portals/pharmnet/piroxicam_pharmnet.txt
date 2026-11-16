@@ -1,0 +1,16 @@
+--- Données pour piroxicam extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-2771-piroxicam-physiopharm-20mg-gelule-b-10
+
+Nom commercial : Piroxicam Ratiopharm gles. 20MG boîte de 20
+Molécule (DCI) : PIROXICAM SOUS FORME DE COMPLEXE PIROXICAM - BETA - CYCLODEXTRINE (PIROXICAM)
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Ratiopharm S.a.
+Conditionnement : B/20
+Code d'enregistrement : 156/04 B 022/99
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : 168,00
+Tarif de référence : Remb.

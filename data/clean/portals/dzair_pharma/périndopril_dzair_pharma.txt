@@ -1,0 +1,37 @@
+--- Données pour périndopril extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1338/perindopril-beker-8mg-comprime
+
+Titre fiche : PERINDOPRIL BEKER 8 mg comprime
+
+[Identification]
+DCI (Substance active) : PERINDOPRIL TER-BUTYLAMINE
+Nom de marque : PERINDOPRIL BEKER
+N° d'enregistrement : 447/06 E 246/12/23
+Code produit : 06 E 246
+Code ATC : C09AA04 – périndopril
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME EDQM 10219000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 8MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES BEKER
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2012-10-15
+Date de fin de validité : 2023-03-29
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

@@ -1,0 +1,16 @@
+--- Données pour kétoprofène extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-2747-ketoprofene-lpa-100mg-suppo-b-10
+
+Nom commercial : Ketoprofene Lpa suppo. 100MG boîte de 10
+Molécule (DCI) : KETOPROFENE
+Classe pharmacologique : Anti-inflammatoires & Antirhumatismaux
+Laboratoire : Laboratoire Pharmaceutique Algerien (Lpa)
+Conditionnement : B/10
+Code d'enregistrement : 026/04 B 017/09
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

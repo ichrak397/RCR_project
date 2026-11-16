@@ -1,0 +1,38 @@
+--- Données pour diclofénac extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/384/diclofenac-100mg-suppositoire
+
+Titre fiche : DICLOFENAC 100 mg suppositoire
+
+[Identification]
+DCI (Substance active) : DICLOFENAC SODIQUE
+Nom de marque : DICLOFENAC
+N° d'enregistrement : 185/04 B 009/01/24
+Code produit : 04 B 009
+Code ATC : D11AX18 – diclofénac
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : SUPPOSITOIRE EDQM 11013000
+Voie d'administration : Voie rectale EDQM 20061000
+Méthode d'administration : Insertion EDQM 0012
+Dosage : 100MG UCUM mg
+Criticité : Critique
+Conditionnement : B/10
+Liste : LISTE II
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : GROUPEMENT PHARMACEUTIQUE ALGERIEN (GPA)
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2001-12-12
+Date de fin de validité : 2024-08-01
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

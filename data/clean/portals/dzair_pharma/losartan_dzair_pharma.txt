@@ -1,0 +1,37 @@
+--- Données pour losartan extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1096/cozzar-50mg-comprime-pellicule
+
+Titre fiche : COZZAR 50 mg comprime pellicule
+
+[Identification]
+DCI (Substance active) : LOSARTAN POTASSIQUE
+Nom de marque : COZZAR
+N° d'enregistrement : 005/06 E 126/97/23
+Code produit : 06 E 126
+Code ATC : C09CA01 – losartan
+Type de produit : Référence étrangère
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME PELLICULE EDQM 10221000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 50MG UCUM mg
+Conditionnement : B/28
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 36 MOIS
+
+[Fabricant]
+Laboratoire : ORGANON N.V.
+Pays d'origine : 🇫🇷 FRANCE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 1998-02-09
+Date de fin de validité : 2023-12-17
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

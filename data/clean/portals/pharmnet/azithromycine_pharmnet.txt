@@ -1,0 +1,16 @@
+--- Données pour azithromycine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-835-azithromycine-beker-500mg-comprime-pellicule-secable-b-03
+
+Nom commercial : Azithromycine Beker comprime pellicule secable 500MG boîte de 03
+Molécule (DCI) : AZITHROMYCINE DIHYDRATEE EXPRIMEE EN AZITHROMYCINE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Laboratoires Beker
+Conditionnement : B/03
+Code d'enregistrement : 447/13 E 299/13/24
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : 552,00
+Tarif de référence : Remb.

@@ -1,0 +1,37 @@
+--- Données pour tramadol extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/330/tramadol-ls-50mg-gelule
+
+Titre fiche : TRAMADOL LS 50 mg gelule
+
+[Identification]
+DCI (Substance active) : TRAMADOL CHLORHYDRATE EXPRIME EN TRAMADOL
+Nom de marque : TRAMADOL LS
+N° d'enregistrement : 231/03 F 047/08/17
+Code produit : 03 F 047
+Code ATC : N02AX02 – tramadol
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : GELULE EDQM 10210000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 50MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : LABORATOIRES SALEM
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Date d'enregistrement : 2008-07-14
+Date de fin de validité : 2017-11-05
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

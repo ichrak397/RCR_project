@@ -1,0 +1,16 @@
+--- Données pour céfixime extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-699-winex-200mg-gelule-b-08
+
+Nom commercial : Winex gelule 200MG boîte de 08
+Molécule (DCI) : CEFIXIME TRIHYDRATE EXPRIME EN CEFIXIME ANHYDRE
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Tabuk Algerie
+Conditionnement : B/08
+Code d'enregistrement : 173/13 B 201/07/17
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

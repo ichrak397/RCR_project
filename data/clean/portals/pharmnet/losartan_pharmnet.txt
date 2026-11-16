@@ -1,0 +1,16 @@
+--- Données pour losartan extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1005086-losartan-hemofarm-100mg-comp-pelli-b-28
+
+Nom commercial : Losartan Hemofarm comp. pelli. 100MG boîte de 28
+Molécule (DCI) : LOSARTAN POTASSIQUE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Hemofarm A.d
+Conditionnement : B/28
+Code d'enregistrement : 161/06 E 240/14
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

@@ -1,0 +1,16 @@
+--- Données pour spironolactone extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1481-aldactone-75mg-comprime-pellicule-secable-b-30
+
+Nom commercial : Aldactone comprime pellicule secable 75MG boîte de 30
+Molécule (DCI) : SPIRONOLACTONE MICRONISEE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Pfizer Holding France
+Conditionnement : B/30
+Code d'enregistrement : 045/06 H 095/97/16
+Origine : Importé
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

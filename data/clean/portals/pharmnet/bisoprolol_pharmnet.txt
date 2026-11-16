@@ -1,0 +1,16 @@
+--- Données pour bisoprolol extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-3247-bisoprolol-hup-5mg-comprime-b-30
+
+Nom commercial : Bisoprolol Hup comp. pelli. sec. 10MG boîte de 30
+Molécule (DCI) : BISOPROLOL FUMARATE
+Classe pharmacologique : Système cardiovasculaire
+Laboratoire : Hupp Pharma
+Conditionnement : B/30
+Code d'enregistrement : 380/06 F 162/11
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Non renouvelé
+Prix public (PPA) : 290,00
+Tarif de référence : Remb.

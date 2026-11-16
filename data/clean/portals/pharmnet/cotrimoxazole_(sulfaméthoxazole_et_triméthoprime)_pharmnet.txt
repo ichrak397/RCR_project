@@ -1,0 +1,16 @@
+--- Données pour cotrimoxazole (sulfaméthoxazole + triméthoprime) extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-1001321-cotrimoxal-400mg-80mg-comprime-b-20
+
+Nom commercial : Cotrimoxal comprime 400MG/80MG boîte de 20
+Molécule (DCI) : SULFAMETHOXAZOLE/TRIMETHOPRIME
+Classe pharmacologique : Métabolisme, Diabète & Nutrition
+Laboratoire : Societe Pharmaceutique Algerienne Sophal
+Conditionnement : B/20
+Code d'enregistrement : 039/13 M 092/99/18
+Origine : Fabriqué en Algérie
+Circuit de distribution : Hôpital · Officine
+Statut : Enregistré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

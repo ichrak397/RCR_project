@@ -1,0 +1,16 @@
+--- Données pour gentamicine extraites de Pharm'Net ---
+
+Source : Pharm'Net
+URL : https://pharmnet-dz.com/m-2378-gentamicine-0-3-pde-opht-t-3g
+
+Nom commercial : Gentamicine pde.opht. 0,3% t/3g
+Molécule (DCI) : GENTAMICINE (SOUS FORME DE SULFATE)
+Classe pharmacologique : Appareil génito-urinaire
+Laboratoire : Krka
+Conditionnement : T/3G
+Code d'enregistrement : 170/17 D 021/99
+Origine : —
+Circuit de distribution : Hôpital · Officine
+Statut : Retiré
+Prix public (PPA) : Non renseigné
+Tarif de référence : Non remboursé

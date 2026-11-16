@@ -1,0 +1,35 @@
+--- Données pour bisoprolol extraites de dzair-pharma ---
+
+Source : dzair-pharma
+URL : https://www.dzair-pharma.net/medicament/enregistrement/1547/bisoprolol-hup-5mg-comprime
+
+Titre fiche : BISOPROLOL HUP 5 mg comprime
+
+[Identification]
+DCI (Substance active) : BISOPROLOL FUMARATE
+Nom de marque : BISOPROLOL HUP
+N° d'enregistrement : 380/06 F 267/19
+Code produit : 06 F 267
+Code ATC : C07AB07 – bisoprolol
+Type de produit : Générique
+Origine de fabrication : 🇩🇿 Fabriqué en Algérie
+
+[Conditionnement]
+Forme pharmaceutique : COMPRIME EDQM 10219000
+Voie d'administration : Voie orale EDQM 20053000
+Méthode d'administration : Avaler EDQM 0019
+Dosage : 5MG UCUM mg
+Conditionnement : B/30
+Liste : LISTE I
+Prescription : HOP
+Stabilité : 24 MOIS
+
+[Fabricant]
+Laboratoire : HUPP PHARMA
+Pays d'origine : 🇩🇿 ALGERIE
+
+[Dates & Enregistrement]
+Année de nomenclature : 2026
+Version source : Aout 2026
+
+Prix public (PPA) : Prix non disponible

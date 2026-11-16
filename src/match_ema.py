@@ -1,6 +1,6 @@
 import pandas as pd
 
-XLSX = "data/raw/foreign/ema_medicines_report_2026-11.xlsx"
+XLSX = "data/raw/foreign/tableau_medicaments_ema_2026.xlsx"
 
 df = pd.read_excel(XLSX, header=8)   # le tableau commence à la 9e ligne
 df.columns = [str(c).replace("\n", " ").strip() for c in df.columns]

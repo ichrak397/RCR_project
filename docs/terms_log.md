@@ -7,7 +7,7 @@
 - **Date de publication**: référentiel 07/06/2024 ; index des substances 15/09/2023 ; index des classes 15/09/2023 (dates différentes, publiées ainsi par l'ANSM)
 - **Autorité**: niveau 3 (référence institutionnelle étrangère, complément, jamais substitut à la source algérienne)
 - **Langue**: FR
-- **Fichiers**: `thesaurus_ansm_2024-06.pdf`, `index_substances_ansm_2023-09.pdf`, `index_classes_ansm_2023-09.pdf`
+- **Fichiers**: `thesaurus_ansm_2026.pdf`, `index_substances_ansm_2026.pdf`, `index_classes_ansm_2026.pdf`
 
 ### Conditions d'utilisation (page "Mentions légales", mise à jour le 29/05/2026, consultée le 13/11/2026)
 

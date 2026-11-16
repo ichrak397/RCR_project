@@ -3,7 +3,6 @@ import pandas as pd, pathlib
 RAW = pathlib.Path("data/raw/foreign")
 p = pd.read_csv("data/provenance_foreign.csv")
 
-# تاريخ "Last updated" في صفحة EMA (من ema_matches.csv وصفحة CoAprovel)
 EMA_DATES = {
     "hydrochlorothiazide": "25/09/2025",
     "amlodipine": "19/11/2025",
@@ -25,7 +24,7 @@ def fichier(r):
         return "" if str(r["terms_of_use"]).startswith("AUCUN") else f"{r['drug']}_dailymed_2026.pdf"
     if s == "EMA":
         return EMA_FILES[r["drug"]]
-    return "thesaurus_ansm_2024-06.pdf"
+    return "thesaurus_ansm_2026.pdf"
 
 p["fichier"] = p.apply(fichier, axis=1)
 m = p.source_name == "EMA"

@@ -26,22 +26,38 @@ REQUIRED = ["chunk_id", "drug", "text", "source_name", "tier", "url", "file",
 # Noms de rubriques normalisés (français), pour comparer les sources entre elles.
 # L'ordre compte: "contraindications" avant "indications".
 CANON = [
+    (r"^do not use", "Contre-indications"),                 # OTC "Drug Facts"
     (r"contraindication", "Contre-indications"),
     (r"indication|^uses?$|^purposes?$", "Indications"),
+    (r"dosage forms", "Formes et dosages"),
     (r"posology|dosage|^directions$", "Posologie"),
     (r"interaction", "Interactions"),
     (r"adverse reaction|undesirable effect|side effect", "Effets indésirables"),
-    (r"warning|precaution|^do not use|^ask a doctor|^stop use|^when using", "Mises en garde"),
+    (r"what .* is used for", "Indications"),
+    (r"how to take|how to use", "Posologie"),
+    (r"what you need to know", "Mises en garde"),
+    (r"excipients|shelf life|nature and contents|storage|disposal|container|how supplied|how to store|contents of the pack",
+     "Conservation et présentation"),
+    (r"warning|precaution|^ask a doctor|^stop use|^when using", "Mises en garde"),
     (r"pregnan|lactation|specific population", "Populations particulières"),
     (r"overdos", "Surdosage"),
+    (r"clinical studies", "Études cliniques"),
+    (r"patient counseling|medication guide|patient information|information for patients",
+     "Information patient"),
+    (r"ability to drive", "Effets sur la conduite"),
+    (r"pharmacodynamic|pharmacokinetic|pharmacolog|mechanism of action|microbiology",
+     "Pharmacologie"),
+    (r"carcinogenesis|preclinical|toxicolog", "Sécurité préclinique"),
     (r"name of the medicinal|composition|description|active ingredient|inactive ingredient",
      "Composition"),
-    (r"^preamble$|^other information|^questions", "Autre"),
+    (r"^annex|labelling|package leaflet|^preamble$|^other information|^questions|references|package label|abuse|dependence|controlled substance", "Autre"),
 ]
 # DailyMed Rx: les sous-rubriques x.y héritent de la rubrique x
 DM_NUM = {"1": "Indications", "2": "Posologie", "4": "Contre-indications",
           "5": "Mises en garde", "6": "Effets indésirables", "7": "Interactions",
-          "8": "Populations particulières", "10": "Surdosage", "11": "Composition"}
+          "8": "Populations particulières", "10": "Surdosage", "11": "Composition",
+          "3": "Formes et dosages", "9": "Autre", "12": "Pharmacologie", "13": "Sécurité préclinique", "14": "Études cliniques", "15": "Autre", "17": "Information patient",
+          "16": "Conservation et présentation"}
 
 
 def canon(heading, dtype):

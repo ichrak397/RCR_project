@@ -19,3 +19,6 @@ venv/
 .DS_Store
 Thumbs.db
 *.bak
+data/records/*backup*
+data/records/*before_split_fix*
+data/records/foreign_records_final_all.jsonl

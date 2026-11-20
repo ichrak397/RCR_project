@@ -78,15 +78,19 @@ def slug(s):
 
 
 def iso(txt):
-    """'label_last_updated=November 11, 2026' ou 'ema_page_last_updated=25/09/2025' -> 'AAAA-MM-JJ' ou None."""
+    """Extract label update date and convert it to YYYY-MM-DD."""
     if "=" not in txt:
         return None
+
     val = txt.split("=", 1)[1].split(";")[0].strip()
+    val = re.sub(r"([A-Za-z]+)(\d)", r"\1 \2", val)
+
     for fmt in ("%B %d, %Y", "%d/%m/%Y", "%Y-%m-%d"):
         try:
             return datetime.strptime(val, fmt).strftime("%Y-%m-%d")
         except ValueError:
             pass
+
     return None
 
 

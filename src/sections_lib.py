@@ -29,19 +29,36 @@ EMA_KEYS = {"indications": "4.1", "posologie": "4.2",
             "contre-indications": "4.3", "interactions": "4.5"}
 
 # ---------- DailyMed (Rx: rubriques numérotées ou non) ----------
-DM_NAMES = (r"INDICATIONS(?: AND| &) USAGE|INDICATIONS|DOSAGE(?: AND| &) ADMINISTRATION|"
-            r"DOSAGE FORMS(?: AND| &) STRENGTHS|CONTRAINDICATIONS|"
-            r"WARNINGS(?: AND| &) PRECAUTIONS|WARNINGS|PRECAUTIONS|"
-            r"DRUG INTERACTIONS|ADVERSE REACTIONS|USE IN SPECIFIC POPULATIONS|"
-            r"OVERDOSAGE|DESCRIPTION|CLINICAL PHARMACOLOGY|BOXED WARNING|"
-            r"CLINICAL STUDIES|NONCLINICAL TOXICOLOGY|REFERENCES|DRUG ABUSE(?: AND| &) DEPENDENCE|"
-            r"HOW SUPPLIED[^\n]{0,45}|PATIENT COUNSELING INFORMATION|MEDICATION GUIDE|"
-            r"INFORMATION FOR PATIENTS|PACKAGE LABEL[^\n]{0,60}")
+
+DM_NAMES = (
+    r"INDICATIONS\s*&\s*USAGE|"
+    r"INDICATIONS(?: AND| &) USAGE|"
+    r"INDICATIONS|"
+    r"DOSAGE(?: AND| &) ADMINISTRATION|"
+    r"DOSAGE FORMS(?: AND| &) STRENGTHS|"
+    r"CONTRAINDICATIONS|"
+    r"WARNINGS(?: AND| &) PRECAUTIONS|"
+    r"WARNINGS|PRECAUTIONS|"
+    r"DRUG INTERACTIONS|"
+    r"INTERACTIONS WITH OTHER [A-Z ]{2,50}|"
+    r"INTERACTION WITH [A-Z][A-Z -]{2,70}|"
+    r"ADVERSE REACTIONS|"
+    r"USE IN SPECIFIC POPULATIONS|"
+    r"OVERDOSAGE|DESCRIPTION|CLINICAL PHARMACOLOGY|"
+    r"BOXED WARNING|CLINICAL STUDIES|"
+    r"NONCLINICAL TOXICOLOGY|REFERENCES|"
+    r"DRUG ABUSE(?: AND| &) DEPENDENCE|"
+    r"HOW SUPPLIED[^\n]{0,45}|"
+    r"PATIENT COUNSELING INFORMATION|MEDICATION GUIDE|"
+    r"INFORMATION FOR PATIENTS|"
+    r"PACKAGE LABEL[^\n]{0,60}"
+)
+
 DM_TOP = re.compile(rf"^(?:(\d{{1,2}})\s+)?({DM_NAMES})\s*:?\s*$", re.I)
 DM_SUB = re.compile(r"^(\d{1,2}\.\d{1,2})\s+([A-Z][A-Za-z ,/\-\(\)'’]{3,})\s*$")
 DM_KEYS = {"indications": r"indications", "posologie": r"dosage",
            "contre-indications": r"contraindications",
-           "interactions": r"drug interactions"}
+           "interactions": r"interaction"}
 
 # ---------- DailyMed OTC (Drug Facts) ----------
 OTC = re.compile(r"^(Active ingredients?(?: \(.*\))?|Purposes?|Uses?|Warnings|"
@@ -120,12 +137,15 @@ def merge_numbers(lines):
     return out
 
 
+
 def split_sections(text, dtype, min_words=3):
     """Liste de (rubrique, texte). Textes identiques dédoublonnés (CoAprovel)."""
     secs, cur, buf = [], "preamble", []
     lines = text.splitlines()
+
     if dtype == "ema":
         lines = merge_numbers(lines)
+
     for line in lines:
         h = heading(line, dtype)
         if h:
@@ -133,18 +153,46 @@ def split_sections(text, dtype, min_words=3):
             cur, buf = h, []
         else:
             buf.append(line)
+
     secs.append((cur, "\n".join(buf).strip()))
+
     out, seen = [], set()
+
+    essential = (
+        "indications",
+        "dosage",
+        "contraindications",
+        "interaction",
+        "4.1 ",
+        "4.2 ",
+        "4.3 ",
+        "4.5 ",
+    )
+
     for name, body in secs:
         norm = re.sub(r"\s+", " ", body).strip().lower()
-        if len(norm.split()) < min_words:
+
+        if not norm:
             continue
+
+        is_essential = any(
+            name.lower().startswith(prefix)
+            for prefix in essential
+        )
+
+        if len(norm.split()) < min_words and not is_essential:
+            continue
+
         key = hashlib.md5(norm.encode()).hexdigest()
+
         if key in seen:
             continue
+
         seen.add(key)
         out.append((name, body))
+
     return out
+
 
 
 def key_status(names, dtype):

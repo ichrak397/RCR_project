@@ -23,8 +23,8 @@ hydrochlorothiazide_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 hydrochlorothiazide_ema_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 ibuprofene_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 indapamide_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
-index_classes_ansm_2023-09.txt,,,,,,,,,,NA
-index_substances_ansm_2023-09.txt,,,,,,,,,,NA
+index_classes_ansm_2026.txt,,,,,,,,,,NA
+index_substances_ansm_2026.txt,,,,,,,,,,NA
 ketoprofene_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 levofloxacine_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 losartan_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
@@ -41,7 +41,7 @@ piroxicam_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 ramipril_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 spironolactone_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 spironolactone_ema_2026.txt,oui,oui,oui,oui,oui,,,,,OK
-thesaurus_ansm_2024-06.txt,,,,,,,,,,NA
+thesaurus_ansm_2026.txt,,,,,,,,,,NA
 tramadol_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 valsartan_amlodipine_ema_2026.txt,oui,oui,oui,oui,oui,,,,,OK
 valsartan_dailymed_2026.txt,oui,oui,oui,oui,oui,,,,,OK

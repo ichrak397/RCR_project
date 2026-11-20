@@ -31,13 +31,14 @@ Documents are organized by authority level and origin:
 
 The current catalogue describes 40 medicines across analgesics and anti-inflammatory drugs,
 antibiotics and antihypertensives. Provenance metadata, URLs, source levels and terms of use
-are stored in `docs/Provenance.csv`.
+are stored in `docs/Provenance.csv`. Official-source records are generated in the shared
+JSONL format by `src/make_official_records.py`; their coverage is reported in
+`docs/official_coverage.md`.
 
-Official-source collection is still pending. The directories `data/raw/official/` and
-`data/clean/official/` are currently empty: ANPP-approved SmPCs and patient leaflets, as well
-as the official Ministry nomenclature of registered medicines, still need to be collected,
-cleaned and recorded. The current provenance sheet contains tier 4 portal sources only; tier 1
-and tier 2 official documents have not yet been added.
+The repository contains 14 cleaned ANPP RCPs and the August 2026 MIPH nomenclature export.
+Coverage is partial: the coverage note distinguishes medicines present in the nomenclature
+from medicines with a collected tier-1 ANPP RCP. Extracted adverse-effects tables are flagged
+for manual verification because PDF text extraction may lose their original column layout.
 
 ## Planned Workflow
 
@@ -63,6 +64,7 @@ docs/
 ├── mission.md          # Objectives, limitations and response rules
 ├── drugs.csv           # Catalogue of 40 medicines
 ├── Provenance.csv      # Sources and terms of use
+├── official_coverage.md # Official-source coverage and extraction notes
 └── test_questions.md   # Baseline questions and expected answers
 src/                    # Collection, extraction, search and generation (to be developed)
 tests/                  # Automated tests and saved answers (to be developed)

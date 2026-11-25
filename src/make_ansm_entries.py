@@ -53,8 +53,27 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", norm(s).lower()).strip("_")[:50]
 
 
+# Variantes réelles du texte : "Association déconseillée avec :", "Précaution d'emploi :",
+# "Contre-indication avec ...", "Précaution d'emploi (en cas de ...):". On retient le niveau
+# canonique si la ligne COMMENCE par un niveau suivi de rien, ":", "(" ou "avec".
+LEVEL_RE = re.compile(r"^(CONTRE-INDICATION|ASSOCIATION DECONSEILLEE|PRECAUTION D'EMPLOI|"
+                      r"A PRENDRE EN COMPTE)\s*(?:$|[:(]|AVEC\b)")
+
+
+# Niveaux composites en abréviations (le niveau dépend de la dose ou du contexte, ex. "CI - PE").
+ABBR = {"CI": "Contre-indication", "ASDEC": "Association déconseillée",
+        "PE": "Précaution d'emploi", "APEC": "À prendre en compte"}
+ABBR_RE = re.compile(r"^(?:CI|ASDEC|PE|APEC)(?:\s*-\s*(?:CI|ASDEC|PE|APEC))*$")
+
+
 def level_of(line):
-    return LEVELS.get(norm(line))
+    n = norm(line)
+    m = LEVEL_RE.match(n)
+    if m:
+        return LEVELS[m.group(1)]
+    if ABBR_RE.match(n):
+        return " / ".join(ABBR[p.strip()] for p in n.split("-"))
+    return None
 
 
 def is_upper(line):
@@ -161,7 +180,7 @@ def build(blocks):
              "section": section, "language": "fr", "version_date": VERSION,
              "collected": COLLECTED, "heading": heading[:150]}
         if level:
-            r["niveau"] = LEVELS.get(norm(level), level)
+            r["niveau"] = level_of(level) or level
         recs.append(r)
 
     info = {"own": {}, "classes": {}}

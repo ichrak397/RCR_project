@@ -130,3 +130,32 @@ Une comparaison indépendante avec l'intégralité des entrées pertinentes du P
 - Contrôle automatisé préliminaire des paires : 0 répétition détectée.
 - Cohérence parsing / génération : vérifiée.
 - Comparaison indépendante avec toutes les entrées pertinentes du PDF : à compléter.
+
+## 11. Validation approfondie des 415 interactions
+
+Des contrôles supplémentaires ont été effectués sur les enregistrements générés :
+
+| Contrôle | Résultat |
+|---|---:|
+| Interactions examinées | 415 |
+| Descriptions complètes retrouvées dans le texte source | 415/415 |
+| Niveaux bruts retrouvés | 415/415 |
+| Niveaux normalisés conformes aux niveaux enregistrés | 415/415 |
+| Niveaux bruts absents du texte source | 0 |
+| Correspondances exactes avec les blocs du parseur | 415/415 |
+| Enregistrements non correspondants | 0 |
+
+### Méthode de vérification
+
+- Vérification de la présence de chaque description complète dans le texte source nettoyé.
+- Vérification de la présence de chaque niveau brut et de sa correspondance avec le champ `niveau`.
+- Comparaison de chaque enregistrement avec le bloc correspondant : titre, partenaire, niveau et description.
+- Vérification de la correspondance exacte entre les 415 enregistrements JSON et les blocs reconstruits à partir du texte source.
+
+### Interprétation et limites
+
+Les résultats confirment la cohérence des 415 enregistrements avec le texte ANSM nettoyé et le parsing utilisé par le projet.
+
+La correspondance exacte avec les blocs repose sur le même parseur que celui utilisé pour générer les enregistrements. Elle constitue donc un contrôle de cohérence, et non une validation indépendante de l'exhaustivité.
+
+Une comparaison indépendante avec les entrées pertinentes du PDF ANSM original reste à effectuer pour confirmer l'exhaustivité de l'extraction.

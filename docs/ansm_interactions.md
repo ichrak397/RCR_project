@@ -1,4 +1,4 @@
-﻿# ANSM - Extraction et contrôle qualité des interactions
+# ANSM - Extraction et contrôle qualité des interactions
 
 ## 1. Source
 
@@ -16,8 +16,8 @@ Le fichier texte source contient 18 754 lignes. Parmi elles, 3 218 lignes commen
 
 Le script identifie les blocs correspondant aux médicaments de la liste du projet et aux classes contenant ces médicaments.
 
-Résultats du parsing :
-- Blocs totaux détectés : 627
+Résultats du parsing après correction :
+- Blocs totaux détectés : 623
 - Blocs retenus : 66
 - Blocs de médicaments : 21
 - Blocs de classes : 45
@@ -29,10 +29,10 @@ Les 21 blocs de médicaments correspondent à 19 médicaments distincts ayant un
 | Catégorie | Nombre d'interactions |
 |---|---:|
 | Blocs de médicaments | 106 |
-| Blocs de classes | 265 |
-| Total des interactions | 371 |
+| Blocs de classes | 309 |
+| Total des interactions | 415 |
 | Enregistrements de définition de classes | 45 |
-| Total des enregistrements | 416 |
+| Total des enregistrements | 460 |
 
 Un enregistrement d'interaction contient les informations suivantes :
 - Substance A
@@ -40,87 +40,93 @@ Un enregistrement d'interaction contient les informations suivantes :
 - Niveau d'interaction
 - Description
 
-Les champs A, B et description sont dérivés respectivement du titre (`heading`) et du texte (`text`) de l'enregistrement. Le niveau est conservé dans le champ `niveau`.
+Les champs A et B sont dérivés du titre (`heading`) et du partenaire identifié. La description est conservée dans le champ `text`. Le niveau est conservé dans le champ `niveau`.
 
 ## 4. Contrôle colonne par colonne
 
-Le contrôle porte sur les 371 enregistrements de la section `Interactions`.
+Le contrôle porte sur les 415 enregistrements de la section `Interactions`.
 
 | Champ contrôlé | Valeurs renseignées | Valeurs manquantes |
 |---|---:|---:|
-| Substance A | 371/371 | 0 |
-| Substance B | 371/371 | 0 |
-| Niveau | 371/371 | 0 |
-| Description | 371/371 | 0 |
+| Substance A + B (`heading`) | 415/415 | 0 |
+| Niveau (`niveau`) | 415/415 | 0 |
+| Description (`text`) | 415/415 | 0 |
 
-Résultat : aucun champ manquant parmi les 371 interactions contrôlées.
+Résultat : aucun champ manquant parmi les 415 interactions contrôlées.
 
 ## 5. Distribution des niveaux d'interaction
 
 | Niveau | Nombre |
 |---|---:|
-| Contre-indication | 22 |
-| Association déconseillée | 76 |
-| Précaution d'emploi | 157 |
-| À prendre en compte | 88 |
+| Association déconseillée | 90 |
+| Précaution d'emploi | 164 |
+| À prendre en compte | 93 |
+| Contre-indication | 33 |
 | Contre-indication / Association déconseillée / À prendre en compte | 3 |
 | Association déconseillée / À prendre en compte | 5 |
-| Association déconseillée / Précaution d'emploi | 14 |
-| Contre-indication / Précaution d'emploi | 2 |
+| Association déconseillée / Précaution d'emploi | 17 |
+| Contre-indication / Précaution d'emploi | 4 |
 | Contre-indication / À prendre en compte | 1 |
-| Contre-indication / Association déconseillée / Précaution d'emploi | 1 |
-| Contre-indication / Association déconseillée | 2 |
-| **Total** | **371** |
+| Contre-indication / Association déconseillée / Précaution d'emploi | 2 |
+| Contre-indication / Association déconseillée | 3 |
+| **Total** | **415** |
 
 Les niveaux composites sont conservés tels qu'identifiés dans la source, sans leur attribuer arbitrairement un niveau unique.
 
-## 6. Contrôle des paires répétées
+## 6. Contrôle des répétitions
 
-Le contrôle des paires non ordonnées donne les résultats suivants :
+Les contrôles réalisés après correction donnent les résultats suivants :
 
 | Indicateur | Résultat |
 |---|---:|
-| Enregistrements d'interactions | 371 |
-| Paires uniques non ordonnées | 347 |
-| Paires présentes deux fois | 24 |
-| Enregistrements excédentaires | 24 |
-| Paires ayant le même niveau | 24/24 |
-| Paires ayant la même description | 24/24 |
-| Paires présentant une différence | 0 |
+| Enregistrements d'interactions | 415 |
+| Titres (`heading`) répétés | 0 |
+| Paires non ordonnées répétées selon le contrôle automatisé | 0 |
 
-Les 24 paires répétées correspondent à des représentations inversées du même couple (A+B et B+A). Les niveaux et les descriptions sont identiques dans les deux sens.
+Le contrôle des paires utilise les champs `drug` et `heading`. Il s'agit d'un contrôle automatisé préliminaire ; une comparaison sémantique complète des substances A et B reste nécessaire avant de conclure définitivement à l'absence de doublons.
 
-Ces enregistrements sont conservés afin de préserver la traçabilité de l'extraction. Une éventuelle normalisation des paires pourra être réalisée lors de la construction du graphe de connaissances.
+## 7. Correction du parsing : classe CYP3A4
 
-## 7. Contrôle de cohérence du parsing et de la génération
+Une erreur de détection des titres a été identifiée dans le bloc `INHIBITEURS PUISSANTS DU CYP3A4`.
 
-Le contrôle automatisé par bloc a donné :
+Le parseur interprétait certaines lignes descriptives se terminant par `CYP3A4.` comme de nouveaux titres. Cela fragmentait le bloc initial en plusieurs blocs et empêchait l'intégration de 44 interactions dans les enregistrements ciblés.
 
-- Interactions détectées dans les blocs de médicaments : 106
-- Interactions détectées dans les blocs de classes : 265
-- Total attendu selon les blocs retenus : 371
-- Interactions générées dans les enregistrements : 371
+La fonction `is_upper()` a été corrigée afin d'exclure les lignes se terminant par un point de la détection des titres.
+
+Après correction :
+- Interactions dans le bloc CYP3A4 : 69
+- Interactions avant correction dans ce bloc : 25
+- Interactions récupérées : 44
+- Classe associée au médicament cible : `clarithromycine`
+
+Le test du parseur confirme que les 69 interactions sont désormais regroupées dans le même bloc. Un contrôle global du texte repère 70 enregistrements contenant CYP3A4 dans leur titre : 69 appartiennent à ce bloc, tandis qu'un enregistrement appartient à la classe des antagonistes des canaux calciques.
+
+## 8. Contrôle de cohérence du parsing et de la génération
+
+Après correction :
+- Blocs totaux détectés : 623
+- Interactions générées : 415
 - Enregistrements de classes : 45
-- Total généré : 416
+- Total généré : 460
+- Interactions sans niveau : 0
 
-Résultat :
-`MATCH: True`
+Les contrôles du fichier `ansm_entries.jsonl` confirment la présence des 415 interactions, des 45 enregistrements de classes et des 69 interactions CYP3A4.
 
-Le nombre d'interactions détectées dans les blocs retenus correspond au nombre d'enregistrements d'interactions générés.
+## 9. Limites du contrôle
 
-## 8. Limites du contrôle
+Les contrôles automatisés vérifient la cohérence entre le parsing, la génération et les champs des enregistrements. Ils ne constituent pas, à eux seuls, une preuve indépendante que toutes les interactions du PDF concernant les médicaments ciblés ont été détectées.
 
-Le résultat `MATCH: True` vérifie la cohérence entre le parsing des blocs retenus et la génération des enregistrements. Il ne constitue pas, à lui seul, une preuve indépendante que toutes les interactions du PDF concernant les médicaments ciblés ont été détectées.
-
-Le nombre de 3 218 lignes commençant par `+ ` concerne le Thesaurus complet. Il ne doit pas être comparé directement aux 371 interactions extraites, car le périmètre du projet est limité aux médicaments ciblés et à leurs classes identifiées.
+Le nombre de 3 218 lignes commençant par `+ ` concerne le Thesaurus complet. Il ne doit pas être comparé directement aux 415 interactions extraites, car le périmètre du projet est limité aux médicaments ciblés et à leurs classes identifiées.
 
 Une comparaison indépendante avec l'intégralité des entrées pertinentes du PDF reste à effectuer.
 
-## 9. Statut
+## 10. Statut
 
 - Extraction des interactions ciblées : réalisée.
-- Contrôle des quatre champs : validé.
-- Distribution des niveaux : vérifiée.
-- Contrôle des paires répétées : validé.
-- Cohérence parsing / génération : validée.
+- Correction de la détection des titres CYP3A4 : réalisée.
+- Contrôle des champs : validé (415/415).
+- Distribution des niveaux : vérifiée (415).
+- Contrôle des titres répétés : validé.
+- Contrôle automatisé préliminaire des paires : 0 répétition détectée.
+- Cohérence parsing / génération : vérifiée.
 - Comparaison indépendante avec toutes les entrées pertinentes du PDF : à compléter.

@@ -80,7 +80,7 @@ def is_upper(line):
     s = line.strip()
     letters = [c for c in s if c.isalpha()]
     return len(letters) >= 3 and all(c.isupper() for c in letters) and len(s) <= 100 \
-        and not s.startswith("+")
+    and not s.startswith("+") and not s.endswith(".")
 
 
 def parse(lines):

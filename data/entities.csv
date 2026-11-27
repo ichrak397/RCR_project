@@ -1,0 +1,41 @@
+﻿drug_id,dci_fr,dci_en,brand_names,atc_code,therapeutic_class
+DRUG_01_paracetamol,paracétamol,acetaminophen / paracetamol,DOLIPRANE|PANADOL|PARALGAN,N02BE01,Antalgiques et anti-inflammatoires
+DRUG_02_ibuprofene,ibuprofène,ibuprofen,BRUFEN|UPFEN|GELFEN|SAPOFEN,M01AE01,Antalgiques et anti-inflammatoires
+DRUG_03_diclofenac,diclofénac,diclofenac,VOLTARENE|BIOFENAC|DICLOPAL|CLOFENAL,M01AB05,Antalgiques et anti-inflammatoires
+DRUG_04_ketoprofene,kétoprofène,ketoprofen,PROFENID|KETUM|KOPROFEN|BI-PROFENID,M01AE03,Antalgiques et anti-inflammatoires
+DRUG_05_naproxene,naproxène,naproxen,NAPROLGIC|NAPROX|NEXOPAIN|NEXORPAN|NHUPAIN,M01AE02,Antalgiques et anti-inflammatoires
+DRUG_06_acide_acetylsalicylique,acide acétylsalicylique,aspirin / acetylsalicylic acid,ASPIRINE CARDIO|ASPEGIC|CARDIOASPIRINE,N02BA01,Antalgiques et anti-inflammatoires
+DRUG_07_meloxicam,méloxicam,meloxicam,MELOX|MOBIC|MELOXICAM MYLAN,M01AC06,Antalgiques et anti-inflammatoires
+DRUG_08_piroxicam,piroxicam,piroxicam,FELDENE|FENOXAM|PAINOXAM|PROXIDOL,M01AC01,Antalgiques et anti-inflammatoires
+DRUG_09_celecoxib,célécoxib,celecoxib,CELEBREX|CEBREX|CELOXX,M01AH01,Antalgiques et anti-inflammatoires
+DRUG_10_tramadol,tramadol,tramadol,TRAMADIS|TRAMAL|SUPRAMADOL|ZODID|DOLEX,N02AX02,Antalgiques et anti-inflammatoires
+DRUG_11_paracetamol_codeine,paracétamol + codéine,acetaminophen and codeine,COPARAMOL|CODOLIPRANE|PARACETAMOL CODEINE,N02AA59,Antalgiques et anti-inflammatoires
+DRUG_12_nefopam,néfopam,nefopam,ACUPAN|ANTAPAM,N02BG06,Antalgiques et anti-inflammatoires
+DRUG_13_amoxicilline,amoxicilline,amoxicillin,CLAMOXYL|AMODEX|AMOXYPEN|BIOPAMOX|LAMOXYL|PENAMOX,J01CA04,Antibiotiques
+DRUG_14_amoxicilline_acide_clavulanique,amoxicilline + acide clavulanique,amoxicillin and clavulanate,AUGMENTIN|AMOCLAN|BIOCLAV|CLAMOCLAV|CLAVODEX,J01CR02,Antibiotiques
+DRUG_15_cefixime,céfixime,cefixime,OROKEN|BETIXIM|CEFIKEN|MEGACEF|OROKAL|WINEX,J01DD08,Antibiotiques
+DRUG_16_cefuroxime,céfuroxime,cefuroxime,ZINNAT|CEFROZINE|CEFUCARE|DAROXIME|U-CEF|ZINETAL,J01DC02,Antibiotiques
+DRUG_17_ceftriaxone,ceftriaxone,ceftriaxone,ROCEPHINE|CETRIAL|CEFTRAXONE HUP|ZAFOTRIAXONE,J01DD04,Antibiotiques
+DRUG_18_azithromycine,azithromycine,azithromycin,ZITHROMAX|AZIMAC|AZIMYCINE|AZITHRAL|BINOZYT,J01FA10,Antibiotiques
+DRUG_19_clarithromycine,clarithromycine,clarithromycin,ZECLAR|ARICLARE|CLARIDAR|CLARITAL|CLARITHRO,J01FA09,Antibiotiques
+DRUG_20_ciprofloxacine,ciprofloxacine,ciprofloxacin,CIFLOX|CIFLOXACINE|CIPRO|CIPRODAR|CILOXAN,J01MA02,Antibiotiques
+DRUG_21_levofloxacine,lévofloxacine,levofloxacin,TAVANIC|LEVOFLOX|LEVOQUIN|LOXAMOX|MATADOR,J01MA12,Antibiotiques
+DRUG_22_doxycycline,doxycycline,doxycycline,VIBRAMYCINE|DOTUR|DOXYNUP|XYLINE,J01AA02,Antibiotiques
+DRUG_23_cotrimoxazole,cotrimoxazole (sulfaméthoxazole + triméthoprime),sulfamethoxazole and trimethoprim,BACTRIM|COTRIM|COTRIMOXAL|DIPRIM|PRIMAZOL,J01EE01,Antibiotiques
+DRUG_24_metronidazole,métronidazole,metronidazole,FLAGYL|BIODAZOLE|METRONIDAZOLE,J01XD01,Antibiotiques
+DRUG_25_gentamicine,gentamicine,gentamicin,GENTALLINE|EPIGENT|APIGEN|GENTADAR,J01GB03,Antibiotiques
+DRUG_26_clindamycine,clindamycine,clindamycin,DALACINE|CLINARAM|ACNESTOP|DENACINE,J01FF01,Antibiotiques
+DRUG_27_amlodipine,amlodipine,amlodipine,AMLOR|MIBRAL|LOWRAC|TENSODIPINE,C08CA01,Antihypertenseurs
+DRUG_28_nifedipine,nifédipine,nifedipine,ADALATE LP|CHRONADALATE|NIFEDIPINE MYLAN,C08CA05,Antihypertenseurs
+DRUG_29_perindopril,périndopril,perindopril,COVERSYL|BIOPREXUM|PERINDOPRIL MYLAN,C09AA04,Antihypertenseurs
+DRUG_30_ramipril,ramipril,ramipril,TRIATEC|RAMINORM|RAMITRIM|TANATRIL,C09AA05,Antihypertenseurs
+DRUG_31_enalapril,énalapril,enalapril,RENITEC|ENALAPRIL MYLAN|ENAPREN,C09AA02,Antihypertenseurs
+DRUG_32_losartan,losartan,losartan,COZAAR|LOSARTAN|ZARTAN|LOSAR,C09CA01,Antihypertenseurs
+DRUG_33_valsartan,valsartan,valsartan,TAREG|VALTAN|DIOTAN|VALSARTAN MYLAN,C09CA03,Antihypertenseurs
+DRUG_34_bisoprolol,bisoprolol,bisoprolol,DETENSIEL|CARDENSIEL|CONCOR,C07AB07,Antihypertenseurs
+DRUG_35_atenolol,aténolol,atenolol,TENORMINE|TENORMED|CARDINOL BGL|DAGHTAN,C07AB03,Antihypertenseurs
+DRUG_36_nebivolol,nébivolol,nebivolol,TEMERIT|NEBCAR|TEMERIVOL,C07AB12,Antihypertenseurs
+DRUG_37_hydrochlorothiazide,hydrochlorothiazide,hydrochlorothiazide,"ESIDREX (non disp. seul)|En association : CO-IRBEZART, CO-APROVEL",C03AA03,Antihypertenseurs
+DRUG_38_indapamide,indapamide,indapamide,FLUDEX LP|FLUMIDE LP|ADEX LP,C03BA11,Antihypertenseurs
+DRUG_39_spironolactone,spironolactone,spironolactone,ALDACTONE|SPIRONOLONE|SPIROCTAN,C03DA01,Antihypertenseurs
+DRUG_40_methyldopa,méthyldopa,methyldopa,ALDOMET|DOPAMET|METHYCARE,C02AB01,Antihypertenseurs

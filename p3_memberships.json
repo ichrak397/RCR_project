@@ -1,0 +1,835 @@
+﻿[
+    {
+        "DrugID":  "DRUG_25_gentamicine",
+        "Drug":  "gentamicine",
+        "Classe":  "AMINOSIDES",
+        "ChunkID":  "ansm_classe_aminosides_0001",
+        "Citation":  "gentamicine"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "ANALGÉSIQUES MORPHINIQUES AGONISTES",
+        "ChunkID":  "ansm_classe_analgesiques_morphiniques_agonistes_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "ANALGÉSIQUES MORPHINIQUES DE PALIER II",
+        "ChunkID":  "ansm_classe_analgesiques_morphiniques_de_palier_ii_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_24_metronidazole",
+        "Drug":  "métronidazole",
+        "Classe":  "ANTABUSE (RÉACTION)",
+        "ChunkID":  "ansm_classe_antabuse_reaction_0001",
+        "Citation":  "metronidazole"
+    },
+    {
+        "DrugID":  "DRUG_27_amlodipine",
+        "Drug":  "amlodipine",
+        "Classe":  "ANTAGONISTES DES CANAUX CALCIQUES",
+        "ChunkID":  "ansm_classe_antagonistes_des_canaux_calciques_0001",
+        "Citation":  "amlodipine"
+    },
+    {
+        "DrugID":  "DRUG_28_nifedipine",
+        "Drug":  "nifédipine",
+        "Classe":  "ANTAGONISTES DES CANAUX CALCIQUES",
+        "ChunkID":  "ansm_classe_antagonistes_des_canaux_calciques_0001",
+        "Citation":  "nifedipine"
+    },
+    {
+        "DrugID":  "DRUG_32_losartan",
+        "Drug":  "losartan",
+        "Classe":  "ANTAGONISTES DES RÉCEPTEURS DE L\u0027ANGIOTENSINE II",
+        "ChunkID":  "ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0001",
+        "Citation":  "losartan"
+    },
+    {
+        "DrugID":  "DRUG_33_valsartan",
+        "Drug":  "valsartan",
+        "Classe":  "ANTAGONISTES DES RÉCEPTEURS DE L\u0027ANGIOTENSINE II",
+        "ChunkID":  "ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0001",
+        "Citation":  "valsartan"
+    },
+    {
+        "DrugID":  "DRUG_06_acide_acetylsalicylique",
+        "Drug":  "acide acétylsalicylique",
+        "Classe":  "ANTIAGRÉGANTS PLAQUETTAIRES",
+        "ChunkID":  "ansm_classe_antiagregants_plaquettaires_0001",
+        "Citation":  "acide acetylsalicylique"
+    },
+    {
+        "DrugID":  "DRUG_40_methyldopa",
+        "Drug":  "méthyldopa",
+        "Classe":  "ANTIHYPERTENSEURS CENTRAUX",
+        "ChunkID":  "ansm_classe_antihypertenseurs_centraux_0001",
+        "Citation":  "methyldopa"
+    },
+    {
+        "DrugID":  "DRUG_27_amlodipine",
+        "Drug":  "amlodipine",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "amlodipine"
+    },
+    {
+        "DrugID":  "DRUG_28_nifedipine",
+        "Drug":  "nifédipine",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "nifedipine"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "périndopril"
+    },
+    {
+        "DrugID":  "DRUG_30_ramipril",
+        "Drug":  "ramipril",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "ramipril"
+    },
+    {
+        "DrugID":  "DRUG_31_enalapril",
+        "Drug":  "énalapril",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "enalapril"
+    },
+    {
+        "DrugID":  "DRUG_32_losartan",
+        "Drug":  "losartan",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "losartan"
+    },
+    {
+        "DrugID":  "DRUG_33_valsartan",
+        "Drug":  "valsartan",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "valsartan"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_40_methyldopa",
+        "Drug":  "méthyldopa",
+        "Classe":  "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS",
+        "ChunkID":  "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+        "Citation":  "methyldopa"
+    },
+    {
+        "DrugID":  "DRUG_02_ibuprofene",
+        "Drug":  "ibuprofène",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "ibuprofene"
+    },
+    {
+        "DrugID":  "DRUG_03_diclofenac",
+        "Drug":  "diclofénac",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "diclofenac"
+    },
+    {
+        "DrugID":  "DRUG_04_ketoprofene",
+        "Drug":  "kétoprofène",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "ketoprofene"
+    },
+    {
+        "DrugID":  "DRUG_05_naproxene",
+        "Drug":  "naproxène",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "naproxene"
+    },
+    {
+        "DrugID":  "DRUG_07_meloxicam",
+        "Drug":  "méloxicam",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "meloxicam"
+    },
+    {
+        "DrugID":  "DRUG_08_piroxicam",
+        "Drug":  "piroxicam",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "piroxicam"
+    },
+    {
+        "DrugID":  "DRUG_09_celecoxib",
+        "Drug":  "célécoxib",
+        "Classe":  "ANTI-INFLAMMATOIRES NON STÉROÏDIENS",
+        "ChunkID":  "ansm_classe_anti_inflammatoires_non_steroidiens_0001",
+        "Citation":  "celecoxib"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL ET SOTALOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_et_sotalol_y_compris_c_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL ET SOTALOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_et_sotalol_y_compris_c_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL ET SOTALOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_et_sotalol_y_compris_c_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "BÊTA-BLOQUANTS (SAUF ESMOLOL) (Y COMPRIS COLLYRES)",
+        "ChunkID":  "ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "BÊTA-BLOQUANTS DANS L\u0027INSUFFISANCE CARDIAQUE",
+        "ChunkID":  "ansm_classe_beta_bloquants_dans_l_insuffisance_cardiaque_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "BÊTA-BLOQUANTS DANS L\u0027INSUFFISANCE CARDIAQUE",
+        "ChunkID":  "ansm_classe_beta_bloquants_dans_l_insuffisance_cardiaque_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "BRADYCARDISANTS",
+        "ChunkID":  "ansm_classe_bradycardisants_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "BRADYCARDISANTS",
+        "ChunkID":  "ansm_classe_bradycardisants_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "BRADYCARDISANTS",
+        "ChunkID":  "ansm_classe_bradycardisants_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_22_doxycycline",
+        "Drug":  "doxycycline",
+        "Classe":  "CYCLINES",
+        "ChunkID":  "ansm_classe_cyclines_0001",
+        "Citation":  "doxycycline"
+    },
+    {
+        "DrugID":  "DRUG_27_amlodipine",
+        "Drug":  "amlodipine",
+        "Classe":  "DIHYDROPYRIDINES",
+        "ChunkID":  "ansm_classe_dihydropyridines_0001",
+        "Citation":  "amlodipine"
+    },
+    {
+        "DrugID":  "DRUG_28_nifedipine",
+        "Drug":  "nifédipine",
+        "Classe":  "DIHYDROPYRIDINES",
+        "ChunkID":  "ansm_classe_dihydropyridines_0001",
+        "Citation":  "nifedipine"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "DIURÉTIQUES",
+        "ChunkID":  "ansm_classe_diuretiques_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "DIURÉTIQUES",
+        "ChunkID":  "ansm_classe_diuretiques_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "DIURÉTIQUES",
+        "ChunkID":  "ansm_classe_diuretiques_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "DIURÉTIQUES ÉPARGNEURS DE POTASSIUM (SEULS OU ASSOCIÉS)",
+        "ChunkID":  "ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "DIURÉTIQUES HYPOKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_diuretiques_hypokaliemiants_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "DIURÉTIQUES HYPOKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_diuretiques_hypokaliemiants_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "DIURÉTIQUES THIAZIDIQUES ET APPARENTÉS",
+        "ChunkID":  "ansm_classe_diuretiques_thiazidiques_et_apparentes_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "DIURÉTIQUES THIAZIDIQUES ET APPARENTÉS",
+        "ChunkID":  "ansm_classe_diuretiques_thiazidiques_et_apparentes_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_20_ciprofloxacine",
+        "Drug":  "ciprofloxacine",
+        "Classe":  "FLUOROQUINOLONES",
+        "ChunkID":  "ansm_classe_fluoroquinolones_0001",
+        "Citation":  "ciprofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_21_levofloxacine",
+        "Drug":  "lévofloxacine",
+        "Classe":  "FLUOROQUINOLONES",
+        "ChunkID":  "ansm_classe_fluoroquinolones_0001",
+        "Citation":  "levofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_02_ibuprofene",
+        "Drug":  "ibuprofène",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "ibuprofene"
+    },
+    {
+        "DrugID":  "DRUG_03_diclofenac",
+        "Drug":  "diclofénac",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "diclofenac"
+    },
+    {
+        "DrugID":  "DRUG_04_ketoprofene",
+        "Drug":  "kétoprofène",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "ketoprofene"
+    },
+    {
+        "DrugID":  "DRUG_05_naproxene",
+        "Drug":  "naproxène",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "naproxene"
+    },
+    {
+        "DrugID":  "DRUG_07_meloxicam",
+        "Drug":  "méloxicam",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "meloxicam"
+    },
+    {
+        "DrugID":  "DRUG_08_piroxicam",
+        "Drug":  "piroxicam",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "piroxicam"
+    },
+    {
+        "DrugID":  "DRUG_09_celecoxib",
+        "Drug":  "célécoxib",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "celecoxib"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "périndopril"
+    },
+    {
+        "DrugID":  "DRUG_30_ramipril",
+        "Drug":  "ramipril",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "ramipril"
+    },
+    {
+        "DrugID":  "DRUG_31_enalapril",
+        "Drug":  "énalapril",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "enalapril"
+    },
+    {
+        "DrugID":  "DRUG_32_losartan",
+        "Drug":  "losartan",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "losartan"
+    },
+    {
+        "DrugID":  "DRUG_33_valsartan",
+        "Drug":  "valsartan",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "valsartan"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "HYPERKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hyperkaliemiants_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "HYPOKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hypokaliemiants_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "HYPOKALIÉMIANTS",
+        "ChunkID":  "ansm_classe_hypokaliemiants_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "HYPONATRÉMIANTS",
+        "ChunkID":  "ansm_classe_hyponatremiants_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "HYPONATRÉMIANTS",
+        "ChunkID":  "ansm_classe_hyponatremiants_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "HYPONATRÉMIANTS",
+        "ChunkID":  "ansm_classe_hyponatremiants_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "INHIBITEURS DE L\u0027ENZYME DE CONVERSION",
+        "ChunkID":  "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0001",
+        "Citation":  "périndopril"
+    },
+    {
+        "DrugID":  "DRUG_30_ramipril",
+        "Drug":  "ramipril",
+        "Classe":  "INHIBITEURS DE L\u0027ENZYME DE CONVERSION",
+        "ChunkID":  "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0001",
+        "Citation":  "ramipril"
+    },
+    {
+        "DrugID":  "DRUG_31_enalapril",
+        "Drug":  "énalapril",
+        "Classe":  "INHIBITEURS DE L\u0027ENZYME DE CONVERSION",
+        "ChunkID":  "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0001",
+        "Citation":  "enalapril"
+    },
+    {
+        "DrugID":  "DRUG_19_clarithromycine",
+        "Drug":  "clarithromycine",
+        "Classe":  "INHIBITEURS PUISSANTS DU CYP3A4",
+        "ChunkID":  "ansm_classe_inhibiteurs_puissants_du_cyp3a4_0001",
+        "Citation":  "clarithromycine"
+    },
+    {
+        "DrugID":  "DRUG_26_clindamycine",
+        "Drug":  "clindamycine",
+        "Classe":  "LINCOSANIDES",
+        "ChunkID":  "ansm_classe_lincosanides_0001",
+        "Citation":  "clindamycine"
+    },
+    {
+        "DrugID":  "DRUG_18_azithromycine",
+        "Drug":  "azithromycine",
+        "Classe":  "MACROLIDES (SAUF SPIRAMYCINE)",
+        "ChunkID":  "ansm_classe_macrolides_sauf_spiramycine_0001",
+        "Citation":  "azithromycine"
+    },
+    {
+        "DrugID":  "DRUG_19_clarithromycine",
+        "Drug":  "clarithromycine",
+        "Classe":  "MACROLIDES (SAUF SPIRAMYCINE)",
+        "ChunkID":  "ansm_classe_macrolides_sauf_spiramycine_0001",
+        "Citation":  "clarithromycine"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "MÉDICAMENTS À L\u0027ORIGINE D\u0027UN SYNDROME SÉROTONINERGIQUE",
+        "ChunkID":  "ansm_classe_medicaments_a_l_origine_d_un_syndrome_serotoninerg_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "MÉDICAMENTS À L\u0027ORIGINE D\u0027UNE HYPOTENSION ORTHOSTATIQUE",
+        "ChunkID":  "ansm_classe_medicaments_a_l_origine_d_une_hypotension_orthosta_0001",
+        "Citation":  "périndopril"
+    },
+    {
+        "DrugID":  "DRUG_27_amlodipine",
+        "Drug":  "amlodipine",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "amlodipine"
+    },
+    {
+        "DrugID":  "DRUG_28_nifedipine",
+        "Drug":  "nifédipine",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "nifedipine"
+    },
+    {
+        "DrugID":  "DRUG_30_ramipril",
+        "Drug":  "ramipril",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "ramipril"
+    },
+    {
+        "DrugID":  "DRUG_31_enalapril",
+        "Drug":  "énalapril",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "enalapril"
+    },
+    {
+        "DrugID":  "DRUG_32_losartan",
+        "Drug":  "losartan",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "losartan"
+    },
+    {
+        "DrugID":  "DRUG_33_valsartan",
+        "Drug":  "valsartan",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "valsartan"
+    },
+    {
+        "DrugID":  "DRUG_34_bisoprolol",
+        "Drug":  "bisoprolol",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "bisoprolol"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_36_nebivolol",
+        "Drug":  "nébivolol",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "nebivolol"
+    },
+    {
+        "DrugID":  "DRUG_37_hydrochlorothiazide",
+        "Drug":  "hydrochlorothiazide",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "hydrochlorothiazide"
+    },
+    {
+        "DrugID":  "DRUG_38_indapamide",
+        "Drug":  "indapamide",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "indapamide"
+    },
+    {
+        "DrugID":  "DRUG_39_spironolactone",
+        "Drug":  "spironolactone",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "spironolactone"
+    },
+    {
+        "DrugID":  "DRUG_40_methyldopa",
+        "Drug":  "méthyldopa",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "methyldopa"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "MÉDICAMENTS ABAISSANT LE SEUIL ÉPILEPTOGÈNE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_le_seuil_epileptogene_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_20_ciprofloxacine",
+        "Drug":  "ciprofloxacine",
+        "Classe":  "MÉDICAMENTS ABAISSANT LE SEUIL ÉPILEPTOGÈNE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_le_seuil_epileptogene_0001",
+        "Citation":  "ciprofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_21_levofloxacine",
+        "Drug":  "lévofloxacine",
+        "Classe":  "MÉDICAMENTS ABAISSANT LE SEUIL ÉPILEPTOGÈNE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_le_seuil_epileptogene_0001",
+        "Citation":  "levofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_12_nefopam",
+        "Drug":  "néfopam",
+        "Classe":  "MÉDICAMENTS ATROPINIQUES",
+        "ChunkID":  "ansm_classe_medicaments_atropiniques_0001",
+        "Citation":  "nefopam"
+    },
+    {
+        "DrugID":  "DRUG_25_gentamicine",
+        "Drug":  "gentamicine",
+        "Classe":  "MÉDICAMENTS NÉPHROTOXIQUES",
+        "ChunkID":  "ansm_classe_medicaments_nephrotoxiques_0001",
+        "Citation":  "gentamicine"
+    },
+    {
+        "DrugID":  "DRUG_25_gentamicine",
+        "Drug":  "gentamicine",
+        "Classe":  "MÉDICAMENTS OTOTOXIQUES",
+        "ChunkID":  "ansm_classe_medicaments_ototoxiques_0001",
+        "Citation":  "gentamicine"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "MÉDICAMENTS SÉDATIFS",
+        "ChunkID":  "ansm_classe_medicaments_sedatifs_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_12_nefopam",
+        "Drug":  "néfopam",
+        "Classe":  "MÉDICAMENTS SÉDATIFS",
+        "ChunkID":  "ansm_classe_medicaments_sedatifs_0001",
+        "Citation":  "nefopam"
+    },
+    {
+        "DrugID":  "DRUG_40_methyldopa",
+        "Drug":  "méthyldopa",
+        "Classe":  "MÉDICAMENTS SÉDATIFS",
+        "ChunkID":  "ansm_classe_medicaments_sedatifs_0001",
+        "Citation":  "methyldopa"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "MÉDICAMENTS, BRADYKININE ET ANGIO-ŒDÈME",
+        "ChunkID":  "ansm_classe_medicaments_bradykinine_et_angio_deme_0001",
+        "Citation":  "périndopril"
+    },
+    {
+        "DrugID":  "DRUG_30_ramipril",
+        "Drug":  "ramipril",
+        "Classe":  "MÉDICAMENTS, BRADYKININE ET ANGIO-ŒDÈME",
+        "ChunkID":  "ansm_classe_medicaments_bradykinine_et_angio_deme_0001",
+        "Citation":  "ramipril"
+    },
+    {
+        "DrugID":  "DRUG_31_enalapril",
+        "Drug":  "énalapril",
+        "Classe":  "MÉDICAMENTS, BRADYKININE ET ANGIO-ŒDÈME",
+        "ChunkID":  "ansm_classe_medicaments_bradykinine_et_angio_deme_0001",
+        "Citation":  "enalapril"
+    },
+    {
+        "DrugID":  "DRUG_32_losartan",
+        "Drug":  "losartan",
+        "Classe":  "MÉDICAMENTS, BRADYKININE ET ANGIO-ŒDÈME",
+        "ChunkID":  "ansm_classe_medicaments_bradykinine_et_angio_deme_0001",
+        "Citation":  "losartan"
+    },
+    {
+        "DrugID":  "DRUG_33_valsartan",
+        "Drug":  "valsartan",
+        "Classe":  "MÉDICAMENTS, BRADYKININE ET ANGIO-ŒDÈME",
+        "ChunkID":  "ansm_classe_medicaments_bradykinine_et_angio_deme_0001",
+        "Citation":  "valsartan"
+    },
+    {
+        "DrugID":  "DRUG_10_tramadol",
+        "Drug":  "tramadol",
+        "Classe":  "MORPHINIQUES",
+        "ChunkID":  "ansm_classe_morphiniques_0001",
+        "Citation":  "tramadol"
+    },
+    {
+        "DrugID":  "DRUG_13_amoxicilline",
+        "Drug":  "amoxicilline",
+        "Classe":  "PÉNICILLINES",
+        "ChunkID":  "ansm_classe_penicillines_0001",
+        "Citation":  "amoxicilline"
+    },
+    {
+        "DrugID":  "DRUG_13_amoxicilline",
+        "Drug":  "amoxicilline",
+        "Classe":  "PÉNICILLINES A",
+        "ChunkID":  "ansm_classe_penicillines_a_0001",
+        "Citation":  "amoxicilline"
+    },
+    {
+        "DrugID":  "DRUG_06_acide_acetylsalicylique",
+        "Drug":  "acide acétylsalicylique",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "acide acetylsalicylique"
+    },
+    {
+        "DrugID":  "DRUG_20_ciprofloxacine",
+        "Drug":  "ciprofloxacine",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "ciprofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_21_levofloxacine",
+        "Drug":  "lévofloxacine",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "levofloxacine"
+    },
+    {
+        "DrugID":  "DRUG_22_doxycycline",
+        "Drug":  "doxycycline",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "doxycycline"
+    },
+    {
+        "DrugID":  "DRUG_26_clindamycine",
+        "Drug":  "clindamycine",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "clindamycine"
+    },
+    {
+        "DrugID":  "DRUG_35_atenolol",
+        "Drug":  "aténolol",
+        "Classe":  "ADSORBANTS",
+        "ChunkID":  "ansm_classe_adsorbants_0001",
+        "Citation":  "atenolol"
+    },
+    {
+        "DrugID":  "DRUG_29_perindopril",
+        "Drug":  "périndopril",
+        "Classe":  "MÉDICAMENTS ABAISSANT LA PRESSION ARTÉRIELLE",
+        "ChunkID":  "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+        "Citation":  "perindopril tert-butylamine"
+    }
+]

@@ -1,0 +1,390 @@
+
+===========================================================================
+FICHIER: data\records\ansm_entries.jsonl
+
+--- ARA II / Diuretiques epargneurs de potassium ---
+
+Ligne: 48
+{
+  "chunk_id": "ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0004",
+  "drug": "classe_antagonistes_des_recepteurs_de_l_angiotensine_ii",
+  "text": "ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II\n+ DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)\nASDEC - PE\nAssociation d�conseill�e :\n- si l'association est justifi�e, contr�le strict de la kali�mie et de la\nfonction r�nale.\nPr�caution d'emploi :\n- pour la spironolactone � des doses comprises entre 12,5 mg et 50\nmg/jour, et pour l��pl�r�none utilis�es dans le traitement de\nl'insuffisance cardiaque, ainsi qu'en cas d'hypokali�mie : contr�le strict\nde la kali�mie et de la fonction r�nale.\nRisque d'hyperkali�mie (potentiellement l�tale) surtout en cas\nd'insuffisance r�nale (addition des effets hyperkali�miants).",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II + DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Ligne: 50
+{
+  "chunk_id": "ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0006",
+  "drug": "classe_antagonistes_des_recepteurs_de_l_angiotensine_ii",
+  "text": "ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II\n+ EPLERENONE\nPr�caution d'emploi\nContr�le strict de la kali�mie et de la fonction r�nale pendant\nl�association.\nMajoration du risque d�hyperkali�mie, notamment chez le sujet �g�.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II + EPLERENONE",
+  "niveau": "Pr�caution d'emploi"
+}
+
+Ligne: 248
+{
+  "chunk_id": "ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0003",
+  "drug": "classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc",
+  "text": "DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)\n+ ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II\nASDEC - PE\nAssociation d�conseill�e :\n- si l'association est justifi�e, contr�le strict de la kali�mie et de la\nfonction r�nale.\nPr�caution d'emploi :\n- pour la spironolactone � des doses comprises entre 12,5 mg et 50\nmg/jour, et pour l��pl�r�none utilis�es dans le traitement de\nl'insuffisance cardiaque, ainsi qu'en cas d'hypokali�mie : contr�le strict\nde la kali�mie et de la fonction r�nale.\nRisque d'hyperkali�mie (potentiellement l�tale) surtout en cas\nd'insuffisance r�nale (addition des effets hyperkali�miants).",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S) + ANTAGONISTES DES R�CEPTEURS DE L'ANGIOTENSINE II",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Ligne: 274
+{
+  "chunk_id": "ansm_classe_hyperkaliemiants_0001",
+  "drug": "classe_hyperkaliemiants",
+  "text": "HYPERKALI�MIANTS\nCertains m�dicaments ou classes th�rapeutiques sont susceptibles de favoriser la survenue d'une hyperkali�mie : les sels de potassium, les diur�tiques\nhyperkali�miants, les inhibiteurs de l'enzyme de conversion, les antagonistes de l'angiotensine II, les anti-inflammatoires non st�ro�diens, les h�parines (de bas poids\nmol�culaire ou non fractionn�es), les immunosuppresseurs comme la ciclosporine ou le tacrolimus, le trim�thoprime.\nL�association de ces m�dicaments majore le risque d�hyperkali�mie. Ce risque est particuli�rement important avec les diur�tiques �pargneurs de potassium,\nnotamment lorsqu�ils sont associ�s entre eux ou avec des sels de potassium, tandis que l�association d�un IEC et d�un AINS, par exemple, est � moindre risque d�s\nl�instant que sont mises en �uvre les pr�cautions recommand�es.\nPour conna�tre les risques et les niveaux de contrainte sp�cifiques aux m�dicaments hyperkali�miants, il convient de se reporter aux interactions propres � chaque\nsubstance.\nToutefois, certaines substances, comme le trim�thoprime, ne font pas l�objet d�interactions sp�cifiques au regard de ce risque. N�anmoins, ils peuvent agir comme\nfacteurs favorisants lorsqu�ils sont associ�s � d�autres m�dicaments d�j� mentionn�s dans ce chapeau.\n(aceclofenac, acide mefenamique, acide niflumique, acide tiaprofenique, alminoprofene, amiloride, azilsartan, benazepril, candesartan cilexetil, canrenoate de\npotassium, captopril, celecoxib, ciclosporine, cilazapril, dalteparine sodique, danaparoide sodique, dexketoprofene trometamol, diclofenac, drospirenone, enalapril,\nenoxaparine, eplerenone, eprosartan, etodolac, fenoprofene, flurbiprofene, fondaparinux, fosinopril, heparine calcique, heparine sodique, ibuprofene, indometacine,\nirbesartan, ketoprofene, lisinopril, losartan, meloxicam, moexipril, morniflumate, nabumetone, nadroparine calcique, naproxene, nimesulide, olmesartan, parecoxib,\np�rindopril, piroxicam, piroxicam-betadex, potassium, quinapril, ramipril, reviparine, rofecoxib, spironolactone, sulindac, tacrolimus, telmisartan, tenoxicam, tinzaparine,\ntrandolapril, triamterene, trimethoprime, valsartan, zofenopril)",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Classes",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "HYPERKALI�MIANTS"
+}
+
+Nombre de resultats: 4
+
+--- AINS / Acide acetylsalicylique ---
+
+Ligne: 4
+{
+  "chunk_id": "ansm_acide_acetylsalicylique_0004",
+  "drug": "acide_acetylsalicylique",
+  "text": "ACIDE ACETYLSALICYLIQUE\n+ ANTI-INFLAMMATOIRES NON ST�RO�DIENS\nASDEC - APEC\nAssociation d�conseill�e avec :\n- des doses anti-inflammatoires d'acide ac�tylsalicylique (>=1g par prise\net/ou >=3g par jour)\n- des doses antalgiques ou antipyr�tiques (>=500 mg par prise et/ou\n<3g par jour)\nA prendre en compte avec :\n- des doses antiagr�gantes (de 50 mg � 375 mg par jour en 1 ou\nplusieurs prises)\nMajoration du risque ulc�rog�ne et h�morragique digestif.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ACIDE ACETYLSALICYLIQUE + ANTI-INFLAMMATOIRES NON ST�RO�DIENS",
+  "niveau": "Association d�conseill�e / � prendre en compte"
+}
+
+Ligne: 10
+{
+  "chunk_id": "ansm_acide_acetylsalicylique_0010",
+  "drug": "acide_acetylsalicylique",
+  "text": "ACIDE ACETYLSALICYLIQUE\n+ H�PARINES (DOSES PR�VENTIVES)\nA prendre en compte\nL�utilisation conjointe de m�dicaments agissant � divers niveaux de\nl�h�mostase majore le risque de saignement. Ainsi, chez le sujet de\nmoins de 65 ans, l�association de l'h�parine � doses pr�ventives,\nou de substances apparent�es, � l�acide ac�tylsalicylique, quelle\nque soit la dose, doit �tre prise en compte en maintenant une\nsurveillance clinique et �ventuellement biologique.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ACIDE ACETYLSALICYLIQUE + H�PARINES (DOSES PR�VENTIVES)",
+  "niveau": "� prendre en compte"
+}
+
+Ligne: 12
+{
+  "chunk_id": "ansm_acide_acetylsalicylique_0012",
+  "drug": "acide_acetylsalicylique",
+  "text": "ACIDE ACETYLSALICYLIQUE\n+ METHOTREXATE\nCI - PE\nAvec le m�thotrexate utilis� � des doses > 20 mg/semaine :\n- contre-indication avec l'acide ac�tylsalicylique utilis� � doses\nantalgiques, antipyr�tiques ou anti-inflammatoires\n- pr�caution d'emploi avec des doses antiagr�gantes plaquettaires\nd'acide ac�tylsalicylique. Contr�le hebdomadaire de l�h�mogramme\ndurant les premi�res semaines de l�association. Surveillance accrue en\ncas d�alt�ration (m�me l�g�re) de la fonction r�nale, ainsi que chez le\nsujet �g�.\nAvec le m�thotrexate utilis� � des doses =< 20 mg/semaine :\n- pr�caution d'emploi avec l'acide ac�tylsalicylique utilis� � doses\nantalgiques, antipyr�tiques ou anti-inflammatoires. Contr�le\nhebdomadaire de l�h�mogramme durant les premi�res semaines de\nl�association. Surveillance accrue en cas d�alt�ration (m�me l�g�re) de\nla fonction r�nale, ainsi que chez le sujet �g�.\nMajoration de la toxicit�, notamment h�matologique, du\nm�thotrexate (diminution de sa clairance r�nale par l'acide\nac�tylsalicylique).",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ACIDE ACETYLSALICYLIQUE + METHOTREXATE",
+  "niveau": "Contre-indication / Pr�caution d'emploi"
+}
+
+Ligne: 77
+{
+  "chunk_id": "ansm_classe_anti_inflammatoires_non_steroidiens_0003",
+  "drug": "classe_anti_inflammatoires_non_steroidiens",
+  "text": "ANTI-INFLAMMATOIRES NON ST�RO�DIENS\n+ ACIDE ACETYLSALICYLIQUE\nASDEC - APEC\nAssociation d�conseill�e avec :\n- des doses anti-inflammatoires d'acide ac�tylsalicylique (>=1g par prise\net/ou >=3g par jour)\n- des doses antalgiques ou antipyr�tiques (>=500 mg par prise et/ou\n<3g par jour)\nA prendre en compte avec :\n- des doses antiagr�gantes (de 50 mg � 375 mg par jour en 1 ou\nplusieurs prises)\nMajoration du risque ulc�rog�ne et h�morragique digestif.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ANTI-INFLAMMATOIRES NON ST�RO�DIENS + ACIDE ACETYLSALICYLIQUE",
+  "niveau": "Association d�conseill�e / � prendre en compte"
+}
+
+Nombre de resultats: 4
+
+--- Antagonistes calciques / Inhibiteurs puissants CYP3A4 ---
+
+Ligne: 43
+{
+  "chunk_id": "ansm_classe_antagonistes_des_canaux_calciques_0004",
+  "drug": "classe_antagonistes_des_canaux_calciques",
+  "text": "ANTAGONISTES DES CANAUX CALCIQUES\n+ INHIBITEURS PUISSANTS DU CYP3A4\nASDEC - PE\nAssociation d�conseill�e:\n- avec la lercanidipine.\nPr�caution d'emploi:\n- avec les autres antagonistes des canaux calciques.\nSurveillance clinique et adaptation posologique pendant le traitement\npar l�inhibiteur enzymatique et apr�s son arr�t.\nMajoration des effets ind�sirables de l�antagoniste des canaux\ncalciques, le plus souvent � type d'hypotension et d'oed�mes,\nnotamment chez le sujet �g�.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ANTAGONISTES DES CANAUX CALCIQUES + INHIBITEURS PUISSANTS DU CYP3A4",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Ligne: 305
+{
+  "chunk_id": "ansm_classe_inhibiteurs_puissants_du_cyp3a4_0006",
+  "drug": "classe_inhibiteurs_puissants_du_cyp3a4",
+  "text": "INHIBITEURS PUISSANTS DU CYP3A4\n+ ANTAGONISTES DES CANAUX CALCIQUES\nASDEC - PE\nAssociation d�conseill�e:\n- avec la lercanidipine.\nPr�caution d'emploi:\n- avec les autres antagonistes des canaux calciques.\nSurveillance clinique et adaptation posologique pendant le traitement\npar l�inhibiteur enzymatique et apr�s son arr�t.\nMajoration des effets ind�sirables de l�antagoniste des canaux\ncalciques, le plus souvent � type d'hypotension et d'oed�mes,\nnotamment chez le sujet �g�.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "INHIBITEURS PUISSANTS DU CYP3A4 + ANTAGONISTES DES CANAUX CALCIQUES",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Nombre de resultats: 2
+
+--- Diuretiques epargneurs de potassium / IEC ---
+
+Ligne: 72
+{
+  "chunk_id": "ansm_classe_antihypertenseurs_sauf_alpha_bloquants_0001",
+  "drug": "classe_antihypertenseurs_sauf_alpha_bloquants",
+  "text": "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS\n(acebutolol, altizide, amiloride, amlodipine, atenolol, azilsartan, benazepril, bendroflumethiazide, betaxolol, bisoprolol, bumetanide, candesartan cilexetil, canrenoate de\npotassium, captopril, carteolol, celiprolol, chlortalidone, cicletanine, cilazapril, cl�vidipine, clonidine, clopamide, dihydralazine, diltiazem, enalapril, eplerenone,\neprosartan, felodipine, fosinopril, furosemide, hydrochlorothiazide, indapamide, irbesartan, isradipine, labetalol, lacidipine, lercanidipine, levobunolol, lisinopril, losartan,\nmanidipine, methyclothiazide, methyldopa, metoprolol, moexipril, moxonidine, nadolol, nebivolol, nicardipine, nifedipine, nimodipine, nitrendipine, olmesartan,\np�rindopril, pindolol, piretanide, propranolol, quinapril, ramipril, rilmenidine, sotalol, spironolactone, telmisartan, tertatolol, timolol, trandolapril, triamterene, valsartan,\nverapamil, zofenopril)",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Classes",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "ANTIHYPERTENSEURS SAUF ALPHA-BLOQUANTS"
+}
+
+Ligne: 251
+{
+  "chunk_id": "ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0006",
+  "drug": "classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc",
+  "text": "DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)\n+ INHIBITEURS DE L'ENZYME DE CONVERSION\nASDEC - PE\nAssociation d�conseill�e :\n- si l'association est justifi�e, contr�le strict de la kali�mie et de la\nfonction r�nale.\nPr�caution d'emploi :\n- pour la spironolactone � des doses comprises entre 12,5 mg et 50\nmg/jour, et pour l��pl�r�none utilis�es dans le traitement de\nl'insuffisance cardiaque, ainsi qu'en cas d'hypokali�mie : contr�le strict\nde la kali�mie et de la fonction r�nale.\nRisque d'hyperkali�mie (potentiellement l�tale) surtout en cas\nd'insuffisance r�nale (addition des effets hyperkali�miants).",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S) + INHIBITEURS DE L'ENZYME DE CONVERSION",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Ligne: 274
+{
+  "chunk_id": "ansm_classe_hyperkaliemiants_0001",
+  "drug": "classe_hyperkaliemiants",
+  "text": "HYPERKALI�MIANTS\nCertains m�dicaments ou classes th�rapeutiques sont susceptibles de favoriser la survenue d'une hyperkali�mie : les sels de potassium, les diur�tiques\nhyperkali�miants, les inhibiteurs de l'enzyme de conversion, les antagonistes de l'angiotensine II, les anti-inflammatoires non st�ro�diens, les h�parines (de bas poids\nmol�culaire ou non fractionn�es), les immunosuppresseurs comme la ciclosporine ou le tacrolimus, le trim�thoprime.\nL�association de ces m�dicaments majore le risque d�hyperkali�mie. Ce risque est particuli�rement important avec les diur�tiques �pargneurs de potassium,\nnotamment lorsqu�ils sont associ�s entre eux ou avec des sels de potassium, tandis que l�association d�un IEC et d�un AINS, par exemple, est � moindre risque d�s\nl�instant que sont mises en �uvre les pr�cautions recommand�es.\nPour conna�tre les risques et les niveaux de contrainte sp�cifiques aux m�dicaments hyperkali�miants, il convient de se reporter aux interactions propres � chaque\nsubstance.\nToutefois, certaines substances, comme le trim�thoprime, ne font pas l�objet d�interactions sp�cifiques au regard de ce risque. N�anmoins, ils peuvent agir comme\nfacteurs favorisants lorsqu�ils sont associ�s � d�autres m�dicaments d�j� mentionn�s dans ce chapeau.\n(aceclofenac, acide mefenamique, acide niflumique, acide tiaprofenique, alminoprofene, amiloride, azilsartan, benazepril, candesartan cilexetil, canrenoate de\npotassium, captopril, celecoxib, ciclosporine, cilazapril, dalteparine sodique, danaparoide sodique, dexketoprofene trometamol, diclofenac, drospirenone, enalapril,\nenoxaparine, eplerenone, eprosartan, etodolac, fenoprofene, flurbiprofene, fondaparinux, fosinopril, heparine calcique, heparine sodique, ibuprofene, indometacine,\nirbesartan, ketoprofene, lisinopril, losartan, meloxicam, moexipril, morniflumate, nabumetone, nadroparine calcique, naproxene, nimesulide, olmesartan, parecoxib,\np�rindopril, piroxicam, piroxicam-betadex, potassium, quinapril, ramipril, reviparine, rofecoxib, spironolactone, sulindac, tacrolimus, telmisartan, tenoxicam, tinzaparine,\ntrandolapril, triamterene, trimethoprime, valsartan, zofenopril)",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Classes",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "HYPERKALI�MIANTS"
+}
+
+Ligne: 286
+{
+  "chunk_id": "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0005",
+  "drug": "classe_inhibiteurs_de_l_enzyme_de_conversion",
+  "text": "INHIBITEURS DE L'ENZYME DE CONVERSION\n+ DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)\nASDEC - PE\nAssociation d�conseill�e :\n- si l'association est justifi�e, contr�le strict de la kali�mie et de la\nfonction r�nale.\nPr�caution d'emploi :\n- pour la spironolactone � des doses comprises entre 12,5 mg et 50\nmg/jour, et pour l��pl�r�none utilis�es dans le traitement de\nl'insuffisance cardiaque, ainsi qu'en cas d'hypokali�mie : contr�le strict\nde la kali�mie et de la fonction r�nale.\nRisque d'hyperkali�mie (potentiellement l�tale) surtout en cas\nd'insuffisance r�nale (addition des effets hyperkali�miants).",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "INHIBITEURS DE L'ENZYME DE CONVERSION + DIUR�TIQUES �PARGNEURS DE POTASSIUM (SEULS OU ASSOCI�S)",
+  "niveau": "Association d�conseill�e / Pr�caution d'emploi"
+}
+
+Ligne: 288
+{
+  "chunk_id": "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0007",
+  "drug": "classe_inhibiteurs_de_l_enzyme_de_conversion",
+  "text": "INHIBITEURS DE L'ENZYME DE CONVERSION\n+ EPLERENONE\nPr�caution d'emploi\nContr�le strict de la kali�mie et de la fonction r�nale pendant\nl�association.\nMajoration du risque d�hyperkali�mie, notamment chez le sujet �g�.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "INHIBITEURS DE L'ENZYME DE CONVERSION + EPLERENONE",
+  "niveau": "Pr�caution d'emploi"
+}
+
+Ligne: 297
+{
+  "chunk_id": "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0016",
+  "drug": "classe_inhibiteurs_de_l_enzyme_de_conversion",
+  "text": "INHIBITEURS DE L'ENZYME DE CONVERSION\n+ SPIRONOLACTONE\nPr�caution d'emploi\nV�rifier au pr�alable l�absence d�hyperkali�mie et d�insuffisance r�nale.\nSurveillance biologique �troite de la kali�mie et de la cr�atinin�mie (1\nfois par semaine pendant le premier mois, puis une fois par mois\nensuite).\nAvec la spironolactone � la posologie de 12,5 � 50 mg par jour, et\navec des doses faibles d�IEC.\nDans le traitement de l�insuffisance cardiaque de classe III ou IV\n(NYHA) avec fraction d��jection <35 % et pr�alablement trait�e par\nl�association inhibiteur de conversion + diur�tique de l�anse : risque\nd�hyperkali�mie, potentiellement l�tale, en cas de non-respect des\nconditions de prescription de cette association.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "INHIBITEURS DE L'ENZYME DE CONVERSION + SPIRONOLACTONE",
+  "niveau": "Pr�caution d'emploi"
+}
+
+Ligne: 386
+{
+  "chunk_id": "ansm_classe_medicaments_abaissant_la_pression_arterielle_0001",
+  "drug": "classe_medicaments_abaissant_la_pression_arterielle",
+  "text": "M�DICAMENTS ABAISSANT LA PRESSION ART�RIELLE\n(acebutolol, altizide, amiloride, amlodipine, atenolol, azilsartan, benazepril, bendroflumethiazide, betaxolol, bisoprolol, bumetanide, candesartan cilexetil, canrenoate de\npotassium, captopril, carteolol, carvedilol, celiprolol, chlortalidone, cicletanine, cilazapril, cl�vidipine, clonidine, clopamide, cyclothiazide, dihydralazine, diltiazem,\ndoxazosine, enalapril, eplerenone, eprosartan, felodipine, fosinopril, furosemide, guanfacine, hydrochlorothiazide, indapamide, irbesartan, isradipine, labetalol,\nlacidipine, lercanidipine, levobunolol, lisinopril, losartan, manidipine, methyclothiazide, methyldopa, metoprolol, moexipril, moxonidine, nadolol, nebivolol, nicardipine,\nnifedipine, nimodipine, nitrendipine, olmesartan, perindopril tert-butylamine, pindolol, piretanide, prazosine, propranolol, quinapril, ramipril, rilmenidine, sotalol,\nspironolactone, tamsulosine, telmisartan, terazosine, tertatolol, timolol, trandolapril, triamterene, urapidil, valsartan, verapamil, zofenopril)",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Classes",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "M�DICAMENTS ABAISSANT LA PRESSION ART�RIELLE"
+}
+
+Ligne: 431
+{
+  "chunk_id": "ansm_spironolactone_0001",
+  "drug": "spironolactone",
+  "text": "SPIRONOLACTONE\n+ INHIBITEURS DE L'ENZYME DE CONVERSION\nPr�caution d'emploi\nV�rifier au pr�alable l�absence d�hyperkali�mie et d�insuffisance r�nale.\nSurveillance biologique �troite de la kali�mie et de la cr�atinin�mie (1\nfois par semaine pendant le premier mois, puis une fois par mois\nensuite).\nAvec la spironolactone � la posologie de 12,5 � 50 mg par jour, et\navec des doses faibles d�IEC.\nDans le traitement de l�insuffisance cardiaque de classe III ou IV\n(NYHA) avec fraction d��jection <35 % et pr�alablement trait�e par\nl�association inhibiteur de conversion + diur�tique de l�anse : risque\nd�hyperkali�mie, potentiellement l�tale, en cas de non-respect des\nconditions de prescription de cette association.",
+  "source_name": "ANSM",
+  "tier": 3,
+  "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1",
+  "file": "thesaurus_ansm_2026.txt",
+  "section": "Interactions",
+  "language": "fr",
+  "version_date": "2024-06-07",
+  "collected": "2026-11-13",
+  "heading": "SPIRONOLACTONE + INHIBITEURS DE L'ENZYME DE CONVERSION",
+  "niveau": "Pr�caution d'emploi"
+}
+
+Nombre de resultats: 8
+
+===========================================================================
+FICHIER: data\graph\triples_ansm_interactions.jsonl
+
+--- ARA II / Diuretiques epargneurs de potassium ---
+Aucun enregistrement correspondant
+
+--- AINS / Acide acetylsalicylique ---
+Aucun enregistrement correspondant
+
+--- Antagonistes calciques / Inhibiteurs puissants CYP3A4 ---
+
+Ligne: 7
+{
+  "subject": "CLS_antagonistes_des_canaux_calciques",
+  "predicate": "INTERAGIT_AVEC",
+  "object": "CLS_inhibiteurs_puissants_du_cyp3a4",
+  "chunk_id": "ansm_classe_antagonistes_des_canaux_calciques_0004",
+  "source": "ANSM",
+  "tier": 3,
+  "version_date": "2024-06-07",
+  "citation": "Association d�conseill�e:\n- avec la lercanidipine.",
+  "niveau": "association_deconseillee"
+}
+
+Ligne: 56
+{
+  "subject": "CLS_antagonistes_des_canaux_calciques",
+  "predicate": "INTERAGIT_AVEC",
+  "object": "CLS_inhibiteurs_puissants_du_cyp3a4",
+  "chunk_id": "ansm_classe_inhibiteurs_puissants_du_cyp3a4_0006",
+  "source": "ANSM",
+  "tier": 3,
+  "version_date": "2024-06-07",
+  "citation": "Association d�conseill�e:\n- avec la lercanidipine.",
+  "niveau": "association_deconseillee"
+}
+
+Nombre de resultats: 2
+
+--- Diuretiques epargneurs de potassium / IEC ---
+
+Ligne: 55
+{
+  "subject": "CLS_inhibiteurs_de_l_enzyme_de_conversion",
+  "predicate": "INTERAGIT_AVEC",
+  "object": "DRUG_39_spironolactone",
+  "chunk_id": "ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0016",
+  "source": "ANSM",
+  "tier": 3,
+  "version_date": "2024-06-07",
+  "citation": "Pr�caution d'emploi\nV�rifier au pr�alable l�absence d�hyperkali�mie et d�insuffisance r�nale.\nSurveillance biologique �troite de la kali�mie et de la cr�atinin�mie (1\nfois par semaine pendant le premier mois, puis une fois par mois\nensuite).\nAvec la spironolactone � la posologie de 12,5 � 50 mg par jour, et\navec des doses faibles d�IEC.\nDans le traitement de l�insuffisance cardiaque de classe III ou IV\n(NYHA) avec fraction d��jection <35 % et pr�alablement trait�e par\nl�association inhibiteur de conversion + diur�tique de l�anse : risque\nd�hyperkali�mie, potentiellement l�tale, en cas de non-respect des\nconditions de prescription de cette association.",
+  "niveau": "precaution_emploi"
+}
+
+Ligne: 62
+{
+  "subject": "CLS_inhibiteurs_de_l_enzyme_de_conversion",
+  "predicate": "INTERAGIT_AVEC",
+  "object": "DRUG_39_spironolactone",
+  "chunk_id": "ansm_spironolactone_0001",
+  "source": "ANSM",
+  "tier": 3,
+  "version_date": "2024-06-07",
+  "citation": "Pr�caution d'emploi\nV�rifier au pr�alable l�absence d�hyperkali�mie et d�insuffisance r�nale.\nSurveillance biologique �troite de la kali�mie et de la cr�atinin�mie (1\nfois par semaine pendant le premier mois, puis une fois par mois\nensuite).\nAvec la spironolactone � la posologie de 12,5 � 50 mg par jour, et\navec des doses faibles d�IEC.\nDans le traitement de l�insuffisance cardiaque de classe III ou IV\n(NYHA) avec fraction d��jection <35 % et pr�alablement trait�e par\nl�association inhibiteur de conversion + diur�tique de l�anse : risque\nd�hyperkali�mie, potentiellement l�tale, en cas de non-respect des\nconditions de prescription de cette association.",
+  "niveau": "precaution_emploi"
+}
+
+Nombre de resultats: 2

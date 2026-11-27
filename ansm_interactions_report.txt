@@ -1,0 +1,19 @@
+ANSM INTERACTION EXTRACTION REPORT
+=================================
+Total interaction records: 415
+Extracted evidence triples: 62
+Records requiring manual review: 361
+Official drug aliases: 56
+Official class aliases: 45
+
+Extracted levels:
+  a_prendre_en_compte: 18
+  association_deconseillee: 10
+  contre_indication: 0
+  precaution_emploi: 34
+
+Important:
+- Existing triples_ansm.jsonl was not modified.
+- Mirror relations use canonical endpoint ordering.
+- Separate evidence records are preserved.
+- Unmapped and ambiguous records are sent to manual review.

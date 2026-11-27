@@ -22,3 +22,5 @@ Thumbs.db
 data/records/*backup*
 data/records/*before_split_fix*
 data/records/foreign_records_final_all.jsonl
+# Nested repository (old copy)
+RCR_project/

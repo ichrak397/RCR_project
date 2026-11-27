@@ -104,3 +104,4 @@ Conformément aux règles d'éthique et de conformité du projet (et tel que con
   "collected": "2026-11-16",
   "text": "DCI : PARACETAMOL | Nom commercial : PARACETAMOL PHYSIOPHARM | Forme : Comprimé | Dosage : 500 mg | Conditionnement : B/20"
 }
+```

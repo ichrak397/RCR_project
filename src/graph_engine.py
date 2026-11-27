@@ -6,7 +6,7 @@ Pipeline :
 Regles de l'ontologie (docs/ontology.md) appliquees ici :
   - aucun triplet sans preuve (chunk_id, source, tier, version_date, citation) ;
   - INTERAGIT_AVEC exige un `niveau` valide, jamais perdu ;
-  - relations symetriques stockees dans un seul sens (subject_id < object_id) ;
+  - relations symetriques stockees dans un seul sens (subject < object) ;
   - l'absence de relation ne veut jamais dire "sans risque".
 
 Usage en ligne de commande (depuis la racine du depot) :
@@ -31,23 +31,34 @@ except ImportError:  # execution directe : python src/graph_engine.py
     from ids import SYMMETRIC, triple_id
 
 # --------------------------------------------------------------------------
-# Ontologie (miroir de docs/ontology.md - a garder synchronise)
+# Ontologie v1.1 (miroir de docs/ontology.md - a garder synchronise)
+# Format d'un triplet : subject, predicate, object, chunk_id, source, tier,
+#                       version_date, citation  (+ niveau pour INTERAGIT_AVEC)
+# Le type d'une entite se deduit du prefixe de son identifiant.
 # --------------------------------------------------------------------------
-ENTITY_PREFIX = {
-    "Medicament": "med",
-    "Substance": "sub",
-    "Classe": "cls",
-    "Indication": "ind",
-    "ContreIndication": "ci",
+PREFIX_TYPE = {
+    "DRUG": "Substance",
+    "BRAND": "Medicament",
+    "CLS": "Classe",
+    "IND": "Indication",
+    "CI": "ContreIndication",
+    "EFF": "EffetIndesirable",
+    "POP": "Population",
+}
+ID_PATTERNS = {
+    "DRUG": re.compile(r"^DRUG_(0[1-9]|[1-3][0-9]|40)_[a-z0-9_]+$"),
+    **{p: re.compile(rf"^{p}_[a-z0-9_]+$") for p in ("BRAND", "CLS", "IND", "CI", "EFF", "POP")},
 }
 
 RELATIONS = {  # predicat -> (types de sujet, types d'objet)
     "CONTIENT": ({"Medicament"}, {"Substance"}),
     "EQUIVALENT_DE": ({"Medicament"}, {"Medicament"}),
+    "TRAITE": ({"Substance"}, {"Indication"}),
+    "CONTRE_INDIQUE_DANS": ({"Substance"}, {"ContreIndication"}),
+    "PROVOQUE": ({"Substance"}, {"EffetIndesirable"}),          # optionnel cette semaine
     "INTERAGIT_AVEC": ({"Substance", "Classe"}, {"Substance", "Classe"}),
+    "PRECAUTION_CHEZ": ({"Substance"}, {"Population"}),          # optionnel cette semaine
     "MEMBRE_DE": ({"Substance"}, {"Classe"}),
-    "A_POUR_INDICATION": ({"Substance"}, {"Indication"}),
-    "A_POUR_CONTRE_INDICATION": ({"Substance"}, {"ContreIndication"}),
 }
 
 # du plus grave (0) au plus leger (3)
@@ -59,22 +70,28 @@ LEVELS = [
 ]
 LEVEL_RANK = {lvl: i for i, lvl in enumerate(LEVELS)}
 
-REQUIRED = [
-    "triple_id", "subject_id", "subject_type", "subject_label",
-    "predicate", "object_id", "object_type", "object_label",
-    "chunk_id", "source_name", "tier", "url", "version_date", "collected",
-    "section", "language", "citation", "method", "extractor",
-]
-METHODS = {"rule", "llm", "table"}
-LANGUAGES = {"fr", "en"}
-ID_RE = re.compile(r"^[a-z]+:[a-z0-9_]+$")
+REQUIRED = ["subject", "predicate", "object", "chunk_id", "source", "tier",
+            "version_date", "citation"]
+OPTIONAL = ["niveau", "population", "extractor", "model"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-EVIDENCE_FIELDS = [
-    "triple_id", "chunk_id", "source_name", "tier", "url", "version_date",
-    "collected", "section", "language", "citation", "method", "extractor",
-    "model", "medicament",
-]
+EVIDENCE_FIELDS = ["triple_id", "chunk_id", "source", "tier", "version_date",
+                   "citation", "extractor", "model"]
+
+
+def entity_type(entity_id: str) -> str | None:
+    """'DRUG_13_amoxicilline' -> 'Substance' ; None si le prefixe est inconnu."""
+    return PREFIX_TYPE.get(str(entity_id).split("_", 1)[0])
+
+
+def default_label(entity_id: str) -> str:
+    """Libelle de secours quand entities.csv ne le fournit pas."""
+    parts = entity_id.split("_")
+    if parts[0] == "DRUG" and len(parts) > 2:
+        parts = parts[2:]
+    else:
+        parts = parts[1:]
+    return " ".join(parts)
 
 
 def norm_text(s: str) -> str:
@@ -88,10 +105,8 @@ def norm_text(s: str) -> str:
 def canonicalize(t: dict) -> dict:
     """Copie du triplet ; relations symetriques mises dans le sens canonique."""
     t = {k: (v.strip() if isinstance(v, str) else v) for k, v in t.items()}
-    if t.get("predicate") in SYMMETRIC and t.get("subject_id", "") > t.get("object_id", ""):
-        for suffix in ("id", "type", "label"):
-            t[f"subject_{suffix}"], t[f"object_{suffix}"] = (
-                t.get(f"object_{suffix}"), t.get(f"subject_{suffix}"))
+    if t.get("predicate") in SYMMETRIC and str(t.get("subject", "")) > str(t.get("object", "")):
+        t["subject"], t["object"] = t["object"], t["subject"]
     return t
 
 
@@ -111,18 +126,17 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
         return [f"predicat inconnu : {pred}"]
     s_types, o_types = RELATIONS[pred]
 
-    if t["subject_type"] not in s_types:
-        errors.append(f"{pred}: type de sujet invalide ({t['subject_type']})")
-    if t["object_type"] not in o_types:
-        errors.append(f"{pred}: type d'objet invalide ({t['object_type']})")
-
-    for side in ("subject", "object"):
-        _id, _type = t[f"{side}_id"], t[f"{side}_type"]
-        if not ID_RE.match(_id):
-            errors.append(f"{side}_id mal forme : {_id}")
-        elif _type in ENTITY_PREFIX and _id.split(":")[0] != ENTITY_PREFIX[_type]:
-            errors.append(f"{side}_id ({_id}) ne correspond pas au type {_type}")
-    if t["subject_id"] == t["object_id"]:
+    for side, allowed in (("subject", s_types), ("object", o_types)):
+        _id = t[side]
+        prefix = str(_id).split("_", 1)[0]
+        pattern = ID_PATTERNS.get(prefix)
+        if pattern is None:
+            errors.append(f"{side} : prefixe inconnu ({_id})")
+        elif not pattern.match(_id):
+            errors.append(f"{side} mal forme : {_id}")
+        elif PREFIX_TYPE[prefix] not in allowed:
+            errors.append(f"{pred}: type de {side} invalide ({PREFIX_TYPE[prefix]})")
+    if t["subject"] == t["object"]:
         errors.append("sujet et objet identiques")
 
     niveau = (t.get("niveau") or "").strip()
@@ -140,16 +154,8 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
     except (TypeError, ValueError):
         errors.append(f"tier non entier : {t['tier']}")
 
-    for f in ("version_date", "collected"):
-        if not DATE_RE.match(str(t[f])):
-            errors.append(f"{f} doit etre AAAA-MM-JJ : {t[f]}")
-
-    if t["language"] not in LANGUAGES:
-        errors.append(f"language invalide : {t['language']}")
-    if t["method"] not in METHODS:
-        errors.append(f"method invalide : {t['method']}")
-    elif t["method"] == "llm" and not (t.get("model") or "").strip():
-        errors.append("method=llm sans model")
+    if not DATE_RE.match(str(t["version_date"])):
+        errors.append(f"version_date doit etre AAAA-MM-JJ : {t['version_date']}")
 
     # La citation doit se retrouver mot pour mot dans le chunk (si on a les chunks)
     if chunks is not None:
@@ -177,7 +183,7 @@ def load_chunks(path) -> dict:
 
 
 def load_triples(paths, chunks: dict | None = None):
-    """Lit un ou plusieurs fichiers JSONL.
+    """Lit un ou plusieurs fichiers JSONL au format commun (8 champs + niveau).
 
     Retourne (valides, rejetes). Un triplet invalide n'arrete pas le chargement :
     il est ecarte avec la liste de ses erreurs, pour que chaque membre puisse corriger.
@@ -204,22 +210,23 @@ def load_triples(paths, chunks: dict | None = None):
                 if errs:
                     rejected.append({"file": p.name, "line": n, "errors": errs, "raw": raw})
                     continue
-                # triple_id recalcule : garantit un identifiant coherent entre membres
-                t["triple_id"] = triple_id(t["subject_id"], t["predicate"], t["object_id"],
-                                           t["chunk_id"], t["citation"])
                 t["tier"] = int(t["tier"])
+                t["niveau"] = (t.get("niveau") or "").strip()
+                t["population"] = (t.get("population") or "").strip()
+                # identifiant de preuve calcule (jamais saisi a la main)
+                t["triple_id"] = triple_id(t["subject"], t["predicate"], t["object"],
+                                           t["chunk_id"], t["citation"])
                 t["_file"] = p.name
                 valid.append(t)
     return valid, rejected
 
 
 def load_entities(path) -> dict:
-    """data/entities.csv (id,type,label,language,props_json) -> {id: attrs}."""
+    """data/entities.csv (id,label[,type,language,props_json]) -> {id: attrs}."""
     ents = {}
     with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            attrs = {"type": row["type"], "label": row.get("label", ""),
-                     "language": row.get("language", "")}
+            attrs = {"label": row.get("label", ""), "language": row.get("language", "")}
             if row.get("props_json"):
                 try:
                     attrs.update(json.loads(row["props_json"]))
@@ -239,14 +246,14 @@ def fact_key(t: dict) -> tuple:
       differents donne DEUX faits (on ne perd jamais le niveau le plus grave) ;
     - la population aussi : "pediatric" et "adult" sont des faits distincts.
     """
-    return (t["subject_id"], t["predicate"], t["object_id"],
+    return (t["subject"], t["predicate"], t["object"],
             (t.get("niveau") or "").strip(), (t.get("population") or "").strip())
 
 
 def dedupe_triples(triples: list[dict]):
     """Fusionne les triplets qui expriment le meme fait.
 
-    - doublon exact (meme triple_id)            -> supprime
+    - doublon exact (meme preuve)               -> supprime
     - meme fait, preuves differentes            -> UN fait, preuves cumulees
     - miroir A->B / B->A                        -> deja ramene au meme sens par canonicalize()
     Retourne (faits, rapport).
@@ -254,22 +261,20 @@ def dedupe_triples(triples: list[dict]):
     facts: dict[tuple, dict] = {}
     seen_ids = set()
     exact_dupes = 0
-    for t in triples:
-        if t["triple_id"] in seen_ids:
-            exact_dupes += 1
-            continue
-        seen_ids.add(t["triple_id"])
 
+    for t in triples:
         k = fact_key(t)
+        duplicate_key = (t["triple_id"], k)
+
+        if duplicate_key in seen_ids:
+           exact_dupes += 1
+           continue
+
+        seen_ids.add(duplicate_key)
         ev = {f: t.get(f, "") for f in EVIDENCE_FIELDS}
         if k not in facts:
-            facts[k] = {
-                "subject_id": t["subject_id"], "subject_type": t["subject_type"],
-                "subject_label": t["subject_label"], "predicate": t["predicate"],
-                "object_id": t["object_id"], "object_type": t["object_type"],
-                "object_label": t["object_label"],
-                "niveau": k[3], "population": k[4], "evidence": [ev],
-            }
+            facts[k] = {"subject": k[0], "predicate": k[1], "object": k[2],
+                        "niveau": k[3], "population": k[4], "evidence": [ev]}
         else:
             facts[k]["evidence"].append(ev)
 
@@ -284,7 +289,7 @@ def dedupe_triples(triples: list[dict]):
                 continue
             seen.add(sig)
             uniq.append(ev)
-        fact["evidence"] = sorted(uniq, key=lambda e: (e["tier"], e["source_name"], e["chunk_id"]))
+        fact["evidence"] = sorted(uniq, key=lambda e: (e["tier"], e["source"], e["chunk_id"]))
 
     report = {
         "triplets_en_entree": len(triples),
@@ -306,37 +311,33 @@ def build_graph(facts: list[dict], entities: dict | None = None) -> nx.MultiDiGr
     """Construit un MultiDiGraph : un arc par fait, preuves en attribut.
 
     MultiDiGraph car une meme paire peut porter plusieurs relations
-    (ex. interaction a deux niveaux, ou CONTIENT + autre).
-    Les relations symetriques sont stockees dans un seul sens.
+    (ex. interaction a deux niveaux). Les relations symetriques sont
+    stockees dans un seul sens. Le type des noeuds vient du prefixe de l'ID ;
+    le libelle vient de entities.csv, sinon de l'identifiant.
     """
     G = nx.MultiDiGraph()
-    label_conflicts = []
 
-    def add_node(_id, _type, label):
+    def add_node(_id):
         if _id in G:
-            if G.nodes[_id]["type"] != _type:
-                raise ValueError(f"type en conflit pour {_id}")
-            if label and G.nodes[_id]["label"] and G.nodes[_id]["label"] != label:
-                label_conflicts.append((_id, G.nodes[_id]["label"], label))
             return
-        attrs = {"type": _type, "label": label}
+        attrs = {"type": entity_type(_id), "label": default_label(_id)}
+        if _id.startswith("DRUG_"):
+            attrs["drug_no"] = int(_id.split("_")[1])
         if entities and _id in entities:  # enrichissement depuis data/entities.csv
-            extra = {k: v for k, v in entities[_id].items() if k not in ("type", "label")}
-            attrs.update(extra)
-            attrs["label"] = entities[_id].get("label") or label
+            attrs.update({k: v for k, v in entities[_id].items() if v not in ("", None)})
         G.add_node(_id, **attrs)
 
     for f in facts:
-        add_node(f["subject_id"], f["subject_type"], f["subject_label"])
-        add_node(f["object_id"], f["object_type"], f["object_label"])
+        add_node(f["subject"])
+        add_node(f["object"])
         ev = f["evidence"]
         G.add_edge(
-            f["subject_id"], f["object_id"], key=edge_key(f),
+            f["subject"], f["object"], key=edge_key(f),
             predicate=f["predicate"], niveau=f["niveau"], population=f["population"],
             symmetric=f["predicate"] in SYMMETRIC,
             evidence=ev, n_evidence=len(ev),
             best_tier=min(e["tier"] for e in ev),
-            sources=sorted({e["source_name"] for e in ev}),
+            sources=sorted({e["source"] for e in ev}),
         )
 
     # Paires d'interactions avec plusieurs niveaux : on signale (et on garde tout)
@@ -348,7 +349,6 @@ def build_graph(facts: list[dict], entities: dict | None = None) -> nx.MultiDiGr
         {"pair": list(p), "niveaux": sorted(l, key=LEVEL_RANK.get)}
         for p, l in levels_by_pair.items() if len(l) > 1
     ]
-    G.graph["label_conflicts"] = label_conflicts
     return G
 
 
@@ -380,12 +380,11 @@ def graph_stats(G: nx.MultiDiGraph) -> dict:
         "preuves_total": sum(d["n_evidence"] for _, _, d in edges),
         "noeuds_isoles": sum(1 for n in G if G.degree(n) == 0),
         "conflits_de_niveau": len(G.graph.get("interaction_conflicts", [])),
-        "conflits_de_libelle": len(G.graph.get("label_conflicts", [])),
     }
 
 
 def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
-    """Ecrit graph.json (rechargeable), graph.graphml (Gephi), nodes.csv, edges.csv, stats.json."""
+    """Ecrit graph.json (rechargeable), graph.graphml (Gephi), nodes.csv, edges.csv, triples.jsonl, stats.json."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = {}
@@ -417,11 +416,22 @@ def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
     paths["edges"] = out / "edges.csv"
     with open(paths["edges"], "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["subject_id", "predicate", "object_id", "niveau", "population",
+        w.writerow(["subject", "predicate", "object", "niveau", "population",
                     "n_evidence", "best_tier", "sources"])
         for u, v, d in G.edges(data=True):
             w.writerow([u, d["predicate"], v, d["niveau"], d["population"],
                         d["n_evidence"], d["best_tier"], ";".join(d["sources"])])
+
+    # triples.jsonl : graphe re-ecrit au format commun (une ligne par preuve), pour audit
+    paths["triples"] = out / "triples.jsonl"
+    with open(paths["triples"], "w", encoding="utf-8") as f:
+        for u, v, d in G.edges(data=True):
+            for e in d["evidence"]:
+                row = {"subject": u, "predicate": d["predicate"], "object": v,
+                       "chunk_id": e["chunk_id"], "source": e["source"], "tier": e["tier"],
+                       "version_date": e["version_date"], "citation": e["citation"],
+                       "niveau": d["niveau"]}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     paths["stats"] = out / "stats.json"
     stats = graph_stats(G)

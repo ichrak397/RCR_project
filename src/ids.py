@@ -1,4 +1,10 @@
-"""Module commun d'identifiants (voir docs/ontology.md, section 3)."""
+"""Module commun d'identifiants (voir docs/ontology.md, v1.1).
+
+Formats :
+    DRUG_13_amoxicilline      substance active (DCI), numero 01..40 = liste du projet
+    BRAND_<nom>_<dosage>_<forme>   produit enregistre (nomenclature)
+    CLS_<slug>  IND_<slug>  CI_<slug>  EFF_<slug>  POP_<slug>
+"""
 import hashlib
 import re
 import unicodedata
@@ -13,19 +19,27 @@ def slugify(text: str) -> str:
 
 
 def make_id(prefix: str, label: str) -> str:
-    return f"{prefix}:{slugify(label)}"
+    """prefix in {CLS, IND, CI, EFF, POP} -> ex. make_id('IND', 'Hypertension') = 'IND_hypertension'."""
+    return f"{prefix}_{slugify(label)}"
 
 
-def med_id(nom: str, dosage: str, forme: str, code: str = "") -> str:
-    base = f"{slugify(nom)}__{slugify(dosage)}__{slugify(forme)}"
-    return f"med:{base}" + (f"__{slugify(code)}" if code else "")
+def drug_id(number: int, dci: str) -> str:
+    """drug_id(13, 'Amoxicilline') -> 'DRUG_13_amoxicilline'."""
+    if not 1 <= number <= 40:
+        raise ValueError("le numero doit etre entre 1 et 40")
+    return f"DRUG_{number:02d}_{slugify(dci)}"
+
+
+def brand_id(nom: str, dosage: str, forme: str) -> str:
+    return "BRAND_" + "_".join(slugify(x) for x in (nom, dosage, forme) if x)
 
 
 SYMMETRIC = {"EQUIVALENT_DE", "INTERAGIT_AVEC"}
 
 
-def triple_id(subject_id, predicate, object_id, chunk_id, citation) -> str:
-    if predicate in SYMMETRIC and subject_id > object_id:
-        subject_id, object_id = object_id, subject_id
-    key = "|".join([subject_id, predicate, object_id, chunk_id, citation.strip().lower()])
+def triple_id(subject, predicate, obj, chunk_id, citation) -> str:
+    """Identifiant interne d'une preuve (calcule, jamais saisi a la main)."""
+    if predicate in SYMMETRIC and subject > obj:
+        subject, obj = obj, subject
+    key = "|".join([subject, predicate, obj, chunk_id, " ".join(citation.lower().split())])
     return "t:" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]

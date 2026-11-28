@@ -29,17 +29,13 @@ with open("data/entities.csv", encoding="utf-8-sig") as f:
 
 my_antibiotics = {
     "amoxicilline",
-    "amoxicilline + acide clavulanique",
-    "céfixime",
-    "céfuroxime",
+    "amoxicilline_acide_clavulanique",
     "ceftriaxone",
     "azithromycine",
     "clarithromycine",
     "ciprofloxacine",
-    "lévofloxacine",
+    "levofloxacine",
     "doxycycline",
-    "cotrimoxazole (sulfaméthoxazole + triméthoprime)",
-    "métronidazole",
     "gentamicine",
     "clindamycine",
 }
@@ -51,8 +47,8 @@ target_chunks = [
     r for r in all_chunks
     if r.get("drug") in my_antibiotics
     and r.get("source_name") in ("DailyMed", "EMA")
-    and ("indic" in r.get("section", "").lower() or "contra" in r.get("section", "").lower())
-][:40]
+    and ("indic" in r.get("section", "").lower() or "contre" in r.get("section", "").lower())
+]
 
 print(f"Found {len(target_chunks)} chunks to process with {MODEL}...")
 

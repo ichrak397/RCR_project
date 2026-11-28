@@ -1,4 +1,4 @@
-﻿"""
+"""
 rag_pipeline.py
 End-to-end RAG pipeline for Pharmeazor:
 Hybrid RRF Retrieval (hybrid_search_v2) + Groq LLM Generation with strict citations.
@@ -18,11 +18,11 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL_NAME = "openai/gpt-oss-120b"
 
 SYSTEM_PROMPT = """Tu es Pharmeazor, un assistant d'information pharmaceutique rigoureux.
-RÃ¨gles strictes :
-1. RÃ©ponds UNIQUEMENT Ã  partir des extraits fournis dans le CONTEXTE. N'invente jamais de dose, de contre-indication ou d'interaction absente du contexte.
-2. Si l'information demandÃ©e n'est pas prÃ©sente dans le contexte, dis-le clairement ("L'information demandÃ©e ne figure pas dans les sources rÃ©cupÃ©rÃ©es.").
-3. RÃ©ponds en franÃ§ais clair et structurÃ©, mÃªme si les extraits sources sont en anglais (traduis fidÃ¨lement sans extrapoler).
-4. Cite systÃ©matiquement tes sources entre crochets aprÃ¨s chaque fait important au format : [Source | Section | chunk_id].
+Règles strictes :
+1. Réponds UNIQUEMENT à partir des extraits fournis dans le CONTEXTE. N'invente jamais de dose, de contre-indication ou d'interaction absente du contexte.
+2. Si l'information demandée n'est pas présente dans le contexte, dis-le clairement ("L'information demandée ne figure pas dans les sources récupérées.").
+3. Réponds en français clair et structuré, même si les extraits sources sont en anglais (traduis fidèlement sans extrapoler).
+4. Cite systématiquement tes sources entre crochets après chaque fait important au format : [Source | Section | chunk_id].
 """
 
 
@@ -62,7 +62,7 @@ def answer_question(query: str, k: int = 5) -> dict:
     if not chunks:
         return {
             "query": query,
-            "answer": "Aucun document pertinent n'a Ã©tÃ© trouvÃ© dans le corpus.",
+            "answer": "Aucun document pertinent n'a été trouvé dans le corpus.",
             "sources": [],
         }
 
@@ -108,16 +108,16 @@ def answer_question(query: str, k: int = 5) -> dict:
 
 if __name__ == "__main__":
     test_questions = [
-        "Quels sont les effets indÃ©sirables les plus frÃ©quents de la ciprofloxacine ?",
-        "Quel dÃ©lai doit Ãªtre respectÃ© entre l'administration du ramipril et un inhibiteur de la nÃ©prilysine comme le sacubitril ?",
-        "Quelle contre-indication liÃ©e Ã  la grossesse est mentionnÃ©e dans la rubrique 4.3 du RCP ANPP de l'ibuprofÃ¨ne ?",
+        "Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?",
+        "Quel délai doit être respecté entre l'administration du ramipril et un inhibiteur de la néprilysine comme le sacubitril ?",
+        "Quelle contre-indication liée à la grossesse est mentionnée dans la rubrique 4.3 du RCP ANPP de l'ibuprofène ?",
     ]
 
     for q in test_questions:
         print("\n" + "=" * 80)
         print("QUESTION :", q)
         res = answer_question(q, k=5)
-        print("\nRÃ‰PONSE :\n", res["answer"])
+        print("\nRÉPONSE :\n", res["answer"])
         print("\nTOP SOURCES :")
         for s in res["sources"]:
             print(f"  - {s['chunk_id']} ({s['source_name']} | {s['section']})")

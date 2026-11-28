@@ -1,11 +1,11 @@
 === Évaluation chiffrée (P4 - Antibiotiques LLM) ===
 - Triplets Gold Standard      : 40
-- Triplets prédits (sur gold) : 109
-- Vrais Positifs (TP)         : 23
-- Faux Positifs (FP)          : 86
-- Faux Négatifs (FN)          : 17
+- Triplets prédits (sur gold) : 111
+- Vrais Positifs (TP)         : 26
+- Faux Positifs (FP)          : 85
+- Faux Négatifs (FN)          : 14
 -----------------------------------------------------
-- Précision                   : 21.10%
-- Rappel (Recall)             : 57.50%
-- Score F1                    : 30.87%
+- Précision                   : 23.42%
+- Rappel (Recall)             : 65.00%
+- Score F1                    : 34.44%
 =====================================================

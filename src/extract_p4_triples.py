@@ -59,7 +59,7 @@ Extract medical relations from the provided drug leaflet excerpt ONLY using thes
 
 Rules:
 1. Extract ONLY explicit facts present in the text. Do NOT infer or invent anything.
-2. For each triple, provide an exact verbatim quote ("citation") copied directly from the text.
+2. For each triple, provide an exact verbatim quote ("citation") copied character-for-character from the text. NEVER use "..." or ellipsis to shorten or skip words in quotes.
 3. Return ONLY valid JSON with this exact structure:
 {"triples": [{"predicate": "TRAITE or CONTRE_INDIQUE_DANS", "object": "concise condition/infection name", "citation": "exact substring from text"}]}
 If no clear indication or contraindication is stated, return {"triples": []}.
@@ -71,7 +71,7 @@ PREFIX_MAP = {
 }
 
 os.makedirs("data/graph", exist_ok=True)
-out_jsonl = "data/graph/triples_p4.jsonl"
+out_jsonl = "data/graph/triples_llm_antibiotiques_p4.jsonl"
 out_csv = "data/graph/triples_p4.csv"
 
 done_chunks = set()

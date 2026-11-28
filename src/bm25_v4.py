@@ -1,9 +1,23 @@
-﻿import json
+﻿"""
+bm25_v4.py
+BM25Okapi lexical search with FR stopwords removal, FR->EN expansion,
+brand-to-DCI resolution, drug-aware boosting, and section-aware intent boosting.
+
+Contract:
+    search(query: str, k: int = 5) -> list[dict]
+"""
+
+import json
 import re
 import unicodedata
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
+
+try:
+    from src.drug_resolver import resolve_query
+except ImportError:
+    from drug_resolver import resolve_query
 
 DATA_PATH = Path("data/chunks.jsonl")
 
@@ -216,15 +230,18 @@ def search(query: str, k: int = 5) -> list[dict]:
         return []
 
     bm25, chunks, known_drugs = _get_index()
-    query_tokens = _tokenize(query, is_query=True)
+
+    # Resolve brand names / EN aliases to canonical DCI
+    expanded_query, resolved_dcis = resolve_query(query)
+    query_tokens = _tokenize(expanded_query, is_query=True)
 
     if not query_tokens:
         return []
 
     raw_scores = bm25.get_scores(query_tokens)
-    source_filter = _detect_source_filter(query)
-    detected_drugs = _detect_drugs(query, known_drugs)
-    section_targets, is_clinical = _detect_section_targets(query)
+    source_filter = _detect_source_filter(expanded_query)
+    detected_drugs = _detect_drugs(expanded_query, known_drugs) | resolved_dcis
+    section_targets, is_clinical = _detect_section_targets(expanded_query)
 
     q_low = _strip_accents(query.lower())
     if "thesaurus" in q_low or "ansm" in q_low:

@@ -532,7 +532,7 @@ the presence of food.
 
 Amlodipine is extensively (about 90%) converted to inactive metabolites via hepatic
 metabolism with 10% of the parent compound and 60% of the metabolites excreted in
-the urine. Ex vivostudies have shown that approximately 93% of the circulating drug is
+the urine. Ex vivo studies have shown that approximately 93% of the circulating drug is
 bound to plasma proteins in hypertensive patients. Elimination from the plasma is
 biphasic with a terminal elimination half-life of about 30 to 50 hours. Steady-state plasma
 levels of amlodipine are reached after 7 to 8 days of consecutive daily dosing.

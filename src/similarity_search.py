@@ -1,7 +1,7 @@
 """
 similarity_search.py
 Semantic search over the Pharmeazor ChromaDB vector database
-with metadata-aware reranking (drug, section, clinical intent).
+with brand-to-DCI resolution and metadata-aware reranking (drug, section, clinical intent).
 
 Contract:
     search(query: str, k: int = 5) -> list[dict]
@@ -14,6 +14,11 @@ from pathlib import Path
 
 import chromadb
 from sentence_transformers import SentenceTransformer
+
+try:
+    from src.drug_resolver import resolve_query
+except ImportError:
+    from drug_resolver import resolve_query
 
 # Configuration
 MODEL_NAME = "intfloat/multilingual-e5-small"
@@ -162,8 +167,11 @@ def search(query: str, k: int = 5, where: dict | None = None) -> list[dict]:
 
     fetch_k = min(max(k * 6, 40), total)
 
+    # Resolve brand names / EN aliases to canonical DCI
+    expanded_query, resolved_dcis = resolve_query(query)
+
     query_embedding = _get_model().encode(
-        [f"query: {query.strip()}"],
+        [f"query: {expanded_query.strip()}"],
         normalize_embeddings=True,
         convert_to_numpy=True,
     ).tolist()
@@ -179,8 +187,8 @@ def search(query: str, k: int = 5, where: dict | None = None) -> list[dict]:
         return []
 
     space = (collection.metadata or {}).get("hnsw:space", "l2")
-    detected_drugs = _detect_drugs(query)
-    section_targets, is_clinical = _detect_section_targets(query)
+    detected_drugs = _detect_drugs(expanded_query) | resolved_dcis
+    section_targets, is_clinical = _detect_section_targets(expanded_query)
 
     found_chunks = []
     for chunk_id, text, meta, dist in zip(
@@ -229,8 +237,8 @@ def search(query: str, k: int = 5, where: dict | None = None) -> list[dict]:
 
 if __name__ == "__main__":
     test_queries = [
-        "Quels sont les effets indésirables de l'amlodipine ?",
-        "Quels sont les risques cardiovasculaires du celecoxib ?",
+        "Quelle est la posologie maximale du Doliprane ?",
+        "Quels sont les effets indésirables du Voltarene ?",
         "Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?",
     ]
 

@@ -4,7 +4,7 @@ Q02,Quelle contre-indication liée à la grossesse est mentionnée dans la rubri
 Q03,"Selon le Thésaurus ANSM, quels niveaux d'interaction sont indiqués entre les anti-inflammatoires non stéroïdiens et l'acide acétylsalicylique selon les doses utilisées, et quel risque digestif est mentionné ?",thesaurus_ansm_2026.pdf,Interactions,ansm_thesaurus_p024_p01,yes,1,1.0000,,yes,1,1.0000,,,
 Q04,"Citez un médicament de la nomenclature algérienne contenant de l'amoxicilline et de l'acide clavulanique, sous forme de poudre pour suspension buvable en sachet dosée à 1 g/125 mg.",nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_03178,yes,1,1.0000,,yes,2,0.5000,,,
 Q05,Quelles recommandations posologiques sont indiquées chez les sujets âgés dans le RCP ANPP de l'amlodipine ?,amlodipine_anpp_2026.txt,4.2. Posologie et mode d?administration,amlodipine_anpp_4_2_posologie_et_mode_dadministration_001_p01,yes,2,0.5000,,yes,4,0.2500,,,
-Q07,Quelle est la DCI du médicament AMLOR 5 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_01040,yes,3,0.3333,,yes,3,0.3333,,,
+Q07,Quelle est la DCI du médicament AMLOR 5 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_01040,yes,1,1.0000,,yes,2,0.5000,,,
 Q08,Quel numéro d'enregistrement est indiqué pour AMLODIPINE BEKER 5 mg dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_01037,yes,1,1.0000,,yes,1,1.0000,,,
 Q09,Quelle est la forme pharmaceutique du médicament AZITHROMYCINE BEKER 500 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_03059,yes,2,0.5000,,yes,1,1.0000,,,
 Q10,Quel statut et quel motif de retrait sont indiqués dans la nomenclature MIPH pour NIFEDIPINE-RATIOPHARM 10 mg ?,nomenclature_miph_2026-08.txt,Retraits,miph_retraits_row_00565,yes,1,1.0000,,yes,1,1.0000,,,
@@ -25,10 +25,10 @@ Q25,"Quelles interactions existent entre l'hydrochlorothiazide, l'alcool et les 
 Q26,Quel est le risque lié à l'association de l'énalapril avec les inhibiteurs de la néprilysine ?,DailyMed,Interactions,enalapril_dailymed_interactions_001_p01,yes,3,0.3333,,yes,2,0.5000,,,
 Q27,Quel délai doit être respecté entre l'administration du ramipril et un inhibiteur de la néprilysine comme le sacubitril ?,DailyMed,Contre-indications,ramipril_dailymed_contre_indications_001,yes,1,1.0000,,yes,1,1.0000,,,
 ,,,,,,,,,,,,,bm25_recall_at_5,0.8800
-,,,,,,,,,,,,,bm25_mrr,0.6667
+,,,,,,,,,,,,,bm25_mrr,0.6933
 ,,,,,,,,,,,,,bm25_hits,22
 ,,,,,,,,,,,,,bm25_misses,3
 ,,,,,,,,,,,,,semantic_recall_at_5,0.9200
-,,,,,,,,,,,,,semantic_mrr,0.6647
+,,,,,,,,,,,,,semantic_mrr,0.6713
 ,,,,,,,,,,,,,semantic_hits,23
 ,,,,,,,,,,,,,semantic_misses,2

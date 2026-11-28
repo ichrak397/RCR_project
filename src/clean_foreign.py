@@ -60,6 +60,18 @@ def nettoyer(pages):
         sortie.append("\n".join(lignes))
     return "\n\n".join(sortie)
 
+def normaliser(texte):
+    """Correct confirmed missing spaces in extracted PDF text."""
+    replacements = {
+        "vitroand": "vitro and",
+        "vivostudies": "vivo studies",
+        "aeruginosainfection": "aeruginosa infection",
+    }
+
+    for old, new in replacements.items():
+        texte = texte.replace(old, new)
+
+    return texte
 
 rapport = []
 for pdf in sorted(RAW.glob("*.pdf")):
@@ -67,7 +79,7 @@ for pdf in sorted(RAW.glob("*.pdf")):
     try:
         doc = fitz.open(pdf)
         pages = [page.get_text() for page in doc]
-        texte = nettoyer(pages)
+        texte = normaliser(nettoyer(pages))
         nb_pages = len(doc)
     except Exception as e:
         rapport.append([pdf.name, 0, 0, 0, "", f"ERREUR: {e}"])

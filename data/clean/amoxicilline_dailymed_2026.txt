@@ -551,7 +551,7 @@ Resistance to amoxicillin is mediated primarily through enzymes called beta-lact
 that cleave the beta-lactam ring of amoxicillin, rendering it inactive.
 Antimicrobial Activity
 Amoxicillin has been shown to be active against most isolates of the following
-microorganisms, both in vitroand in clinical infections [see Indications and Usage (1)].
+microorganisms, both in vitro and in clinical infections [see Indications and Usage (1)].
 Gram-Positive Bacteria
 Enterococcus faecalis   Staphylococcusspp.
 Streptococcus pneumoniae

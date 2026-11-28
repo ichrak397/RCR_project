@@ -269,7 +269,7 @@ and 64 times (rats) the MRHD. The mutagenic potential of bisoprolol fumarate was
 evaluated in the microbial mutagenicity (Ames) test, the point mutation and
 chromosome aberration assays in Chinese hamster V79 cells, the unscheduled DNA
 synthesis test, the micronucleus test in mice, and the cytogenetics assay in rats. There
-was no evidence of mutagenic potential in these in vitroand in vivoassays.
+was no evidence of mutagenic potential in these in vitro and in vivoassays.
 Reproduction studies in rats did not show any impairment of fertility at doses up to 150
 mg/kg/day of bisoprolol fumarate, or 375 and 77 times the MRHD on the basis of body
 weight and body surface area, respectively.

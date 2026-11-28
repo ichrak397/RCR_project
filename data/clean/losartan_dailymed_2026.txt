@@ -739,7 +739,7 @@ mice) provided systemic exposures for losartan and its pharmacologically active
 metabolite that were approximately 160 and 90 times (rats) and 30 and 15 times (mice)
 the exposure of a 50 kg human given 100 mg per day.
 Losartan potassium was negative in the microbial mutagenesis and V-79 mammalian cell
-mutagenesis assays and in the in vitroalkaline elution and in vitroand in vivochromosomal
+mutagenesis assays and in the in vitroalkaline elution and in vitro and in vivochromosomal
 aberration assays. In addition, the active metabolite showed no evidence of genotoxicity
 in the microbial mutagenesis, in vitroalkaline elution, and in vitrochromosomal aberration
 assays.

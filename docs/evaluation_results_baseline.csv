@@ -1,0 +1,22 @@
+﻿question_id,query,expected_document,expected_section,expected_chunk_id,bm25_hit,bm25_rank,bm25_reciprocal_rank,bm25_error_type,semantic_hit,semantic_rank,semantic_reciprocal_rank,semantic_error_type,metric,value
+Q01,Quelle quantité de paracétamol contient chaque 5 ml de la suspension décrite dans le RCP ANPP ?,paracetamol_anpp_2026.txt,2.1 Description g?n?rale,paracetamol_anpp_2_1_description_generale_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q02,Quelle contre-indication liée à la grossesse est mentionnée dans la rubrique 4.3 du RCP ANPP de l'ibuprofène ?,ibuprofene_anpp_2026.txt,4.3. Contre-indications,ibuprofene_anpp_4_3_contre_indications_001,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q03,"Selon le Thésaurus ANSM, quel est le niveau d'interaction entre les AINS et l'acide acétylsalicylique selon les doses de ce dernier, et quel risque digestif est mentionné ?",thesaurus_ansm_2026.pdf,Interactions,ansm_thesaurus_p024_p01,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q04,"Citez un médicament de la nomenclature algérienne contenant de l'amoxicilline et de l'acide clavulanique, sous forme de poudre pour suspension buvable en sachet dosée à 1 g/125 mg.",nomenclature_miph_2026-08.txt,Nomenclature,amoxicilline_acide_clavulanique_miph_nomenclature_nomenclature_027,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q05,Quelles recommandations posologiques sont indiquées chez les sujets âgés dans le RCP ANPP de l'amlodipine ?,amlodipine_anpp_2026.txt,4.2. Posologie et mode d?administration,amlodipine_anpp_4_2_posologie_et_mode_dadministration_001_p01,yes,1,1.0000,,no,,0.0000,retrieval_miss,,
+Q07,Quelle est la DCI du médicament AMLOR 5 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,amlodipine_miph_nomenclature_nomenclature_007,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q08,Quel numéro d'enregistrement est indiqué pour AMLODIPINE BEKER 5 mg dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,amlodipine_miph_nomenclature_nomenclature_004,no,,0.0000,retrieval_miss,yes,1,1.0000,,,
+Q09,Citez le nom commercial et la forme pharmaceutique d'un médicament à base d'azithromycine 500 mg figurant dans la nomenclature algérienne.,nomenclature_miph_2026-08.txt,Nomenclature,azithromycine_miph_nomenclature_nomenclature_012,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q10,Quel statut et quel motif de retrait sont indiqués dans la nomenclature MIPH pour NIFEDIPINE-RATIOPHARM 10 mg ?,nomenclature_miph_2026-08.txt,Nomenclature,nifedipine_miph_nomenclature_nomenclature_012,no,,0.0000,retrieval_miss,yes,3,0.3333,,,
+Q11,Quelles contre-indications digestives sont mentionnées dans la rubrique 4.3 du RCP ANPP de l'acide acétylsalicylique ?,acide_acetylsalicylique_anpp_2026.txt,4.3. Contre-indications,acide_acetylsalicylique_anpp_4_3_contre_indications_001,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q12,"Selon les instructions DailyMed de ce produit de paracétamol en caplets, quelle quantité maximale ne doit pas être dépassée en 24 heures ?",paracetamol_dailymed_2026.txt,Composition,paracetamol_dailymed_composition_002,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q14,"Quel risque est associé à l'utilisation concomitante de spironolactone avec des médicaments pouvant augmenter le potassium, selon DailyMed ?",spironolactone_dailymed_2026.txt,Interactions,spironolactone_dailymed_interactions_002,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q15,"Selon la rubrique Pregnancy du document DailyMed, dans quelles conditions la méthyldopa doit-elle être utilisée pendant la grossesse ?",methyldopa_dailymed_2026.txt,Pregnancy,methyldopa_dailymed_interactions_001_p04,no,,0.0000,retrieval_miss,yes,1,1.0000,,,
+,,,,,,,,,,,,,bm25_recall_at_5,0.1538
+,,,,,,,,,,,,,bm25_mrr,0.1538
+,,,,,,,,,,,,,bm25_hits,2
+,,,,,,,,,,,,,bm25_misses,11
+,,,,,,,,,,,,,semantic_recall_at_5,0.3077
+,,,,,,,,,,,,,semantic_mrr,0.2564
+,,,,,,,,,,,,,semantic_hits,4
+,,,,,,,,,,,,,semantic_misses,9

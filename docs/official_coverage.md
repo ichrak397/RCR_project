@@ -1,57 +1,83 @@
 # Official-source coverage
 
-Generated from the cleaned ANPP RCPs and the August 2026 MIPH nomenclature export.
-ANPP RCPs are tier 1; the nomenclature is tier 2. A missing ANPP file means that
-the project has no collected tier-1 RCP for that medicine, not that the medicine is
-unregistered.
+Generated from the cleaned ANPP RCPs and the August 2026 MIPH Excel workbook.
 
-| Medicine | In MIPH nomenclature | ANPP RCP | File |
-|---|---:|---|---|
-| paracétamol | yes (307 records) | oui | paracetamol_anpp_2026.txt |
-| ibuprofène | yes (114 records) | oui | ibuprofene_anpp_2026.txt |
-| diclofénac | yes (205 records) | oui | diclofenac_anpp_2026.txt |
-| kétoprofène | yes (43 records) | oui | ketoprofene_anpp_2026.txt |
-| naproxène | yes (24 records) | non | not collected |
-| acide acétylsalicylique | yes (43 records) | oui | acide_acetylsalicylique_anpp_2026.txt |
-| méloxicam | yes (9 records) | non | not collected |
-| piroxicam | yes (72 records) | oui | piroxicam_anpp_2026.txt |
-| célécoxib | yes (35 records) | oui | celecoxib_anpp_2026.txt |
-| tramadol | yes (41 records) | oui | tramadol_anpp_2026.txt |
-| paracétamol + codéine | yes (19 records) | non | not collected |
-| néfopam | yes (2 records) | non | not collected |
-| amoxicilline | yes (220 records) | non | not collected |
-| amoxicilline + acide clavulanique | yes (80 records) | non | not collected |
-| céfixime | yes (27 records) | non | not collected |
-| céfuroxime | yes (24 records) | non | not collected |
-| ceftriaxone | yes (20 records) | non | not collected |
-| azithromycine | yes (34 records) | non | not collected |
-| clarithromycine | yes (31 records) | non | not collected |
-| ciprofloxacine | yes (47 records) | oui | ciprofloxacine_anpp_2026.txt |
-| lévofloxacine | yes (18 records) | non | not collected |
-| doxycycline | yes (18 records) | non | not collected |
-| cotrimoxazole (sulfaméthoxazole + triméthoprime) | yes (21 records) | non | not collected |
-| métronidazole | yes (93 records) | oui | metronidazole_anpp_2026.txt |
-| gentamicine | yes (60 records) | non | not collected |
-| clindamycine | yes (12 records) | non | not collected |
-| amlodipine | yes (134 records) | oui | amlodipine_anpp_2026.txt |
-| nifédipine | yes (29 records) | non | not collected |
-| périndopril | yes (30 records) | non | not collected |
-| ramipril | yes (52 records) | non | not collected |
-| énalapril | yes (28 records) | non | not collected |
-| losartan | yes (30 records) | oui | losartan_anpp_2026.txt |
-| valsartan | yes (128 records) | non | not collected |
-| bisoprolol | yes (34 records) | oui | bisoprolol_anpp_2026.txt |
-| aténolol | yes (36 records) | non | not collected |
-| nébivolol | yes (4 records) | non | not collected |
-| hydrochlorothiazide | yes (180 records) | oui | hydrochlorothiazide_anpp_2026.txt |
-| indapamide | yes (20 records) | non | not collected |
-| spironolactone | yes (10 records) | non | not collected |
-| méthyldopa | yes (12 records) | non | not collected |
+ANPP RCPs are tier 1. MIPH nomenclature is tier 2.
+
+MIPH records are retained from all three workbook sheets:
+- Nomenclature Aout 2026
+- Non Renouvelés
+- Retraits
+
+The MIPH counts below include exact normalized DCI matches
+to the project catalogue only.
+Unmatched MIPH rows are still retained in the official records.
+These counts describe source records, not current medicine availability.
+
+| Medicine | Main nomenclature | Non-renewed | Withdrawals | Total exact matches | ANPP RCP | File |
+|---|---:|---:|---:|---:|---|---|
+| paracétamol | 89 | 44 | 57 | 190 | oui | paracetamol_anpp_2026.txt |
+| ibuprofène | 55 | 16 | 32 | 103 | oui | ibuprofene_anpp_2026.txt |
+| diclofénac | 0 | 0 | 91 | 91 | oui | diclofenac_anpp_2026.txt |
+| kétoprofène | 25 | 8 | 10 | 43 | oui | ketoprofene_anpp_2026.txt |
+| naproxène | 0 | 2 | 4 | 6 | non | not collected |
+| acide acétylsalicylique | 8 | 10 | 9 | 27 | oui | acide_acetylsalicylique_anpp_2026.txt |
+| méloxicam | 2 | 5 | 2 | 9 | non | not collected |
+| piroxicam | 21 | 9 | 40 | 70 | oui | piroxicam_anpp_2026.txt |
+| célécoxib | 32 | 0 | 3 | 35 | oui | celecoxib_anpp_2026.txt |
+| tramadol | 0 | 0 | 0 | 0 | oui | tramadol_anpp_2026.txt |
+| paracétamol + codéine | 0 | 0 | 1 | 1 | non | not collected |
+| néfopam | 0 | 0 | 0 | 0 | non | not collected |
+| amoxicilline | 0 | 0 | 72 | 72 | non | not collected |
+| amoxicilline + acide clavulanique | 1 | 11 | 6 | 18 | non | not collected |
+| céfixime | 2 | 2 | 0 | 4 | non | not collected |
+| céfuroxime | 0 | 1 | 0 | 1 | non | not collected |
+| ceftriaxone | 0 | 5 | 6 | 11 | non | not collected |
+| azithromycine | 0 | 0 | 5 | 5 | non | not collected |
+| clarithromycine | 21 | 9 | 1 | 31 | non | not collected |
+| ciprofloxacine | 0 | 2 | 5 | 7 | oui | ciprofloxacine_anpp_2026.txt |
+| lévofloxacine | 0 | 0 | 0 | 0 | non | not collected |
+| doxycycline | 2 | 2 | 10 | 14 | non | not collected |
+| cotrimoxazole (sulfaméthoxazole + triméthoprime) | 0 | 0 | 0 | 0 | non | not collected |
+| métronidazole | 30 | 6 | 30 | 66 | oui | metronidazole_anpp_2026.txt |
+| gentamicine | 3 | 10 | 24 | 37 | non | not collected |
+| clindamycine | 0 | 3 | 2 | 5 | non | not collected |
+| amlodipine | 0 | 0 | 4 | 4 | oui | amlodipine_anpp_2026.txt |
+| nifédipine | 0 | 5 | 22 | 27 | non | not collected |
+| périndopril | 0 | 0 | 0 | 0 | non | not collected |
+| ramipril | 20 | 7 | 13 | 40 | non | not collected |
+| énalapril | 0 | 0 | 0 | 0 | non | not collected |
+| losartan | 0 | 0 | 0 | 0 | oui | losartan_anpp_2026.txt |
+| valsartan | 34 | 1 | 5 | 40 | non | not collected |
+| bisoprolol | 0 | 0 | 0 | 0 | oui | bisoprolol_anpp_2026.txt |
+| aténolol | 5 | 3 | 26 | 34 | non | not collected |
+| nébivolol | 1 | 0 | 0 | 1 | non | not collected |
+| hydrochlorothiazide | 0 | 1 | 0 | 1 | oui | hydrochlorothiazide_anpp_2026.txt |
+| indapamide | 4 | 1 | 1 | 6 | non | not collected |
+| spironolactone | 0 | 0 | 2 | 2 | non | not collected |
+| méthyldopa | 0 | 0 | 9 | 9 | non | not collected |
+
+## Interpretation notes
+
+- A zero count means no exact normalized DCI match was found
+  in that sheet. It does not prove that the medicine is absent
+  under another salt, combination, spelling, or brand name.
+- Registration, non-renewal, and withdrawal records are
+  preserved separately.
+- Historical records must not be interpreted as proof of
+  current market availability.
+- Missing values in the source workbook remain missing;
+  they are not inferred.
 
 ## Cleaning notes
 
-- PDF running headers and footers were removed by `src/clean_text.py`.
-- The adverse-effects tables in the ANPP PDFs may have lost their original
-  visual column layout during PDF extraction; treat those passages as flagged
-  for manual verification rather than silently reconstructing them.
-- The nomenclature is preserved as one complete record per matching medicine row.
+- PDF running headers and footers were removed during ANPP cleaning.
+- Adverse-effects tables in ANPP PDFs may have lost their original
+  visual column layout during extraction. Treat those passages as
+  requiring manual verification.
+- Each MIPH Excel data row is retained as one record.
+- Populated Excel columns are preserved in searchable text
+  and structured fields.
+- MIPH catalogue coverage uses exact normalized DCI matching only.
+  Salt, derivative, combination, and brand relationships require
+  separate auditing.

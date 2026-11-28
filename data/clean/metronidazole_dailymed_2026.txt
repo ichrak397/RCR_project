@@ -114,7 +114,7 @@ anaerobes or obligate aerobes.
 Antimicrobial Activity
 
 Metronidazole has been shown to be active against most isolates of the following
-bacteria both in vitroand in clinical infections as described in the INDICATIONS AND
+bacteria both in vitro and in clinical infections as described in the INDICATIONS AND
 USAGEsection.
 Gram-positive anaerobes
 Clostridiumspecies

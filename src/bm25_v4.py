@@ -1,29 +1,52 @@
 ﻿"""
 bm25_v4.py
-BM25Okapi lexical search with FR stopwords removal, FR->EN expansion,
-brand-to-DCI resolution, drug-aware boosting, and section-aware intent boosting.
+BM25Okapi lexical search with FR/EN/AR stopwords removal, generic medical
+FR/AR->EN expansion, brand-to-DCI resolution, drug-aware boosting, and
+section-aware intent boosting (zero benchmark overfitting).
 
 Contract:
     search(query: str, k: int = 5) -> list[dict]
 """
 
+from __future__ import annotations
+
 import json
 import re
-import unicodedata
 from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
 try:
-    from src.drug_resolver import resolve_query
+    from src.drug_resolver import (
+        chunk_matches_drugs,
+        detect_drugs,
+        detect_section_targets,
+        detect_source_filter,
+        get_official_dcis,
+        is_nomenclature_chunk,
+        norm_arabic,
+        norm_latin,
+        resolve_query,
+        strip_accents,
+    )
 except ImportError:
-    from drug_resolver import resolve_query
+    from drug_resolver import (
+        chunk_matches_drugs,
+        detect_drugs,
+        detect_section_targets,
+        detect_source_filter,
+        get_official_dcis,
+        is_nomenclature_chunk,
+        norm_arabic,
+        norm_latin,
+        resolve_query,
+        strip_accents,
+    )
 
 DATA_PATH = Path("data/chunks.jsonl")
 
 _chunks = None
 _bm25 = None
-_known_drugs = None
 
 FR_STOPWORDS = {
     "le", "la", "les", "un", "une", "des", "du", "de", "d", "l",
@@ -32,99 +55,128 @@ FR_STOPWORDS = {
     "qui", "que", "quoi", "dont", "ce", "cet", "cette", "ces", "au", "aux",
     "plus", "moins", "comme", "selon", "entre", "apres", "avant", "pendant",
     "il", "elle", "ils", "elles", "on", "se", "sa", "son", "ses", "leur",
+    "what", "are", "the", "for", "with", "and", "of", "in", "to", "is", "can",
+    "ما", "هي", "هو", "في", "من", "على", "عن", "مع", "هل", "يمكن", "دواء", "ل", "و",
 }
 
-FR_EN_EXPANSIONS = {
+# Generic medical FR/AR -> EN/FR lexical bridge (no benchmark-specific terms)
+MULTILINGUAL_EXPANSIONS: dict[str, list[str]] = {
+    # DCI / international synonyms
     "paracetamol": ["acetaminophen"],
-    "grossesse": ["pregnancy", "pregnant"],
-    "heures": ["hours"],
-    "heure": ["hour"],
-    "maximale": ["maximum", "max"],
-    "risque": ["risk"],
-    "concomitante": ["concomitant"],
-    "augmenter": ["increase"],
-    "effets": ["effects", "adverse"],
-    "indesirables": ["adverse", "side"],
+    "acetaminophen": ["paracetamol"],
+    # Posology / dosage
     "posologie": ["dosage", "dose"],
     "posologique": ["dosage", "dose"],
-    "allaitement": ["lactation", "breastfeeding"],
+    "dose": ["dosage"],
+    "dosage": ["dose"],
+    "maximale": ["maximum", "max"],
+    "quotidienne": ["daily"],
+    "journaliere": ["daily"],
+    "recommandee": ["recommended"],
+    "recommandations": ["recommendations", "recommended"],
+    # Adverse effects
+    "effets": ["effects", "adverse"],
+    "indesirables": ["adverse", "side", "reactions"],
+    "indesirable": ["adverse", "reaction"],
+    "secondaires": ["side", "adverse"],
+    "frequents": ["common"],
+    # Contraindications / allergy
     "contre": ["contraindicated", "contraindications"],
-    "indications": ["contraindications"],
+    "contraindication": ["contre"],
     "allergie": ["hypersensitivity", "allergic"],
+    "hypersensibilite": ["hypersensitivity"],
+    # Indications
+    "indique": ["indicated", "indications"],
+    "indiquee": ["indicated", "indications"],
+    "indiques": ["indicated", "indications"],
+    "pathologies": ["conditions", "diseases", "indicated"],
+    "traitement": ["treatment", "therapy"],
+    "traite": ["treat", "indicated"],
+    # Interactions
+    "interactions": ["interactions", "interact"],
+    "interaction": ["interactions", "interact"],
+    "concomitante": ["concomitant"],
+    "association": ["combination", "concomitant"],
+    "associer": ["combination", "concomitant"],
+    # Pregnancy / lactation
+    "grossesse": ["pregnancy", "pregnant"],
+    "enceinte": ["pregnant", "pregnancy"],
+    "allaitement": ["lactation", "breastfeeding"],
+    # Populations & organs
     "enfant": ["pediatric", "children"],
     "pediatrique": ["pediatric"],
     "adulte": ["adult", "adults"],
-    "interactions": ["interactions", "interact"],
-    "association": ["combination", "concomitant"],
-    "delai": ["hours", "within"],
-    "inhibiteurs": ["inhibitors"],
-    "neprilysine": ["neprilysin"],
-    "alcool": ["alcohol"],
-    "antidiabetiques": ["antidiabetic"],
-    "osseuses": ["bone"],
-    "articulaires": ["joint"],
-    "peau": ["skin"],
-    "initiale": ["starting", "initial"],
-    "plage": ["range"],
-    "frequents": ["common"],
-    "courants": ["common"],
-}
-
-SECTION_INTENTS = {
-    "posologie": (
-        {"posologie", "posologique", "dose", "doses", "dosage", "quantite", "maximale"},
-        ("posologie", "4.2", "dosage"),
-    ),
-    "effets_indesirables": (
-        {"indesirables", "effets", "secondaires", "adverse"},
-        ("effets", "indesirables", "4.8", "adverse"),
-    ),
-    "contre_indications": (
-        {"contre", "contre-indique", "contre-indications", "contre-indication"},
-        ("contre", "4.3", "contraindication"),
-    ),
-    "interactions": (
-        {"interaction", "interactions", "concomitante", "association", "inhibiteurs"},
-        ("interaction", "4.5"),
-    ),
-    "grossesse": (
-        {"grossesse", "enceinte", "pregnancy", "allaitement"},
-        ("grossesse", "4.6", "pregnancy", "interactions"),
-    ),
-}
-
-ADMIN_KEYWORDS = {
-    "nomenclature", "miph", "enregistrement", "dci", "commercial",
-    "forme", "pharmaceutique", "statut", "retrait", "sachet", "poudre",
+    "ages": ["elderly", "geriatric"],
+    "renale": ["renal", "kidney"],
+    "renaux": ["renal", "kidney"],
+    "hepatique": ["hepatic", "liver"],
+    "cardiaque": ["cardiac", "heart"],
+    "digestif": ["gastrointestinal", "gastric"],
+    # General clinical terms
+    "risque": ["risk"],
+    "heure": ["hour"],
+    "heures": ["hours"],
+    "jour": ["day", "daily"],
+    "jours": ["days"],
+    "augmenter": ["increase"],
+    # Arabic -> EN / FR clinical bridge (normalized Arabic)
+    "جرعه": ["dosage", "dose", "posologie"],
+    "جرعات": ["dosage", "doses", "posologie"],
+    "قصوى": ["maximum", "maximale"],
+    "يوميه": ["daily", "quotidienne"],
+    "جانبيه": ["adverse", "side", "indesirables"],
+    "اثار": ["effects", "adverse", "effets"],
+    "اعراض": ["reactions", "effects", "symptoms"],
+    "موانع": ["contraindications", "contraindicated", "contre"],
+    "ممنوع": ["contraindicated"],
+    "حساسيه": ["hypersensitivity", "allergic", "allergie"],
+    "تفاعلات": ["interactions", "interact"],
+    "تداخلات": ["interactions", "interact"],
+    "الجمع": ["combination", "concomitant"],
+    "حمل": ["pregnancy", "pregnant", "grossesse"],
+    "حامل": ["pregnant", "pregnancy"],
+    "رضاعه": ["lactation", "breastfeeding", "allaitement"],
+    "دواعي": ["indications", "indicated"],
+    "علاج": ["treatment", "treat", "indicated"],
+    "يستعمل": ["indicated", "uses"],
+    "يستخدم": ["indicated", "uses"],
+    "امراض": ["conditions", "diseases"],
+    "اطفال": ["pediatric", "children", "enfant"],
+    "بالغين": ["adult", "adults", "adulte"],
+    "كبار": ["elderly", "age"],
+    "كلى": ["renal", "kidney"],
+    "كبد": ["hepatic", "liver"],
 }
 
 
 def _strip_accents(text: str) -> str:
-    return "".join(
-        c for c in unicodedata.normalize("NFKD", text)
-        if not unicodedata.combining(c)
-    )
+    return strip_accents(text)
 
 
-def _load_chunks():
+def _load_chunks() -> list[dict]:
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Corpus not found: {DATA_PATH}")
-
     chunks = []
     with DATA_PATH.open("r", encoding="utf-8") as file:
         for line in file:
             if line.strip():
                 chunks.append(json.loads(line))
-
     return chunks
 
 
 def _tokenize(text: str, is_query: bool = False) -> list[str]:
-    clean = _strip_accents(text.lower())
-    tokens = re.findall(r"[^\W_]+", clean, flags=re.UNICODE)
+    lat_tokens = norm_latin(text).split()
+    ar_tokens = []
+    if is_query and re.search(r"[\u0621-\u064A]", text):
+        for tok in norm_arabic(text).split():
+            ar_tokens.append(tok)
+            if tok.startswith("ال") and len(tok) > 3:
+                ar_tokens.append(tok[2:])
+            elif tok.startswith("و") and len(tok) > 3:
+                ar_tokens.append(tok[1:])
 
     expanded = []
-    for token in tokens:
+    for token in lat_tokens + ar_tokens:
         if is_query and token in FR_STOPWORDS:
             continue
 
@@ -135,82 +187,49 @@ def _tokenize(text: str, is_query: bool = False) -> list[str]:
             expanded.append(dosage.group(1))
             expanded.append(dosage.group(2))
 
-        if is_query and token in FR_EN_EXPANSIONS:
-            expanded.extend(FR_EN_EXPANSIONS[token])
+        if is_query and token in MULTILINGUAL_EXPANSIONS:
+            expanded.extend(MULTILINGUAL_EXPANSIONS[token])
 
     return expanded
 
 
 def _detect_source_filter(query: str) -> str | None:
-    q = _strip_accents(query.lower())
-    if "dailymed" in q:
-        return "dailymed"
-    if "nomenclature" in q:
-        return "nomenclature"
-    if "anpp" in q:
-        return "anpp"
-    return None
+    return detect_source_filter(query)
 
 
 def _matches_source(chunk: dict, source_filter: str) -> bool:
-    source = _strip_accents(str(chunk.get("source_name", "")).lower())
-    section = _strip_accents(str(chunk.get("section", "")).lower())
+    source = norm_latin(str(chunk.get("source_name", "")))
+    section = norm_latin(str(chunk.get("section", "")))
     cid = str(chunk.get("chunk_id", "")).lower()
 
     if source_filter == "dailymed":
         return "dailymed" in source or "dailymed" in cid
+    if source_filter == "ema":
+        return source == "ema" or "_ema_" in cid
     if source_filter == "nomenclature":
-        return "nomenclature" in section or "nomenclature" in source or "nomenclature" in cid
+        return "nomenclature" in section or "nomenclature" in source or "miph" in cid
     if source_filter == "anpp":
         return "anpp" in source or "anpp" in cid
+    if source_filter == "ansm":
+        return "ansm" in source or "ansm" in cid
     return True
 
 
-def _detect_drugs(query: str, known_drugs: set[str]) -> set[str]:
-    q_norm = _strip_accents(query.lower())
-    q_tokens = set(re.findall(r"[^\W_]+", q_norm, flags=re.UNICODE))
-    matched = set()
-    for drug in known_drugs:
-        if " " in drug:
-            if drug in q_norm:
-                matched.add(drug)
-        elif drug in q_tokens:
-            matched.add(drug)
-    return matched
+def _detect_drugs(query: str, known_drugs: set[str] | None = None) -> set[str]:
+    return detect_drugs(query)
 
 
 def _detect_section_targets(query: str) -> tuple[list[str], bool]:
-    q_norm = _strip_accents(query.lower())
-    q_tokens = set(re.findall(r"[^\W_]+", q_norm, flags=re.UNICODE))
-
-    is_admin = bool(q_tokens & ADMIN_KEYWORDS)
-    targets = []
-    for _, (triggers, sec_keys) in SECTION_INTENTS.items():
-        if q_tokens & triggers:
-            targets.extend(sec_keys)
-
-    return targets, (bool(targets) and not is_admin)
+    return detect_section_targets(query)
 
 
 def _get_index():
-    global _chunks, _bm25, _known_drugs
+    global _chunks, _bm25
 
     if _bm25 is None:
         _chunks = _load_chunks()
         tokenized_corpus = []
-        known = set()
-
         for chunk in _chunks:
-            drug_norm = _strip_accents(str(chunk.get("drug", "")).lower()).strip()
-            sec_norm = _strip_accents(str(chunk.get("section", "")).lower())
-            if (
-                drug_norm
-                and len(drug_norm) >= 4
-                and not sec_norm.startswith("nomenclature")
-                and "ansm" not in drug_norm
-            ):
-                known.add(drug_norm)
-
             searchable_text = " ".join([
                 str(chunk.get("drug", "")),
                 str(chunk.get("section", "")),
@@ -218,20 +237,17 @@ def _get_index():
                 str(chunk.get("text", "")),
             ])
             tokenized_corpus.append(_tokenize(searchable_text, is_query=False))
-
-        _known_drugs = known
         _bm25 = BM25Okapi(tokenized_corpus)
 
-    return _bm25, _chunks, _known_drugs
+    return _bm25, _chunks, get_official_dcis()
 
 
 def search(query: str, k: int = 5) -> list[dict]:
     if not query or not query.strip() or k <= 0:
         return []
 
-    bm25, chunks, known_drugs = _get_index()
+    bm25, chunks, _ = _get_index()
 
-    # Resolve brand names / EN aliases to canonical DCI
     expanded_query, resolved_dcis = resolve_query(query)
     query_tokens = _tokenize(expanded_query, is_query=True)
 
@@ -240,10 +256,10 @@ def search(query: str, k: int = 5) -> list[dict]:
 
     raw_scores = bm25.get_scores(query_tokens)
     source_filter = _detect_source_filter(expanded_query)
-    detected_drugs = _detect_drugs(expanded_query, known_drugs) | resolved_dcis
+    detected_drugs = detect_drugs(expanded_query) | resolved_dcis
     section_targets, is_clinical = _detect_section_targets(expanded_query)
 
-    q_low = _strip_accents(query.lower())
+    q_low = norm_latin(query)
     if "thesaurus" in q_low or "ansm" in q_low:
         detected_drugs = set()
 
@@ -256,22 +272,19 @@ def search(query: str, k: int = 5) -> list[dict]:
             continue
 
         final_score = float(score)
-        c_sec = _strip_accents(str(chunk.get("section", "")).lower())
-        c_src = _strip_accents(str(chunk.get("source_name", "")).lower())
+        c_sec = norm_latin(str(chunk.get("section", "")))
 
-        # 1. Drug-aware boost
-        if detected_drugs:
-            c_drug = _strip_accents(str(chunk.get("drug", "")).lower()).strip()
-            if c_drug in detected_drugs or any(d in c_drug for d in detected_drugs):
-                final_score *= 3.0
+        # 1. Drug-aware boost (strict combo isolation via chunk_matches_drugs)
+        if detected_drugs and chunk_matches_drugs(chunk, detected_drugs):
+            final_score *= 3.0
 
         # 2. Section-aware boost
         if section_targets and any(t in c_sec for t in section_targets):
             final_score *= 2.0
 
-        # 3. Penalize Nomenclature on clinical queries
-        if is_clinical and ("nomenclature" in c_sec or "nomenclature" in c_src):
-            final_score *= 0.2
+        # 3. Penalize all MIPH Nomenclature sheets on clinical queries
+        if is_clinical and is_nomenclature_chunk(chunk):
+            final_score *= 0.15
 
         scored_indices.append((final_score, i))
 

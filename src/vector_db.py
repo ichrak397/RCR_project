@@ -73,10 +73,16 @@ def main():
         client.delete_collection(name=COLLECTION_NAME)
         print("Old collection deleted.")
 
-    # 6. Create a clean collection
+    # 6. Create a clean collection with cosine HNSW space and high recall parameters
     collection = client.create_collection(
         name=COLLECTION_NAME,
-        metadata={"description": "Pharmeazor pharmaceutical chunks"}
+        metadata={
+            "description": "Pharmeazor pharmaceutical chunks",
+            "hnsw:space": "cosine",
+            "hnsw:construction_ef": 256,
+            "hnsw:search_ef": 256,
+            "hnsw:M": 32,
+        },
     )
 
     # 7. Insert all chunks

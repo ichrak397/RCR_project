@@ -1,8 +1,11 @@
 """
 drug_resolver.py
-Generic Brand Name & EN/FR alias -> Canonical DCI resolver.
-Built automatically from data/entities.csv and MIPH Nomenclature chunks in data/chunks.jsonl.
+Generic Brand Name & FR/EN/AR alias -> Canonical DCI resolver,
+plus shared query-intent and drug-matching utilities for BM25 and Semantic search.
+Built dynamically from data/entities.csv and MIPH Nomenclature chunks in data/chunks.jsonl.
 """
+
+from __future__ import annotations
 
 import csv
 import json
@@ -19,111 +22,326 @@ STOP_BRANDS = {
     "comprime", "gelule", "creme", "pommade", "solution", "poudre",
     "oral", "injectable", "retard", "chrono", "rapid", "extra",
     "mylan", "biogaran", "sandoz", "saidal", "sanofi", "pfizer",
+    "prof", "pain", "dose", "code", "test", "form", "type", "risk",
+    "acid", "pour", "avec", "sans", "dans", "association", "seul",
+}
+
+# Arabic names & common Arabic commercial transliterations -> canonical Latin DCI key
+AR_DCI_ALIASES: dict[str, str] = {
+    "باراسيتامول": "paracetamol",
+    "اسيتامينوفين": "paracetamol",
+    "دوليبران": "paracetamol",
+    "بانادول": "paracetamol",
+    "ايبوبروفين": "ibuprofene",
+    "بروفين": "ibuprofene",
+    "ديكلوفيناك": "diclofenac",
+    "فولتارين": "diclofenac",
+    "كيتوبروفين": "ketoprofene",
+    "بروفينيد": "ketoprofene",
+    "نابروكسين": "naproxene",
+    "اسبيرين": "acide acetylsalicylique",
+    "اسبرين": "acide acetylsalicylique",
+    "حمض اسيتيل ساليسيليك": "acide acetylsalicylique",
+    "حمض الاسيتيل ساليسيليك": "acide acetylsalicylique",
+    "ميلوكسيكام": "meloxicam",
+    "بيروكسيكام": "piroxicam",
+    "سيليكوكسيب": "celecoxib",
+    "ترامادول": "tramadol",
+    "باراسيتامول كوديين": "paracetamol codeine",
+    "باراسيتامول مع الكوديين": "paracetamol codeine",
+    "كوديين": "paracetamol codeine",
+    "كودايين": "paracetamol codeine",
+    "نيفوبام": "nefopam",
+    "اموكسيسيلين": "amoxicilline",
+    "اموكسيسيلين حمض الكلافولانيك": "amoxicilline acide clavulanique",
+    "اموكسيسيلين حمض كلافولانيك": "amoxicilline acide clavulanique",
+    "اوغمنتين": "amoxicilline acide clavulanique",
+    "اوجمنتين": "amoxicilline acide clavulanique",
+    "سيفيكسيم": "cefixime",
+    "سيفوروكسيم": "cefuroxime",
+    "سيفترياكسون": "ceftriaxone",
+    "ازيثروميسين": "azithromycine",
+    "كلاريثروميسين": "clarithromycine",
+    "سيبروفلوكساسين": "ciprofloxacine",
+    "ليفوفلوكساسين": "levofloxacine",
+    "دوكسيسيكلين": "doxycycline",
+    "كوتريموكسازول": "cotrimoxazole",
+    "باكتريم": "cotrimoxazole",
+    "سلفاميثوكسازول": "cotrimoxazole",
+    "تريميثوبريم": "cotrimoxazole",
+    "ميترونيدازول": "metronidazole",
+    "فلاجيل": "metronidazole",
+    "جنتاميسين": "gentamicine",
+    "جينتاميسين": "gentamicine",
+    "كلينداميسين": "clindamycine",
+    "املوديبين": "amlodipine",
+    "نيفيديبين": "nifedipine",
+    "بيريندوبريل": "perindopril",
+    "راميبريل": "ramipril",
+    "انالابريل": "enalapril",
+    "لوسارتان": "losartan",
+    "لوزارتان": "losartan",
+    "فالسارتان": "valsartan",
+    "فالسرتان": "valsartan",
+    "بيسوبرولول": "bisoprolol",
+    "اتينولول": "atenolol",
+    "نيبيفولول": "nebivolol",
+    "هيدروكلوروثيازيد": "hydrochlorothiazide",
+    "انداباميد": "indapamide",
+    "سبيرونولاكتون": "spironolactone",
+    "ميثيل دوبا": "methyldopa",
+    "ميثيلدوبا": "methyldopa",
+    "الدوميت": "methyldopa",
+}
+
+# Multilingual (FR / EN / AR) section intent triggers -> chunk section substrings
+SECTION_INTENTS: dict[str, tuple[set[str], tuple[str, ...]]] = {
+    "indications": (
+        {
+            "indication", "indications", "indique", "indiquee", "indiques",
+            "pathologie", "pathologies", "traite", "traiter", "traitement",
+            "indicated", "uses", "treat", "treatment", "conditions",
+            "دواعي", "يستعمل", "يستخدم", "يعالج", "علاج", "امراض",
+        },
+        ("indications", "4.1"),
+    ),
+    "posologie": (
+        {
+            "posologie", "posologique", "dose", "doses", "dosage", "quantite",
+            "maximale", "maximum", "quotidienne", "journaliere", "administration",
+            "recommended", "daily", "directions", "regimen",
+            "جرعه", "الجرعه", "جرعات", "الجرعات", "مقدار", "القصوى",
+        },
+        ("posologie", "4.2", "dosage", "administration"),
+    ),
+    "effets_indesirables": (
+        {
+            "indesirables", "indesirable", "effets", "secondaires", "secondaire",
+            "adverse", "reactions", "reaction", "side", "toxicity",
+            "جانبيه", "الجانبيه", "اعراض", "الاعراض", "اثار", "الاثار", "مضاعفات",
+        },
+        ("effets", "indesirables", "4.8", "adverse"),
+    ),
+    "contre_indications": (
+        {
+            "contre", "contre-indique", "contre-indications", "contre-indication",
+            "contraindication", "contraindications", "contraindicated",
+            "موانع", "الموانع", "ممنوع", "يمنع",
+        },
+        ("contre", "4.3", "contraindication"),
+    ),
+    "interactions": (
+        {
+            "interaction", "interactions", "associer", "association", "concomitante",
+            "concomitant", "interact", "combining", "combination",
+            "تفاعلات", "التفاعلات", "تداخلات", "التداخلات", "تعارض", "الجمع", "مع",
+        },
+        ("interaction", "4.5"),
+    ),
+    "grossesse": (
+        {
+            "grossesse", "enceinte", "pregnancy", "pregnant", "allaitement",
+            "lactation", "breastfeeding",
+            "حمل", "الحمل", "حامل", "الحامل", "رضاعه", "الرضاعه",
+        },
+        ("grossesse", "4.6", "pregnancy", "interactions"),
+    ),
+}
+
+ADMIN_KEYWORDS = {
+    "nomenclature", "miph", "enregistrement", "dci", "commercial",
+    "pharmaceutique", "statut", "retrait", "retraits", "renouveles",
+    "equivalents", "equivalent", "generiques", "generique",
+    "registration", "registered", "brand", "withdrawal",
+    "تسجيل", "الاسم التجاري", "بدائل", "مثائل", "سحب", "قائمه",
 }
 
 _alias_to_dci: dict[str, str] | None = None
+_ar_alias_to_dci: dict[str, str] | None = None
 _canonical_dcis: set[str] | None = None
 
 
-def _norm(text: str) -> str:
-    s = "".join(
-        c for c in unicodedata.normalize("NFKD", str(text).lower())
+def strip_accents(text: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", str(text))
         if not unicodedata.combining(c)
     )
-    s = re.sub(r"[^a-z0-9\s\-]", " ", s)
+
+
+def norm_latin(text: str) -> str:
+    s = strip_accents(str(text).lower())
+    s = re.sub(r"[^a-z0-9]+", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _load_mappings() -> tuple[dict[str, str], set[str]]:
-    global _alias_to_dci, _canonical_dcis
-    if _alias_to_dci is not None and _canonical_dcis is not None:
-        return _alias_to_dci, _canonical_dcis
+def norm_drug_key(text: str) -> str:
+    """Normalize a drug identifier/DCI into canonical accent-free space-separated form."""
+    s = re.sub(r"\(.*?\)", " ", str(text))
+    return norm_latin(s)
+
+
+def norm_arabic(text: str) -> str:
+    s = str(text)
+    s = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", s)
+    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
+    s = s.replace("ة", "ه").replace("ى", "ي")
+    # Use Arabic letter range (0621-064A) so Arabic punctuation (؟ ، ؛) is stripped
+    s = re.sub(r"[^\u0621-\u064Aa-zA-Z0-9\s]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _clean_brand_entry(raw: str) -> list[str]:
+    """Extract clean brand aliases from entities.csv cells such as 'ESIDREX (non disp. seul)'."""
+    s = re.sub(r"\(.*?\)", " ", raw)
+    s = re.sub(r"(?i)en\s+association\s*:", " ", s)
+    out = []
+    for part in re.split(r"[,;/|]", s):
+        cleaned = norm_latin(part)
+        if len(cleaned) >= 4 and cleaned not in STOP_BRANDS:
+            out.append(cleaned)
+    return out
+
+
+def _load_mappings() -> tuple[dict[str, str], set[str], dict[str, str]]:
+    global _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
+    if _alias_to_dci is not None and _canonical_dcis is not None and _ar_alias_to_dci is not None:
+        return _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
 
     alias_map: dict[str, str] = {}
     dcis: set[str] = set()
 
-    # 1. Load data/entities.csv (highest priority: clean DCI FR, DCI EN, brand_names)
+    # 1. Load data/entities.csv (40 official DCIs)
     if ENTITIES_PATH.exists():
         with ENTITIES_PATH.open("r", encoding="utf-8-sig") as f:
             for row in csv.DictReader(f):
-                dci_fr = _norm(row.get("dci_fr", ""))
-                if not dci_fr:
+                raw_dci_fr = row.get("dci_fr", "")
+                canonical = norm_drug_key(raw_dci_fr)
+                if not canonical:
                     continue
-                dcis.add(dci_fr)
-                alias_map[dci_fr] = dci_fr
+                dcis.add(canonical)
+                alias_map[canonical] = canonical
+
+                # Parenthetical synonyms in dci_fr (e.g. sulfamethoxazole + trimethoprime)
+                for paren in re.findall(r"\((.*?)\)", raw_dci_fr):
+                    p_norm = norm_latin(paren)
+                    if len(p_norm) >= 5:
+                        alias_map.setdefault(p_norm, canonical)
+                    for comp in re.split(r"[+/|,;]", paren):
+                        c_norm = norm_latin(comp)
+                        if len(c_norm) >= 6 and c_norm not in dcis:
+                            alias_map.setdefault(c_norm, canonical)
+
+                # Specific secondary component that uniquely identifies a combo
+                if canonical == "amoxicilline acide clavulanique":
+                    alias_map.setdefault("acide clavulanique", canonical)
+                    alias_map.setdefault("clavulanate", canonical)
+                    alias_map.setdefault("clavulanic acid", canonical)
 
                 # English DCI aliases (e.g. "acetaminophen / paracetamol")
                 for en in re.split(r"[/|,;]", row.get("dci_en", "")):
-                    en_n = _norm(en)
-                    if len(en_n) >= 4:
-                        alias_map[en_n] = dci_fr
+                    en_n = norm_latin(en)
+                    if len(en_n) >= 4 and en_n not in STOP_BRANDS:
+                        alias_map.setdefault(en_n, canonical)
 
                 # Brand names (e.g. "DOLIPRANE|PANADOL|PARALGAN")
-                for brand in re.split(r"[|,;]", row.get("brand_names", "")):
-                    b_n = _norm(brand)
-                    if len(b_n) >= 4 and b_n not in STOP_BRANDS:
-                        alias_map[b_n] = dci_fr
+                for brand in re.split(r"[|]", row.get("brand_names", "")):
+                    for b_n in _clean_brand_entry(brand):
+                        alias_map.setdefault(b_n, canonical)
 
     # 2. Enrich from MIPH Nomenclature chunks in data/chunks.jsonl
-    # Maps Algerian brand names (e.g. ARTIZ -> cetirizine) to canonical DCI
+    # Only index single-ingredient or exact-combo matches (skip multi-drug OTC cold meds like Humex/Rynza)
     if CHUNKS_PATH.exists():
-        # Sort DCIs longest-first for accurate prefix/substring matching
         sorted_dcis = sorted(dcis, key=len, reverse=True)
         with CHUNKS_PATH.open("r", encoding="utf-8") as f:
             for line in f:
                 if not line.strip():
                     continue
                 c = json.loads(line)
-                if "nomenclature" not in str(c.get("section", "")).lower():
+                if str(c.get("section", "")).strip().lower() != "nomenclature aout 2026":
                     continue
                 text = c.get("text", "")
                 m_brand = re.search(r"NOM DE MARQUE\s*:\s*(.+)", text, flags=re.I)
                 if not m_brand:
                     continue
-                brand_raw = _norm(m_brand.group(1))
+                brand_raw = norm_latin(m_brand.group(1))
                 if len(brand_raw) < 4 or brand_raw in STOP_BRANDS:
                     continue
 
-                raw_dci = _norm(c.get("drug", ""))
+                raw_dci = norm_latin(c.get("drug", ""))
+                has_slash = "/" in str(c.get("drug", ""))
                 canonical = None
                 for d in sorted_dcis:
-                    if raw_dci == d or raw_dci.startswith(d + " ") or d in raw_dci:
+                    if raw_dci == d or raw_dci.startswith(d + " "):
+                        canonical = d
+                        break
+                    if not has_slash and f" {d} " in f" {raw_dci} ":
+                        canonical = d
+                        break
+                    if has_slash and " " in d and all(w in raw_dci for w in d.split()):
                         canonical = d
                         break
 
                 if canonical:
                     alias_map.setdefault(brand_raw, canonical)
-                    # Also index first word of brand if distinctive (e.g. "artiz 10mg" -> "artiz")
                     first_tok = brand_raw.split()[0]
                     if len(first_tok) >= 5 and first_tok not in STOP_BRANDS and not first_tok.isdigit():
                         alias_map.setdefault(first_tok, canonical)
 
+    # 3. Arabic alias map (normalized Arabic -> canonical Latin DCI)
+    ar_map: dict[str, str] = {}
+    for ar_term, dci in AR_DCI_ALIASES.items():
+        ar_n = norm_arabic(ar_term)
+        if ar_n:
+            ar_map[ar_n] = dci
+            if not ar_n.startswith("ال"):
+                ar_map["ال" + ar_n] = dci
+                ar_map["لل" + ar_n] = dci
+                for pref in ("ب", "ل", "و", "ك", "ف"):
+                    ar_map[pref + ar_n] = dci
+                    ar_map[pref + "ال" + ar_n] = dci
+
     _alias_to_dci = alias_map
     _canonical_dcis = dcis
-    return _alias_to_dci, _canonical_dcis
+    _ar_alias_to_dci = ar_map
+    return _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
+
+
+def get_official_dcis() -> set[str]:
+    _, dcis, _ = _load_mappings()
+    return set(dcis)
 
 
 def resolve_query(query: str) -> tuple[str, set[str]]:
     """
-    Detect any brand name or FR/EN DCI in the query.
-    Returns:
-        expanded_query: original query + resolved canonical DCI(s) appended if missing
-        detected_dcis: set of canonical DCIs (normalized, accent-free)
+    Detect any brand name or FR/EN/AR DCI in the query.
+    Longest aliases are matched first with span masking so compound drugs
+    (e.g. amoxicilline + acide clavulanique) do not trigger mono-component aliases.
     """
-    q_norm = _norm(query)
+    q_norm = norm_latin(query)
     if "thesaurus" in q_norm or "ansm" in q_norm:
         return query, set()
 
-    alias_map, _ = _load_mappings()
+    alias_map, _, ar_map = _load_mappings()
     detected: set[str] = set()
 
-    # Check multi-word and single-word aliases using word boundaries
-    q_padded = f" {q_norm} "
-    for alias, dci in alias_map.items():
-        if f" {alias} " in q_padded:
-            detected.add(dci)
+    # Latin span-masked longest-first matching
+    masked = f" {q_norm} "
+    for alias in sorted(alias_map.keys(), key=len, reverse=True):
+        needle = f" {alias} "
+        if needle in masked:
+            detected.add(alias_map[alias])
+            masked = masked.replace(needle, " " + ("_" * len(alias)) + " ")
 
-    # Append resolved DCI(s) to query if not already present (helps both BM25 and Semantic)
+    # Arabic span-masked longest-first matching
+    q_ar = norm_arabic(query)
+    if re.search(r"[\u0600-\u06FF]", q_ar):
+        masked_ar = f" {q_ar} "
+        for ar_alias in sorted(ar_map.keys(), key=len, reverse=True):
+            needle = f" {ar_alias} "
+            if needle in masked_ar:
+                detected.add(ar_map[ar_alias])
+                masked_ar = masked_ar.replace(needle, " " + ("_" * len(ar_alias)) + " ")
+
     to_add = [dci for dci in sorted(detected) if dci not in q_norm]
     if to_add:
         expanded = f"{query} ({' '.join(to_add)})"
@@ -133,17 +351,109 @@ def resolve_query(query: str) -> tuple[str, set[str]]:
     return expanded, detected
 
 
-if __name__ == "__main__":
-    aliases, dcis = _load_mappings()
-    print(f"Loaded {len(dcis)} canonical DCIs and {len(aliases)} total aliases/brands.\n")
+def detect_drugs(query: str) -> set[str]:
+    """Detect canonical DCIs (from the 40 official DCIs) in a query."""
+    _, detected = resolve_query(query)
+    return detected
 
+
+def detect_section_targets(query: str) -> tuple[list[str], bool]:
+    """Return (target section substrings, is_clinical) supporting FR, EN, and AR."""
+    q_lat = norm_latin(query)
+    q_ar = norm_arabic(query)
+    lat_tokens = set(q_lat.split())
+    ar_tokens = set(q_ar.split())
+    all_tokens = lat_tokens | ar_tokens
+
+    # Also match Arabic tokens stripped of leading "ال" or "و"
+    for tok in list(ar_tokens):
+        if tok.startswith("ال") and len(tok) > 3:
+            all_tokens.add(tok[2:])
+        if tok.startswith("و") and len(tok) > 3:
+            all_tokens.add(tok[1:])
+        if tok.startswith("لل") and len(tok) > 3:
+            all_tokens.add(tok[2:])
+
+    is_admin = bool(all_tokens & ADMIN_KEYWORDS) or any(
+        kw in q_ar for kw in ("الاسم التجاري", "قائمه الادويه", "نومونكلاتور")
+    )
+
+    targets: list[str] = []
+    for _, (triggers, sec_keys) in SECTION_INTENTS.items():
+        if all_tokens & triggers:
+            targets.extend(sec_keys)
+
+    # Preserve order while deduplicating
+    seen: set[str] = set()
+    unique_targets = [t for t in targets if not (t in seen or seen.add(t))]
+    return unique_targets, (bool(unique_targets) and not is_admin)
+
+
+def detect_source_filter(query: str) -> str | None:
+    q = norm_latin(query)
+    if "dailymed" in q:
+        return "dailymed"
+    if "ema" in q:
+        return "ema"
+    if "nomenclature" in q or "miph" in q:
+        return "nomenclature"
+    if "anpp" in q:
+        return "anpp"
+    if "ansm" in q or "thesaurus" in q:
+        return "ansm"
+    return None
+
+
+def is_nomenclature_chunk(chunk_or_meta: dict) -> bool:
+    sec = norm_latin(str(chunk_or_meta.get("section", "")))
+    src = norm_latin(str(chunk_or_meta.get("source_name", "")))
+    return (
+        "nomenclature" in src
+        or "nomenclature" in sec
+        or sec in {"retraits", "non renouveles"}
+    )
+
+
+def chunk_matches_drugs(chunk_or_meta: dict, detected_drugs: set[str]) -> bool:
+    """
+    Check whether a chunk belongs to any of the detected canonical DCIs,
+    preventing single-drug queries (e.g. paracetamol) from matching combos (paracetamol_codeine).
+    """
+    if not detected_drugs:
+        return False
+
+    c_drug_norm = norm_drug_key(chunk_or_meta.get("drug", ""))
+    if not c_drug_norm:
+        return False
+
+    if c_drug_norm in detected_drugs:
+        return True
+
+    # For MIPH records, drug field contains salts/forms ("amoxicilline trihydrate exprime en amoxicilline")
+    if is_nomenclature_chunk(chunk_or_meta):
+        padded = f" {c_drug_norm} "
+        for d in detected_drugs:
+            if d == "amoxicilline" and "clavulanique" in c_drug_norm:
+                continue
+            if d == "paracetamol" and "codeine" in c_drug_norm:
+                continue
+            if f" {d} " in padded:
+                return True
+
+    return False
+
+
+if __name__ == "__main__":
+    aliases, dcis, ar_aliases = _load_mappings()
+    print(f"Loaded {len(dcis)} canonical DCIs, {len(aliases)} Latin aliases, {len(ar_aliases)} AR aliases.\n")
     tests = [
         "Quelle est la dose maximale de Doliprane par jour ?",
-        "Quels sont les effets indésirables du Paralgan ?",
-        "Contre-indications du Voltarene pendant la grossesse ?",
-        "Peut-on prendre Profenid avec un anticoagulant ?",
-        "Posologie de Artiz chez l'adulte ?",
+        "Posologie du cotrimoxazole chez l'adulte ?",
+        "Effets indésirables de amoxicilline + acide clavulanique ?",
+        "Quel est le dosage de Esidrex ?",
+        "ما هي الآثار الجانبية لدواء إيبوبروفين؟",
+        "ما هي موانع استعمال الأموكسيسيلين؟",
     ]
     for q in tests:
         exp, found = resolve_query(q)
-        print(f"Q: {q}\n  -> DCIs: {found}\n  -> Expanded: {exp}\n")
+        print(f"Q: {q}\n  -> DCIs: {found} | Targets: {detect_section_targets(q)}\n  -> Expanded: {exp}\n")

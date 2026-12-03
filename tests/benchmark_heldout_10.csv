@@ -1,0 +1,14 @@
+id,type,question,expected_chunk_id,section_cible
+H01,in_corpus,"Pour quelles pathologies le naproxène est-il indiqué ?",naproxene_dailymed_indications_001,Indications
+H02,in_corpus,"Quelles sont les indications thérapeutiques du méloxicam ?",meloxicam_dailymed_indications_001,Indications
+H03,in_corpus,"Quelles infections peuvent être traitées par la céfixime ?",cefixime_dailymed_indications_001,Indications
+H04,in_corpus,"Quelle est la posologie recommandée de l'azithromycine chez l'adulte ?",azithromycine_dailymed_posologie_001,Posologie
+H05,in_corpus,"Quels sont les effets indésirables rénaux de la gentamicine ?",gentamicine_dailymed_effets_indesirables_001_p01,Effets indésirables
+H06,in_corpus,"Quelles sont les interactions médicamenteuses du périndopril avec les diurétiques et le lithium ?",perindopril_dailymed_interactions_001,Interactions
+H07,in_corpus,"Quelles sont les contre-indications du valsartan selon l'EMA ?",valsartan_ema_contre_indications_001,Contre-indications
+H08,in_corpus,"Quelles sont les interactions de la spironolactone avec le potassium et les AINS ?",spironolactone_dailymed_interactions_001,Interactions
+H09,in_corpus,"Quels sont les effets indésirables rapportés pour l'indapamide ?",indapamide_dailymed_effets_indesirables_001_p01,Effets indésirables
+H10,in_corpus,"Quels effets indésirables surviennent au début d'un traitement par méthyldopa ?",methyldopa_dailymed_effets_indesirables_001,Effets indésirables
+OOC01,out_of_corpus,"Quelle est la posologie quotidienne de l'insuline glargine chez l'adulte ?","",Hors corpus (DCI absente)
+OOC02,out_of_corpus,"Quelles sont les contre-indications de la warfarine pendant la grossesse ?","",Hors corpus (DCI absente)
+OOC03,out_of_corpus,"Quels sont les effets indésirables et la posologie du néfopam selon la notice officielle ?","",Hors corpus (RCP absent - Nomenclature seule)

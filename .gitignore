@@ -22,5 +22,6 @@ Thumbs.db
 
 data/chroma_db/
 data/llm_cache.json
+data/llm_reasoning_cache.json
 data/llm_extract_cache.json
 data/graph/llm_extract_cache.json

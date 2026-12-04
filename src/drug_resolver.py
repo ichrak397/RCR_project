@@ -157,8 +157,13 @@ ADMIN_KEYWORDS = {
 }
 
 _alias_to_dci: dict[str, str] | None = None
+_alias_to_dcis: dict[str, set[str]] | None = None
 _ar_alias_to_dci: dict[str, str] | None = None
 _canonical_dcis: set[str] | None = None
+_dci_to_drug_id: dict[str, str] | None = None
+_dci_to_meta: dict[str, dict[str, str]] | None = None
+_atc_to_dci: dict[str, str] | None = None
+_alias_match_type: dict[str, str] | None = None
 
 
 def strip_accents(text: str) -> str:
@@ -203,12 +208,26 @@ def _clean_brand_entry(raw: str) -> list[str]:
 
 
 def _load_mappings() -> tuple[dict[str, str], set[str], dict[str, str]]:
-    global _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
+    global _alias_to_dci, _alias_to_dcis, _canonical_dcis, _ar_alias_to_dci
+    global _dci_to_drug_id, _dci_to_meta, _atc_to_dci, _alias_match_type
     if _alias_to_dci is not None and _canonical_dcis is not None and _ar_alias_to_dci is not None:
         return _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
 
     alias_map: dict[str, str] = {}
+    alias_dcis: dict[str, set[str]] = {}
+    alias_types: dict[str, str] = {}
     dcis: set[str] = set()
+    dci_to_id: dict[str, str] = {}
+    dci_meta: dict[str, dict[str, str]] = {}
+    atc_map: dict[str, str] = {}
+
+    def _reg(alias: str, dci: str, mtype: str, allow_override: bool = False) -> None:
+        if not alias:
+            return
+        alias_dcis.setdefault(alias, set()).add(dci)
+        if allow_override or alias not in alias_map:
+            alias_map[alias] = dci
+            alias_types.setdefault(alias, mtype)
 
     # 1. Load data/entities.csv (40 official DCIs)
     if ENTITIES_PATH.exists():
@@ -219,37 +238,47 @@ def _load_mappings() -> tuple[dict[str, str], set[str], dict[str, str]]:
                 if not canonical:
                     continue
                 dcis.add(canonical)
-                alias_map[canonical] = canonical
+                did = (row.get("drug_id") or "").strip()
+                if did:
+                    dci_to_id[canonical] = did
+                dci_meta[canonical] = {
+                    "drug_id": did,
+                    "dci_fr": raw_dci_fr.strip(),
+                    "dci_en": (row.get("dci_en") or "").strip(),
+                    "atc_code": (row.get("atc_code") or "").strip().upper(),
+                }
+                atc = dci_meta[canonical]["atc_code"]
+                if atc:
+                    atc_map[atc] = canonical
+                _reg(canonical, canonical, "dci_fr", allow_override=True)
 
                 # Parenthetical synonyms in dci_fr (e.g. sulfamethoxazole + trimethoprime)
                 for paren in re.findall(r"\((.*?)\)", raw_dci_fr):
                     p_norm = norm_latin(paren)
                     if len(p_norm) >= 5:
-                        alias_map.setdefault(p_norm, canonical)
+                        _reg(p_norm, canonical, "dci_fr")
                     for comp in re.split(r"[+/|,;]", paren):
                         c_norm = norm_latin(comp)
                         if len(c_norm) >= 6 and c_norm not in dcis:
-                            alias_map.setdefault(c_norm, canonical)
+                            _reg(c_norm, canonical, "dci_fr")
 
                 # Specific secondary component that uniquely identifies a combo
                 if canonical == "amoxicilline acide clavulanique":
-                    alias_map.setdefault("acide clavulanique", canonical)
-                    alias_map.setdefault("clavulanate", canonical)
-                    alias_map.setdefault("clavulanic acid", canonical)
+                    for syn in ("acide clavulanique", "clavulanate", "clavulanic acid"):
+                        _reg(syn, canonical, "dci_en")
 
                 # English DCI aliases (e.g. "acetaminophen / paracetamol")
                 for en in re.split(r"[/|,;]", row.get("dci_en", "")):
                     en_n = norm_latin(en)
                     if len(en_n) >= 4 and en_n not in STOP_BRANDS:
-                        alias_map.setdefault(en_n, canonical)
+                        _reg(en_n, canonical, "dci_en")
 
                 # Brand names (e.g. "DOLIPRANE|PANADOL|PARALGAN")
                 for brand in re.split(r"[|]", row.get("brand_names", "")):
                     for b_n in _clean_brand_entry(brand):
-                        alias_map.setdefault(b_n, canonical)
+                        _reg(b_n, canonical, "brand")
 
     # 2. Enrich from MIPH Nomenclature chunks in data/chunks.jsonl
-    # Only index single-ingredient or exact-combo matches (skip multi-drug OTC cold meds like Humex/Rynza)
     if CHUNKS_PATH.exists():
         sorted_dcis = sorted(dcis, key=len, reverse=True)
         with CHUNKS_PATH.open("r", encoding="utf-8") as f:
@@ -270,22 +299,41 @@ def _load_mappings() -> tuple[dict[str, str], set[str], dict[str, str]]:
                 raw_dci = norm_latin(c.get("drug", ""))
                 has_slash = "/" in str(c.get("drug", ""))
                 canonical = None
+                matched_all: set[str] = set()
+                masked_dci = f" {raw_dci} "
                 for d in sorted_dcis:
                     if raw_dci == d or raw_dci.startswith(d + " "):
-                        canonical = d
-                        break
-                    if not has_slash and f" {d} " in f" {raw_dci} ":
-                        canonical = d
-                        break
-                    if has_slash and " " in d and all(w in raw_dci for w in d.split()):
-                        canonical = d
-                        break
+                        if canonical is None:
+                            canonical = d
+                        matched_all.add(d)
+                        masked_dci = masked_dci.replace(f" {d} ", " ")
+                    elif not has_slash and f" {d} " in masked_dci:
+                        if canonical is None:
+                            canonical = d
+                        matched_all.add(d)
+                        masked_dci = masked_dci.replace(f" {d} ", " ")
+                    elif has_slash and f" {d} " in masked_dci:
+                        matched_all.add(d)
+                        masked_dci = masked_dci.replace(f" {d} ", " ")
+                        if canonical is None and " " in d:
+                            canonical = d
+
+                if "amoxicilline acide clavulanique" in matched_all:
+                    matched_all.discard("amoxicilline")
+                if "paracetamol codeine" in matched_all:
+                    matched_all.discard("paracetamol")
 
                 if canonical:
                     alias_map.setdefault(brand_raw, canonical)
+                    alias_types.setdefault(brand_raw, "brand")
+                    if brand_raw not in dcis and alias_types.get(brand_raw) not in ("dci_fr", "dci_en"):
+                        alias_dcis.setdefault(brand_raw, set()).update(matched_all)
                     first_tok = brand_raw.split()[0]
                     if len(first_tok) >= 5 and first_tok not in STOP_BRANDS and not first_tok.isdigit():
                         alias_map.setdefault(first_tok, canonical)
+                        alias_types.setdefault(first_tok, "brand")
+                        if first_tok not in dcis and alias_types.get(first_tok) not in ("dci_fr", "dci_en"):
+                            alias_dcis.setdefault(first_tok, set()).update(matched_all)
 
     # 3. Arabic alias map (normalized Arabic -> canonical Latin DCI)
     ar_map: dict[str, str] = {}
@@ -301,7 +349,12 @@ def _load_mappings() -> tuple[dict[str, str], set[str], dict[str, str]]:
                     ar_map[pref + "ال" + ar_n] = dci
 
     _alias_to_dci = alias_map
+    _alias_to_dcis = alias_dcis
+    _alias_match_type = alias_types
     _canonical_dcis = dcis
+    _dci_to_drug_id = dci_to_id
+    _dci_to_meta = dci_meta
+    _atc_to_dci = atc_map
     _ar_alias_to_dci = ar_map
     return _alias_to_dci, _canonical_dcis, _ar_alias_to_dci
 
@@ -441,6 +494,227 @@ def chunk_matches_drugs(chunk_or_meta: dict, detected_drugs: set[str]) -> bool:
                 return True
 
     return False
+
+
+def _levenshtein(a: str, b: str) -> int:
+    """Compute Levenshtein edit distance between two normalized strings."""
+    if a == b:
+        return 0
+    if len(a) < len(b):
+        a, b = b, a
+    if not b:
+        return len(a)
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        curr = [i]
+        for j, cb in enumerate(b, 1):
+            cost = 0 if ca == cb else 1
+            curr.append(min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost))
+        prev = curr
+    return prev[-1]
+
+
+def resolve_name(query: str) -> dict:
+    """
+    Resolve a standalone medicine query (DCI FR/EN, brand, ATC code, Arabic, or typo)
+    into canonical entities.csv fields (`canonical_id`, `dci_fr`, `dci_en`),
+    with confidence score and explicit ambiguity flagging.
+    """
+    _load_mappings()
+    raw = str(query or "").strip()
+    q_upper = raw.upper()
+    q_lat = norm_latin(raw)
+    q_ar = norm_arabic(raw)
+
+    def _meta(dci: str) -> dict[str, str]:
+        return (_dci_to_meta or {}).get(dci, {})
+
+    def _cand(dci: str, alias: str, dist: int, mtype: str, conf: float) -> dict:
+        m = _meta(dci)
+        return {
+            "dci": dci,
+            "canonical_id": m.get("drug_id") or (_dci_to_drug_id or {}).get(dci),
+            "drug_id": m.get("drug_id") or (_dci_to_drug_id or {}).get(dci),
+            "dci_fr": m.get("dci_fr", dci),
+            "dci_en": m.get("dci_en", ""),
+            "alias": alias,
+            "distance": dist,
+            "confidence": round(float(conf), 3),
+            "match_type": mtype,
+        }
+
+    def _exact_resp(dci: str, alias: str, mtype: str, norm_q: str) -> dict:
+        m = _meta(dci)
+        cid = m.get("drug_id") or (_dci_to_drug_id or {}).get(dci)
+        return {
+            "input": raw,
+            "normalized": norm_q,
+            "status": "exact",
+            "canonical_id": cid,
+            "drug_id": cid,
+            "canonical_dci": dci,
+            "dci_fr": m.get("dci_fr", dci),
+            "dci_en": m.get("dci_en", ""),
+            "matched_alias": alias,
+            "match_type": mtype,
+            "confidence": 1.0,
+            "candidates": [_cand(dci, alias, 0, mtype, 1.0)],
+            "warning": None,
+        }
+
+    # 1. Exact ATC code (e.g. N02BE01, C08CA01)
+    if q_upper in (_atc_to_dci or {}):
+        return _exact_resp(_atc_to_dci[q_upper], q_upper, "atc", q_upper)
+
+    # 2. Exact Arabic DCI / brand
+    if q_ar and q_ar in (_ar_alias_to_dci or {}):
+        return _exact_resp(_ar_alias_to_dci[q_ar], q_ar, "arabic", q_ar)
+
+    # 3. Exact Latin DCI / brand (check multi-DCI collision for ambiguity)
+    if q_lat and q_lat in (_alias_to_dcis or {}):
+        dcis_set = sorted(_alias_to_dcis[q_lat])
+        mtype = (_alias_match_type or {}).get(q_lat, "brand")
+        if len(dcis_set) > 1:
+            conf = round(1.0 / len(dcis_set), 3)
+            cands = [_cand(d, q_lat, 0, mtype, conf) for d in dcis_set]
+            return {
+                "input": raw,
+                "normalized": q_lat,
+                "status": "ambiguous",
+                "canonical_id": None,
+                "drug_id": None,
+                "canonical_dci": None,
+                "dci_fr": None,
+                "dci_en": None,
+                "matched_alias": q_lat,
+                "match_type": "ambiguous",
+                "confidence": conf,
+                "candidates": cands,
+                "warning": (
+                    f"Nom ambigu '{raw}' : correspond à plusieurs DCI ({', '.join(dcis_set)})."
+                ),
+            }
+        return _exact_resp(dcis_set[0], q_lat, mtype, q_lat)
+
+    # 4. Short prefix/stem ambiguity check (e.g. 'cef', 'amox', 'sartan')
+    if 3 <= len(q_lat) <= 6 and " " not in q_lat:
+        pref_dcis = sorted({
+            d for d in (_canonical_dcis or set())
+            if d.startswith(q_lat) or q_lat in d.split()
+        })
+        if len(pref_dcis) > 1:
+            conf = round(1.0 / len(pref_dcis), 3)
+            return {
+                "input": raw,
+                "normalized": q_lat,
+                "status": "ambiguous",
+                "canonical_id": None,
+                "drug_id": None,
+                "canonical_dci": None,
+                "dci_fr": None,
+                "dci_en": None,
+                "matched_alias": None,
+                "match_type": "ambiguous",
+                "confidence": conf,
+                "candidates": [_cand(d, d, 0, "prefix", conf) for d in pref_dcis],
+                "warning": (
+                    f"Terme trop court/ambigu '{raw}' : plusieurs DCI possibles ({', '.join(pref_dcis)})."
+                ),
+            }
+
+    # 5. Fuzzy typo matching (Levenshtein) against DCIs and brands
+    if len(q_lat) >= 4:
+        max_d = 1 if len(q_lat) <= 6 else 2
+        best_by_dci: dict[str, tuple[int, str, str]] = {}
+        for alias, dcis_set in (_alias_to_dcis or {}).items():
+            if len(alias) < 4 or abs(len(alias) - len(q_lat)) > max_d:
+                continue
+            if q_lat[0] != alias[0] and len(q_lat) <= 6:
+                continue
+            d = _levenshtein(q_lat, alias)
+            if d <= max_d:
+                mtype = (_alias_match_type or {}).get(alias, "brand")
+                for dci in dcis_set:
+                    prev = best_by_dci.get(dci)
+                    if prev is None or d < prev[0]:
+                        best_by_dci[dci] = (d, alias, mtype)
+
+        if best_by_dci:
+            min_d = min(v[0] for v in best_by_dci.values())
+            near_cutoff = min_d + (1 if (min_d == 1 and len(q_lat) <= 8) else 0)
+            close_dcis = sorted(
+                [(dci, v[0], v[1], v[2]) for dci, v in best_by_dci.items() if v[0] <= near_cutoff],
+                key=lambda x: (x[1], x[0]),
+            )
+            if len(close_dcis) > 1:
+                cands = [
+                    _cand(
+                        dci,
+                        al,
+                        dist,
+                        "fuzzy",
+                        max(0.0, 1.0 - dist / max(len(q_lat), len(al), 1)),
+                    )
+                    for dci, dist, al, _ in close_dcis
+                ]
+                return {
+                    "input": raw,
+                    "normalized": q_lat,
+                    "status": "ambiguous",
+                    "canonical_id": None,
+                    "drug_id": None,
+                    "canonical_dci": None,
+                    "dci_fr": None,
+                    "dci_en": None,
+                    "matched_alias": None,
+                    "match_type": "ambiguous",
+                    "confidence": cands[0]["confidence"],
+                    "candidates": cands,
+                    "warning": (
+                        f"Saisie ambiguë '{raw}' (faute de frappe proche de : "
+                        f"{', '.join(x[0] for x in close_dcis)})."
+                    ),
+                }
+            dci, dist, al, _ = close_dcis[0]
+            conf = round(max(0.0, 1.0 - dist / max(len(q_lat), len(al), 1)), 3)
+            m = _meta(dci)
+            cid = m.get("drug_id") or (_dci_to_drug_id or {}).get(dci)
+            return {
+                "input": raw,
+                "normalized": q_lat,
+                "status": "fuzzy",
+                "canonical_id": cid,
+                "drug_id": cid,
+                "canonical_dci": dci,
+                "dci_fr": m.get("dci_fr", dci),
+                "dci_en": m.get("dci_en", ""),
+                "matched_alias": al,
+                "match_type": "fuzzy",
+                "confidence": conf,
+                "candidates": [_cand(dci, al, dist, "fuzzy", conf)],
+                "warning": None,
+            }
+
+    return {
+        "input": raw,
+        "normalized": q_lat or q_ar,
+        "status": "not_found",
+        "canonical_id": None,
+        "drug_id": None,
+        "canonical_dci": None,
+        "dci_fr": None,
+        "dci_en": None,
+        "matched_alias": None,
+        "match_type": None,
+        "confidence": 0.0,
+        "candidates": [],
+        "warning": f"Médicament non reconnu dans le catalogue Pharmeazor : '{raw}'.",
+    }
+
+
+def resolve_entity_name(raw_input: str) -> dict:
+    """Backward-compatible alias for resolve_name()."""
+    return resolve_name(raw_input)
 
 
 if __name__ == "__main__":

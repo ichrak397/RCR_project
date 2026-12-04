@@ -60,7 +60,7 @@ subject, predicate, object, chunk_id, source, tier, version_date, citation, nive
 | `tier` | entier 1 à 4, copié du chunk |
 | `version_date` | date du document au format `AAAA-MM-JJ`, copiée du chunk |
 | `citation` | phrase **exacte** copiée du chunk, non vide |
-| `niveau` | obligatoire si `INTERAGIT_AVEC` ; chaîne vide `""` sinon |
+| `niveau` | obligatoire et valide si `INTERAGIT_AVEC` ; pour les autres prédicats : absent ou `""` (toute autre valeur est rejetée) |
 
 **Important pour `tier` et `version_date`** : ces champs sont copiés du chunk, jamais écrits par le LLM (`evidence_from_chunk`). Le moteur rejette toute différence avec le chunk.
 
@@ -81,7 +81,7 @@ Exemple :
 1. Les 8 champs communs sont présents et non vides ; aucun triplet sans preuve.
 2. `citation` retrouvée mot pour mot dans le chunk (minuscules, espaces normalisés).
 3. Types sujet/objet conformes au prédicat (déduits des préfixes) ; numéro `DRUG_` entre 01 et 40.
-4. `INTERAGIT_AVEC` : `niveau` valide ; `niveau` interdit pour les autres prédicats.
+4. `INTERAGIT_AVEC` : `niveau` valide parmi les 4 niveaux ; pour les autres prédicats `niveau` est absent ou `""`, toute valeur non vide est rejetée.
 5. `tier` ∈ {1, 2, 3, 4} ; `version_date` au format `AAAA-MM-JJ`.
 6. Le LLM n'extrait **que ce que le passage dit**, uniquement `TRAITE` et `CONTRE_INDIQUE_DANS` sur DailyMed/EMA. ANSM et nomenclature : règles uniquement.
 7. `source`, `tier`, `version_date` doivent être identiques à ceux du chunk.

@@ -159,12 +159,19 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
 
     # La citation doit se retrouver mot pour mot dans le chunk (si on a les chunks)
     if chunks is not None:
-        text = chunks.get(t["chunk_id"])
-        if text is None:
+        ch = chunks.get(t["chunk_id"])
+        if ch is None:
             errors.append(f"chunk introuvable : {t['chunk_id']}")
-        elif norm_text(t["citation"]) not in norm_text(text):
-            errors.append("citation absente du chunk")
-
+        else:
+            if norm_text(t["citation"]) not in norm_text(ch["text"]):
+                errors.append("citation absente du chunk")
+            if t["source"] != ch["source_name"]:
+                errors.append(f"source differente du chunk : {t['source']} / {ch['source_name']}")
+            if int(t["tier"]) != int(ch["tier"]):
+                 errors.append(f"tier different du chunk : {t['tier']} / {ch['tier']}")
+            if ch.get("version_date") and t["version_date"] != ch["version_date"]:
+                 errors.append(f"version_date differente du chunk : {t['version_date']} / {ch['version_date']}")
+ 
     return errors
 
 
@@ -172,14 +179,23 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
 # 2. Chargement JSONL
 # --------------------------------------------------------------------------
 def load_chunks(path) -> dict:
-    """chunks.jsonl -> {chunk_id: text} (pour verifier les citations)."""
+    """chunks.jsonl -> {chunk_id: {text, source_name, tier, version_date, collected}}"""
+    keep = ("text", "source_name", "tier", "version_date", "collected")
     chunks = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 c = json.loads(line)
-                chunks[c["chunk_id"]] = c["text"]
+                chunks[c["chunk_id"]] = {k: c.get(k) for k in keep}
     return chunks
+
+
+def evidence_from_chunk(chunk_id: str, chunks: dict) -> dict:
+    """source / tier / version_date pris du chunk : les runners LLM les utilisent
+    au lieu de laisser le modele les ecrire."""
+    c = chunks[chunk_id]
+    return {"chunk_id": chunk_id, "source": c["source_name"],
+            "tier": c["tier"], "version_date": c["version_date"]}
 
 
 def load_triples(paths, chunks: dict | None = None):
@@ -221,47 +237,19 @@ def load_triples(paths, chunks: dict | None = None):
     return valid, rejected
 
 
-
 def load_entities(path) -> dict:
-    """Charge les entités depuis entities.csv (format P4 ou format générique)."""
+    """data/entities.csv (drug_id,dci_fr,dci_en,brand_names,atc_code,therapeutic_class) -> {id: attrs}."""
     ents = {}
-
     with open(path, encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-
-        for row in reader:
-            entity_id = row.get("id") or row.get("drug_id")
-
-            if not entity_id:
-                raise ValueError(
-                    "entities.csv doit contenir une colonne 'id' ou 'drug_id'"
-                )
-
-            label = row.get("label") or row.get("dci_fr") or entity_id
-
-            attrs = {
-                "label": label,
-                "language": row.get("language", ""),
-            }
-
-            for key in (
-                "dci_fr",
-                "dci_en",
-                "brand_names",
-                "atc_code",
-                "therapeutic_class",
-            ):
-                if row.get(key):
-                    attrs[key] = row[key]
-
-            if row.get("props_json"):
-                try:
-                    attrs.update(json.loads(row["props_json"]))
-                except (ValueError, TypeError):
-                    pass
-
-            ents[entity_id] = attrs
-
+        for row in csv.DictReader(f):
+            _id = (row.get("drug_id") or row.get("id") or "").strip()
+            if not _id:
+                continue
+            attrs = {"label": row.get("dci_fr") or row.get("label") or "", "language": "fr"}
+            for k in ("dci_en", "brand_names", "atc_code", "therapeutic_class"):
+                if row.get(k):
+                    attrs[k] = row[k]
+            ents[_id] = attrs
     return ents
 
 

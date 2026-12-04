@@ -30,9 +30,9 @@ def drug_id(number: int, dci: str) -> str:
     return f"DRUG_{number:02d}_{slugify(dci)}"
 
 
-def brand_id(nom: str, dosage: str, forme: str) -> str:
-    return "BRAND_" + "_".join(slugify(x) for x in (nom, dosage, forme) if x)
-
+def brand_id(nom, dosage, forme, enregistrement):
+    """Le n° d'enregistrement rend l'ID unique (meme marque/dosage/forme, conditionnements differents)."""
+    return "BRAND_" + "_".join(slugify(x) for x in (nom, dosage, forme, enregistrement) if x)
 
 SYMMETRIC = {"EQUIVALENT_DE", "INTERAGIT_AVEC"}
 
@@ -43,3 +43,35 @@ def triple_id(subject, predicate, obj, chunk_id, citation) -> str:
         subject, obj = obj, subject
     key = "|".join([subject, predicate, obj, chunk_id, " ".join(citation.lower().split())])
     return "t:" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+import csv
+
+try:
+    from src.drug_resolver import norm_drug_key, detect_drugs
+except ImportError:
+    from drug_resolver import norm_drug_key, detect_drugs
+
+_DCI2ID = None
+
+
+def _drug_table(path="data/entities.csv"):
+    """norm(dci_fr) -> drug_id, lu directement dans entities.csv."""
+    global _DCI2ID
+    if _DCI2ID is None:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            _DCI2ID = {norm_drug_key(r["dci_fr"]): r["drug_id"].strip()
+                       for r in csv.DictReader(f) if r.get("drug_id")}
+    return _DCI2ID
+
+
+def resolve_drug_id(name: str):
+    """Nom (DCI, marque, fr/en/ar, champ `drug` d'un chunk) -> 'DRUG_xx_...' ou None.
+    None = inconnu OU ambigu : on le signale, on ne devine jamais."""
+    table = _drug_table()
+    key = norm_drug_key(name)
+    if key in table:
+        return table[key]
+    ids = {table[d] for d in detect_drugs(name) if d in table}
+    return ids.pop() if len(ids) == 1 else None
+
+

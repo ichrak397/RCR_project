@@ -1,0 +1,47 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "rheumatoid arthritis",
+    "citation": "rheumatoid arthritis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "osteoarthritis",
+    "citation": "osteoarthritis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "ankylosing spondylitis",
+    "citation": "ankylosing spondylitis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Polyarticular Juvenile Idiopathic Arthritis",
+    "citation": "Polyarticular Juvenile Idiopathic Arthritis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "tendonitis",
+    "citation": "tendonitis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "bursitis",
+    "citation": "bursitis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "acute gout",
+    "citation": "acute gout"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "pain",
+    "citation": "pain"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "primary dysmenorrhea",
+    "citation": "primary dysmenorrhea"
+  }
+]

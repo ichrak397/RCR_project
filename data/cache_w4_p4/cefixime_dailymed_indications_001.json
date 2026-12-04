@@ -1,0 +1,22 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Uncomplicated Urinary Tract Infections",
+    "citation": "Uncomplicated Urinary Tract Infections (1.1)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Pharyngitis and Tonsillitis",
+    "citation": "Pharyngitis and Tonsillitis (1.3)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute Exacerbations of Chronic Bronchitis",
+    "citation": "Acute Exacerbations of Chronic Bronchitis (1.4)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Uncomplicated Gonorrhea (cervical/urethral)",
+    "citation": "Uncomplicated Gonorrhea (cervical/urethral) (1.5)"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to ibuprofen",
+    "citation": "Ibuprofen tablets are contraindicated in patients with known hypersensitivity to ibuprofen."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "asthma, urticaria, or allergic-type reactions after aspirin or other NSAIDs",
+    "citation": "Ibuprofen tablets should not be given to patients who have experienced asthma, urticaria, or allergic-type reactions after taking aspirin or other NSAIDs."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "coronary artery bypass graft (CABG) surgery",
+    "citation": "Ibuprofen tablets are contraindicated in the setting of coronary artery bypass graft (CABG) surgery (see WARNINGS)."
+  }
+]

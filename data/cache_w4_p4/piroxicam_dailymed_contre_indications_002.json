@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Known hypersensitivity to piroxicam",
+    "citation": "Known hypersensitivity (e.g., anaphylactic reactions and serious skin reactions) to piroxicam or any components of the drug product [see Warnings and Precautions (5.7, 5.9)]"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "History of asthma, urticaria, or allergic reactions to NSAIDs",
+    "citation": "History of asthma, urticaria, or other allergic-type reactions after taking aspirin or other NSAIDs. Severe, sometimes fatal, anaphylactic reactions to NSAIDs have been reported in such patients [see Warnings and Precautions (5.7, 5.8)]"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "CABG surgery",
+    "citation": "In the setting of CABG surgery [see Warnings and Precautions (5.1)]"
+  }
+]

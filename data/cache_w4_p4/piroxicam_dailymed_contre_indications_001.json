@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to piroxicam or any components",
+    "citation": "Known hypersensitivity to piroxicam or any components of the drug product (4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "history of asthma, urticaria, or other allergic-type reactions after taking aspirin or other NSAIDs",
+    "citation": "History of asthma, urticaria, or other allergic-type reactions after taking aspirin or other NSAIDs (4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "CABG surgery",
+    "citation": "In the setting of CABG surgery (4)"
+  }
+]

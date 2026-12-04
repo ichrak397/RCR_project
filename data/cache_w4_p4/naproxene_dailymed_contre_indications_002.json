@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to naproxen or its components",
+    "citation": "Known hypersensitivity (e.g., anaphylactic reactions and serious skin reactions) to naproxen or any components of the drug product"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "history of asthma, urticaria, or allergic reactions to aspirin/NSAIDs",
+    "citation": "History of asthma, urticaria, or other allergic-type reactions after taking aspirin or other NSAIDs. Severe, sometimes fatal, anaphylactic reactions to NSAIDs have been reported in such patients"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "coronary artery bypass graft (CABG) surgery",
+    "citation": "In the setting of coronary artery bypass graft (CABG) surgery"
+  }
+]

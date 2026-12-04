@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Infection urinaire",
+    "citation": "Urinary Tract Infections For the treatment of urinary tract infections due to susceptible strains of the following organisms: Escherichia coli, Klebsiellaspecies, Enterobacterspecies, Morganella morganii, Proteus mirabilisand Proteus vulgaris."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Otite moyenne aiguë pédiatrique",
+    "citation": "Acute Otitis Media For the treatment of acute otitis media in pediatric patients due to susceptible strains of Streptococcus pneumoniaeor Haemophilus influenzae"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Exacerbations aiguës de bronchite chronique chez l'adulte",
+    "citation": "Acute Exacerbations of Chronic Bronchitis in Adults For the treatment of acute exacerbations of chronic bronchitis due to susceptible strains of Streptococcus pneumoniaeor Haemophilus influenzae"
+  }
+]

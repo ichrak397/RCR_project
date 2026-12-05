@@ -380,7 +380,221 @@ def interaction_levels(G: nx.MultiDiGraph, a: str, b: str) -> list[str]:
     levels = {d["niveau"] for d in G[u][v].values() if d["predicate"] == "INTERAGIT_AVEC"}
     return sorted(levels, key=LEVEL_RANK.get)
 
+# --------------------------------------------------------------------------
+# 4b. Traversees multi-etapes (Semaine 4 - P4)
+# Contrat de sortie JSON unifie : {"rule": ..., "path": ..., "conclusion": ...}
+# --------------------------------------------------------------------------
+def _get_edges_between(G: nx.MultiDiGraph, u: str, v: str, predicate: str, symmetric: bool = False) -> list[dict]:
+    """Recupere toutes les aretes d'un predicat donne entre u et v (et v->u si symetrique)."""
+    found = []
+    if G.has_edge(u, v):
+        for d in G[u][v].values():
+            if d.get("predicate") == predicate:
+                found.append((u, v, d))
+    if symmetric and u != v and G.has_edge(v, u):
+        for d in G[v][u].values():
+            if d.get("predicate") == predicate:
+                found.append((v, u, d))
+    return found
 
+
+def _format_step(src: str, pred: str, dst: str, edge_data: dict) -> dict:
+    """Formate une etape du chemin avec ses preuves et le niveau ANSM si present."""
+    ev_list = edge_data.get("evidence") or []
+    first_ev = ev_list[0] if ev_list else {}
+    step = {
+        "subject": src,
+        "predicate": pred,
+        "object": dst,
+        "chunk_id": first_ev.get("chunk_id", ""),
+        "source": first_ev.get("source", ""),
+        "citation": first_ev.get("citation", ""),
+    }
+    if pred == "INTERAGIT_AVEC":
+        step["niveau"] = edge_data.get("niveau", "")
+    return step
+
+
+def _dcis_of_brand(G: nx.MultiDiGraph, brand_id: str) -> list[tuple[str, dict]]:
+    """Retourne [(dci_id, edge_data), ...] pour un medicament (BRAND_*)."""
+    if not G.has_node(brand_id):
+        return []
+    dcis = []
+    for _, target, d in G.out_edges(brand_id, data=True):
+        if d.get("predicate") == "CONTIENT":
+            dcis.append((target, d))
+    return dcis
+
+
+def traverse_2hop_brand_interactions(G: nx.MultiDiGraph, brand_id: str) -> list[dict]:
+    """2 sauts :
+    - Direct : BRAND -> CONTIENT -> DRUG -> INTERAGIT_AVEC -> TARGET
+    - Via classe : BRAND -> CONTIENT -> DRUG -> MEMBRE_DE -> CLS -> INTERAGIT_AVEC -> TARGET
+    """
+    results = []
+    for dci_id, edge_contient in _dcis_of_brand(G, brand_id):
+        # 1) Interactions directes de la substance
+        neighbors = set(G.successors(dci_id)) | set(G.predecessors(dci_id))
+        for target_id in sorted(neighbors):
+            for src, dst, edge_inter in _get_edges_between(G, dci_id, target_id, "INTERAGIT_AVEC", symmetric=True):
+                niveau = edge_inter.get("niveau", "")
+                results.append({
+                    "rule": "2HOP_BRAND_INTERACTION",
+                    "path": [
+                        _format_step(brand_id, "CONTIENT", dci_id, edge_contient),
+                        _format_step(src, "INTERAGIT_AVEC", dst, edge_inter),
+                    ],
+                    "conclusion": (
+                        f"{brand_id} contient {dci_id}, qui interagit avec {target_id} "
+                        f"(niveau ANSM : {niveau})."
+                    ),
+                })
+
+        # 2) Interactions via la classe therapeutique de la substance
+        for cls_id, edge_cls in _classes_of_dci(G, dci_id):
+            cls_neighbors = set(G.successors(cls_id)) | set(G.predecessors(cls_id))
+            for target_id in sorted(cls_neighbors):
+                for src, dst, edge_inter in _get_edges_between(G, cls_id, target_id, "INTERAGIT_AVEC", symmetric=True):
+                    niveau = edge_inter.get("niveau", "")
+                    results.append({
+                        "rule": "2HOP_BRAND_CLASS_INTERACTION",
+                        "path": [
+                            _format_step(brand_id, "CONTIENT", dci_id, edge_contient),
+                            _format_step(dci_id, "MEMBRE_DE", cls_id, edge_cls),
+                            _format_step(src, "INTERAGIT_AVEC", dst, edge_inter),
+                        ],
+                        "conclusion": (
+                            f"{brand_id} ({dci_id}, membre de {cls_id}) interagit avec {target_id} "
+                            f"(niveau ANSM : {niveau})."
+                        ),
+                    })
+
+    results.sort(key=lambda r: LEVEL_RANK.get(
+        next((s["niveau"] for s in r["path"] if "niveau" in s), ""), 99
+    ))
+    return results
+
+def traverse_2hop_duplicate_dci(G: nx.MultiDiGraph, brand_a: str, brand_b: str) -> list[dict]:
+    """2 sauts : BRAND_A -> CONTIENT -> DRUG <- CONTIENT <- BRAND_B (doublon de substance active)."""
+    if brand_a == brand_b or not (G.has_node(brand_a) and G.has_node(brand_b)):
+        return []
+    dcis_a = dict(_dcis_of_brand(G, brand_a))
+    dcis_b = dict(_dcis_of_brand(G, brand_b))
+    common = sorted(set(dcis_a.keys()) & set(dcis_b.keys()))
+
+    results = []
+    for dci_id in common:
+        results.append({
+            "rule": "2HOP_DOUBLON_DCI",
+            "path": [
+                _format_step(brand_a, "CONTIENT", dci_id, dcis_a[dci_id]),
+                _format_step(brand_b, "CONTIENT", dci_id, dcis_b[dci_id]),
+            ],
+            "conclusion": (
+                f"Doublon de principe actif : {brand_a} et {brand_b} contiennent tous deux {dci_id}."
+            ),
+        })
+    return results
+
+
+def _classes_of_dci(G: nx.MultiDiGraph, dci_id: str) -> list[tuple[str, dict]]:
+    """Retourne [(cls_id, edge_data), ...] pour une substance (DRUG_*)."""
+    if not G.has_node(dci_id):
+        return []
+    classes = []
+    for _, target, d in G.out_edges(dci_id, data=True):
+        if d.get("predicate") == "MEMBRE_DE":
+            classes.append((target, d))
+    return classes
+
+
+def traverse_3hop_brand_to_brand(G: nx.MultiDiGraph, brand_a: str, brand_b: str) -> list[dict]:
+    """3 sauts :
+    1) BRAND_A -> CONTIENT -> DRUG_A -> INTERAGIT_AVEC -> DRUG_B <- CONTIENT <- BRAND_B
+    2) Extension classe : BRAND_A -> DRUG_A -> INTERAGIT_AVEC -> CLS_B <- MEMBRE_DE <- DRUG_B <- BRAND_B
+    """
+    if not (G.has_node(brand_a) and G.has_node(brand_b)):
+        return []
+    dcis_a = _dcis_of_brand(G, brand_a)
+    dcis_b = _dcis_of_brand(G, brand_b)
+
+    results = []
+    for dci_a, edge_a in dcis_a:
+        for dci_b, edge_b in dcis_b:
+            if dci_a == dci_b:
+                continue
+            # 1) Interaction directe DCI_A <-> DCI_B
+            for src, dst, edge_inter in _get_edges_between(G, dci_a, dci_b, "INTERAGIT_AVEC", symmetric=True):
+                niveau = edge_inter.get("niveau", "")
+                results.append({
+                    "rule": "3HOP_BRAND_INTERACTION",
+                    "path": [
+                        _format_step(brand_a, "CONTIENT", dci_a, edge_a),
+                        _format_step(src, "INTERAGIT_AVEC", dst, edge_inter),
+                        _format_step(brand_b, "CONTIENT", dci_b, edge_b),
+                    ],
+                    "conclusion": (
+                        f"Interaction detectee entre {brand_a} ({dci_a}) et {brand_b} ({dci_b}) "
+                        f"- niveau ANSM : {niveau}."
+                    ),
+                })
+
+            # 2) Interaction via classe : DCI_A <-> CLS_B (ou DCI_B <-> CLS_A)
+            for cls_b, edge_cls_b in _classes_of_dci(G, dci_b):
+                for src, dst, edge_inter in _get_edges_between(G, dci_a, cls_b, "INTERAGIT_AVEC", symmetric=True):
+                    niveau = edge_inter.get("niveau", "")
+                    results.append({
+                        "rule": "3HOP_BRAND_CLASS_INTERACTION",
+                        "path": [
+                            _format_step(brand_a, "CONTIENT", dci_a, edge_a),
+                            _format_step(src, "INTERAGIT_AVEC", dst, edge_inter),
+                            _format_step(dci_b, "MEMBRE_DE", cls_b, edge_cls_b),
+                            _format_step(brand_b, "CONTIENT", dci_b, edge_b),
+                        ],
+                        "conclusion": (
+                            f"Interaction via classe ({cls_b}) entre {brand_a} ({dci_a}) et {brand_b} ({dci_b}) "
+                            f"- niveau ANSM : {niveau}."
+                        ),
+                    })
+
+            for cls_a, edge_cls_a in _classes_of_dci(G, dci_a):
+                for src, dst, edge_inter in _get_edges_between(G, dci_b, cls_a, "INTERAGIT_AVEC", symmetric=True):
+                    niveau = edge_inter.get("niveau", "")
+                    results.append({
+                        "rule": "3HOP_BRAND_CLASS_INTERACTION",
+                        "path": [
+                            _format_step(brand_a, "CONTIENT", dci_a, edge_a),
+                            _format_step(dci_a, "MEMBRE_DE", cls_a, edge_cls_a),
+                            _format_step(src, "INTERAGIT_AVEC", dst, edge_inter),
+                            _format_step(brand_b, "CONTIENT", dci_b, edge_b),
+                        ],
+                        "conclusion": (
+                            f"Interaction via classe ({cls_a}) entre {brand_a} ({dci_a}) et {brand_b} ({dci_b}) "
+                            f"- niveau ANSM : {niveau}."
+                        ),
+                    })
+
+    results.sort(key=lambda r: LEVEL_RANK.get(
+        next((s["niveau"] for s in r["path"] if "niveau" in s), ""), 99
+    ))
+    return results
+
+
+def query_multi_hop(G: nx.MultiDiGraph, entity_a: str, entity_b: str | None = None) -> dict:
+    """Point d'entree unifie pour les traversees multi-etapes (2 et 3 sauts)."""
+    findings = []
+    if entity_b:
+        findings.extend(traverse_2hop_duplicate_dci(G, entity_a, entity_b))
+        findings.extend(traverse_3hop_brand_to_brand(G, entity_a, entity_b))
+    else:
+        findings.extend(traverse_2hop_brand_interactions(G, entity_a))
+
+    return {
+        "query": {"entity_a": entity_a, "entity_b": entity_b},
+        "count": len(findings),
+        "results": findings,
+        "disclaimer": "L'absence de relation dans le graphe ne signifie jamais l'absence de risque.",
+    }
 # --------------------------------------------------------------------------
 # 5. Statistiques et export
 # --------------------------------------------------------------------------

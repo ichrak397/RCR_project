@@ -1,0 +1,57 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "acute intestinal amebiasis",
+    "citation": "acute intestinal amebiasis (amebic dysentery)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "amebic liver abscess",
+    "citation": "amebic liver abscess"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "serious infections caused by susceptible anaerobic bacteria",
+    "citation": "serious infections caused by susceptible anaerobic bacteria"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "intra-abdominal infections",
+    "citation": "INTRA-ABDOMINAL INFECTIONS, including peritonitis, intra-abdominal abscess, and liver abscess"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "skin and skin structure infections",
+    "citation": "SKIN AND SKIN STRUCTURE INFECTIONS"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "gynecologic infections",
+    "citation": "GYNECOLOGIC INFECTIONS, including endometritis, endomyometritis, tubo-ovarian abscess, and postsurgical vaginal cuff infection"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "bacterial septicemia",
+    "citation": "BACTERIAL SEPTICEMIA"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "bone and joint infections",
+    "citation": "BONE AND JOINT INFECTIONS"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "central nervous system infections",
+    "citation": "CENTRAL NERVOUS SYSTEM (CNS) INFECTIONS, including meningitis and brain abscess"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "lower respiratory tract infections",
+    "citation": "LOWER RESPIRATORY TRACT INFECTIONS, including pneumonia, empyema, and lung abscess"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "endocarditis",
+    "citation": "ENDOCARDITIS"
+  }
+]

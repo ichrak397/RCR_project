@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Osteoarthritis",
+    "citation": "Osteoarthritis (OA) ( 1.1)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Rheumatoid Arthritis",
+    "citation": "Rheumatoid Arthritis (RA) ( 1.2)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Juvenile Rheumatoid Arthritis",
+    "citation": "Juvenile Rheumatoid Arthritis (JRA) in patients who weigh ≥60 kg ( 1.3)"
+  }
+]

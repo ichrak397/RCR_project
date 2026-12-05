@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Known hypersensitivity to diclofenac or any components",
+    "citation": "Known hypersensitivity (e.g., anaphylactic reactions and serious skin reactions) to diclofenac or any components of the drug product"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "History of asthma, urticaria, or allergic-type reactions after taking aspirin or other NSAIDs",
+    "citation": "History of asthma, urticaria, or allergic-type reactions after taking aspirin or other NSAIDs"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "In the setting of coronary artery bypass graft (CABG) surgery",
+    "citation": "In the setting of coronary artery bypass graft (CABG) surgery"
+  }
+]

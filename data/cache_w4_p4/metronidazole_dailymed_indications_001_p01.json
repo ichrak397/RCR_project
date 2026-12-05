@@ -1,0 +1,27 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Symptomatic Trichomoniasis",
+    "citation": "Symptomatic Trichomoniasis.Metronidazole tablets are indicated for the treatment of T. vaginalisinfection in females and males when the presence of the trichomonad has been confirmed by appropriate laboratory procedures (wet smears and/or cultures)."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Asymptomatic Trichomoniasis",
+    "citation": "Asymptomatic Trichomoniasis.Metronidazole tablets are indicated in the treatment of asymptomatic T. vaginalisinfection in females when the organism is associated with endocervicitis, cervicitis, or cervical erosion."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Asymptomatic Sexual Partners",
+    "citation": "Treatment of Asymptomatic Sexual Partners.T. vaginalisinfection is a venereal disease. Therefore, asymptomatic sexual partners of treated patients should be treated simultaneously if the organism has been found to be present, in order to prevent reinfection of the partner."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute intestinal amebiasis",
+    "citation": "AmebiasisMetronidazole tablets are indicated in the treatment of acute intestinal amebiasis (amebic dysentery) and amebic liver abscess."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Amebic liver abscess",
+    "citation": "AmebiasisMetronidazole tablets are indicated in the treatment of acute intestinal amebiasis (amebic dysentery) and amebic liver abscess."
+  }
+]

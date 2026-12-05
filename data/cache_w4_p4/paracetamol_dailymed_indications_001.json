@@ -1,0 +1,12 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "pain",
+    "citation": "Pain reliever/fever reducer"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "fever",
+    "citation": "Pain reliever/fever reducer"
+  }
+]

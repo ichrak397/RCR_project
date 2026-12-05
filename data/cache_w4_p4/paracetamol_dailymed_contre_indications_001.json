@@ -1,0 +1,47 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "headache",
+    "citation": "headache"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "muscular aches",
+    "citation": "muscular aches"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "backache",
+    "citation": "backache"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "minor pain of arthritis",
+    "citation": "minor pain of arthritis"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "common cold",
+    "citation": "the common cold"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "toothache",
+    "citation": "toothache"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "premenstrual and menstrual cramps",
+    "citation": "premenstrual and menstrual cramps"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "fever",
+    "citation": "temporarily reduces fever"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "any other drug containing acetaminophen",
+    "citation": "with any other drug containing acetaminophen"
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "gold_total": 40,
+  "predictions_total_files": 415,
+  "predictions_in_gold_scope": 253,
+  "TP": 34,
+  "FP": 219,
+  "FN": 6,
+  "precision": 0.1344,
+  "recall": 0.85,
+  "f1_score": 0.2321,
+  "false_negatives_sample": [
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_acute_otitis_media_bacterial"
+    ],
+    [
+      "drug_14_amoxicilline_acide_clavulanique",
+      "TRAITE",
+      "ind_community_acquired_pneumonia_severe"
+    ],
+    [
+      "drug_14_amoxicilline_acide_clavulanique",
+      "TRAITE",
+      "ind_infections_caused_by_susceptible_bacteria"
+    ],
+    [
+      "drug_17_ceftriaxone",
+      "CONTRE_INDIQUE_DANS",
+      "ci_severe_hepatic_impairment"
+    ],
+    [
+      "drug_18_azithromycine",
+      "TRAITE",
+      "ind_uncomplicated_urinary_tract_infection"
+    ],
+    [
+      "drug_20_ciprofloxacine",
+      "TRAITE",
+      "ind_infections_caused_by_susceptible_bacteria"
+    ]
+  ],
+  "false_positives_sample": [
+    [
+      "drug_13_amoxicilline",
+      "CONTRE_INDIQUE_DANS",
+      "ci_anaphylaxis"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "CONTRE_INDIQUE_DANS",
+      "ci_serious_hypersensitivity_reaction"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "CONTRE_INDIQUE_DANS",
+      "ci_serious_hypersensitivity_reaction_to_amoxicillin_or_other_beta_lactams"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "CONTRE_INDIQUE_DANS",
+      "ci_stevens_johnson_syndrome"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_duodenal_ulcer_disease"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_genitourinary_tract_infections"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_helicobacter_pylori_infection_and_duodenal_ulcer_disease"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_infections_of_the_genitourinary_tract"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_lower_respiratory_tract_infections"
+    ],
+    [
+      "drug_13_amoxicilline",
+      "TRAITE",
+      "ind_skin_and_skin_structure_infections"
+    ]
+  ]
+}

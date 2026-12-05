@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to ketoprofen",
+    "citation": "hypersensitivity to ketoprofen."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "asthma, urticaria, or allergic-type reactions after taking aspirin or other NSAIDs",
+    "citation": "asthma, urticaria, or allergic-type reactions after taking aspirin or other NSAIDs."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "coronary artery bypass graft (CABG) surgery",
+    "citation": "coronary artery bypass graft (CABG) surgery"
+  }
+]

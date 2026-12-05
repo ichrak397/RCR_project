@@ -1,0 +1,32 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Osteoarthritis",
+    "citation": "Osteoarthritis (OA) ( 1.1)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Rheumatoid Arthritis",
+    "citation": "Rheumatoid Arthritis (RA) ( 1.2)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Juvenile Rheumatoid Arthritis",
+    "citation": "Juvenile Rheumatoid Arthritis (JRA) in patients 2 years and older ( 1.3)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Ankylosing Spondylitis",
+    "citation": "Ankylosing Spondylitis (AS) ( 1.4)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute Pain",
+    "citation": "Acute Pain (AP) ( 1.5)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Primary Dysmenorrhea",
+    "citation": "Primary Dysmenorrhea (PD) ( 1.6)"
+  }
+]

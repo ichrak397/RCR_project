@@ -1,0 +1,12 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "osteoarthritis",
+    "citation": "Relief of the signs and symptoms of osteoarthritis (OA)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "rheumatoid arthritis",
+    "citation": "Relief of the signs and symptoms of rheumatoid arthritis (RA)"
+  }
+]

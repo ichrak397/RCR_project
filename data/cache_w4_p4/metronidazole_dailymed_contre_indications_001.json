@@ -1,0 +1,22 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to metronidazole or other nitroimidazole derivatives",
+    "citation": "Metronidazole tablet are contraindicated in patients with a prior history of hypersensitivity to metronidazole or other nitroimidazole derivatives."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "first trimester of pregnancy",
+    "citation": "In patients with trichomoniasis, metronidazole tablet are contraindicated during the first trimester of pregnancy (see PRECAUTIONS)."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "disulfiram use within two weeks",
+    "citation": "Do not administer metronidazole to patients who have taken disulfiram within the last two weeks (see PRECAUTIONS, Drug Interactions)."
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Cockayne syndrome",
+    "citation": "Metronidazole Tablets are contraindicated in patients with Cockayne syndrome."
+  }
+]

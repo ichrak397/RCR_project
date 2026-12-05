@@ -1,0 +1,37 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Postoperative management in children younger than 18 years of age following tonsillectomy and/or adenoidectomy",
+    "citation": "Postoperative management in children younger than 18 years of age following tonsillectomy and/or adenoidectomy ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Children younger than 12 years of age",
+    "citation": "Children younger than 12 years of age ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Significant respiratory depression",
+    "citation": "Significant respiratory depression ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Acute or severe bronchial asthma in an unmonitored setting or in the absence of resuscitative equipment",
+    "citation": "Acute or severe bronchial asthma in an unmonitored setting or in the absence of resuscitative equipment ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Known or suspected gastrointestinal obstruction, including paralytic ileus",
+    "citation": "Known or suspected gastrointestinal obstruction, including paralytic ileus ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Hypersensitivity to tramadol, any other component of this product or opioids",
+    "citation": "Hypersensitivity to tramadol, any other component of this product or opioids ( 4)"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "Concurrent use of monoamine oxidase inhibitors (MAOIs) or use of MAOIs within the last 14 days",
+    "citation": "Concurrent use of monoamine oxidase inhibitors (MAOIs) or use of MAOIs within the last 14 days ( 4)"
+  }
+]

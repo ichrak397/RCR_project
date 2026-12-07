@@ -3,13 +3,14 @@ evaluate_multilingual.py
 Evaluates BM25, Semantic, and Hybrid RRF retrieval across French, English, and Arabic
 on tests/benchmark_multilingual_30.csv (24 in-corpus + 6 out-of-corpus refusal tests),
 verifies ground-truth chunk IDs against data/chunks.jsonl, and writes
-docs/evaluation_multilingual_report.md.
+docs/semaine2_evaluation_couverture.md (section MULTILINGUAL).
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -22,7 +23,7 @@ from src import bm25_v4, hybrid_search_v2, rag_pipeline, similarity_search
 
 BENCHMARK_PATH = ROOT / "tests" / "benchmark_multilingual_30.csv"
 CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
-REPORT_PATH = ROOT / "docs" / "evaluation_multilingual_report.md"
+REPORT_PATH = ROOT / "docs" / "semaine2_evaluation_couverture.md"
 
 
 def _load_corpus_ids() -> set[str]:
@@ -187,7 +188,21 @@ def main() -> int:
     lines.append("")
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
+    section_text = "\n".join(lines).strip()
+    start_tag, end_tag = "<!-- SECTION:MULTILINGUAL_START -->", "<!-- SECTION:MULTILINGUAL_END -->"
+    if REPORT_PATH.exists():
+        existing = REPORT_PATH.read_text(encoding="utf-8")
+        if start_tag in existing and end_tag in existing:
+            updated = re.sub(
+                re.escape(start_tag) + r".*?" + re.escape(end_tag),
+                lambda _: f"{start_tag}\n{section_text}\n{end_tag}",
+                existing,
+                flags=re.S,
+            )
+            REPORT_PATH.write_text(updated, encoding="utf-8")
+            print(f"\nRapport mis à jour : {REPORT_PATH}")
+            return 0
+    REPORT_PATH.write_text(f"{start_tag}\n{section_text}\n{end_tag}\n", encoding="utf-8")
     print(f"\nRapport écrit : {REPORT_PATH}")
     return 0
 

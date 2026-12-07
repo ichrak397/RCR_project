@@ -30,7 +30,7 @@ def drug_id(number: int, dci: str) -> str:
     return f"DRUG_{number:02d}_{slugify(dci)}"
 
 
-def brand_id(nom, dosage, forme, enregistrement):
+def brand_id(nom, dosage, forme, enregistrement: str = ""):
     """Le n° d'enregistrement rend l'ID unique (meme marque/dosage/forme, conditionnements differents)."""
     return "BRAND_" + "_".join(slugify(x) for x in (nom, dosage, forme, enregistrement) if x)
 

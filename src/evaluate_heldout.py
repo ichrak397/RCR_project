@@ -4,7 +4,7 @@ Blind evaluation on 10 held-out questions (outside tuning benchmarks of 13 & 25)
 + 3 out-of-corpus refusal tests + exact 40-drug coverage report.
 
 Outputs:
-    docs/evaluation_heldout_semaine2.md
+    docs/semaine2_evaluation_couverture.md (section HELDOUT)
 """
 
 import csv
@@ -24,7 +24,7 @@ from src import bm25_v4, similarity_search, hybrid_search_v2, rag_pipeline
 HELDOUT_PATH = ROOT / "tests" / "benchmark_heldout_10.csv"
 ENTITIES_PATH = ROOT / "data" / "entities.csv"
 CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
-REPORT_PATH = ROOT / "docs" / "evaluation_heldout_semaine2.md"
+REPORT_PATH = ROOT / "docs" / "semaine2_evaluation_couverture.md"
 
 REFUSAL_MARKERS = [
     "ne figure", "ne contient", "pas d'information", "aucune information",
@@ -234,7 +234,21 @@ def main():
     ])
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
+    section_text = "\n".join(lines).strip()
+    start_tag, end_tag = "<!-- SECTION:HELDOUT_START -->", "<!-- SECTION:HELDOUT_END -->"
+    if REPORT_PATH.exists():
+        existing = REPORT_PATH.read_text(encoding="utf-8")
+        if start_tag in existing and end_tag in existing:
+            updated = re.sub(
+                re.escape(start_tag) + r".*?" + re.escape(end_tag),
+                lambda _: f"{start_tag}\n{section_text}\n{end_tag}",
+                existing,
+                flags=re.S,
+            )
+            REPORT_PATH.write_text(updated, encoding="utf-8")
+            print(f"\nRapport mis à jour : {REPORT_PATH}")
+            return
+    REPORT_PATH.write_text(f"{start_tag}\n{section_text}\n{end_tag}\n", encoding="utf-8")
     print(f"\nRapport généré avec succès : {REPORT_PATH}")
 
 

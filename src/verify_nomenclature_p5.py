@@ -16,7 +16,7 @@ Features:
        - After calibration (full MIPH chunk index + normalized dosage/form + brand slug alignment)
      Measuring True Positives, True Negatives, False Positives ("signalés à tort"),
      and False Negatives ("manqués").
-  3. Generates `docs/verif_nomenclature_p5.md` with complete tables ready for jury review.
+  3. Generates/updates `docs/verif_nomenclature_miph.md` with complete tables ready for jury review.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from src.ids import resolve_drug_id, slugify, triple_id
 DEFAULT_NOMENCLATURE_PATH = ROOT / "data" / "graph" / "triples_nomenclature.jsonl"
 CHUNKS_PATH = ROOT / "data" / "chunks.jsonl"
 ENTITIES_PATH = ROOT / "data" / "entities.csv"
-REPORT_PATH = ROOT / "docs" / "verif_nomenclature_p5.md"
+REPORT_PATH = ROOT / "docs" / "verif_nomenclature_miph.md"
 
 
 def _strip_accents_lower(text: str) -> str:
@@ -617,7 +617,20 @@ def verify_nomenclature_quarter(
 
         lines.append("")
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text("\n".join(l for l in lines if l is not None), encoding="utf-8")
+        section_text = "\n".join(l for l in lines if l is not None).strip()
+        start_tag, end_tag = "<!-- SECTION:VERIF_P5_START -->", "<!-- SECTION:VERIF_P5_END -->"
+        if report_path.exists():
+            existing = report_path.read_text(encoding="utf-8")
+            if start_tag in existing and end_tag in existing:
+                updated = re.sub(
+                    re.escape(start_tag) + r".*?" + re.escape(end_tag),
+                    lambda _: f"{start_tag}\n{section_text}\n{end_tag}",
+                    existing,
+                    flags=re.S,
+                )
+                report_path.write_text(updated, encoding="utf-8")
+                return summary
+        report_path.write_text(f"{start_tag}\n{section_text}\n{end_tag}\n", encoding="utf-8")
 
     return summary
 

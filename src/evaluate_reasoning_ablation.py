@@ -10,7 +10,7 @@ Uses a persistent disk cache (`data/llm_ablation_cache.json`) and verifies:
   - Strict citation validity (`k / n` chunk_ids verified against `chunks.jsonl` + `ansm_entries.jsonl`)
   - Exact rule family triggers for System C (`héritage`, `doublon DCI`, `classe/grossesse`, `substitution`)
 
-Generates `docs/evaluation_reasoning_ablation.md`.
+Generates/updates `docs/semaine4_raisonnement_ablation.md` (section ABLATION).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from src.reasoning_pipeline import (
 
 DATASET_PATH = ROOT / "data" / "eval_reasoning_hard.json"
 CACHE_PATH = ROOT / "data" / "llm_ablation_cache.json"
-REPORT_PATH = ROOT / "docs" / "evaluation_reasoning_ablation.md"
+REPORT_PATH = ROOT / "docs" / "semaine4_raisonnement_ablation.md"
 
 RULE_FAMILY_MAP = {
     "regle_heritage_classe": "héritage",
@@ -550,7 +550,20 @@ def _write_markdown_report(data: dict, report_path: Path) -> None:
     ])
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text("\n".join(lines), encoding="utf-8")
+    section_text = "\n".join(lines).strip()
+    start_tag, end_tag = "<!-- SECTION:ABLATION_START -->", "<!-- SECTION:ABLATION_END -->"
+    if report_path.exists():
+        existing = report_path.read_text(encoding="utf-8")
+        if start_tag in existing and end_tag in existing:
+            updated = re.sub(
+                re.escape(start_tag) + r".*?" + re.escape(end_tag),
+                lambda _: f"{start_tag}\n{section_text}\n{end_tag}",
+                existing,
+                flags=re.S,
+            )
+            report_path.write_text(updated, encoding="utf-8")
+            return
+    report_path.write_text(f"{start_tag}\n{section_text}\n{end_tag}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

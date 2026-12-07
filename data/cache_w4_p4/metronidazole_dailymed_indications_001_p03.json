@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "CNS infections",
+    "citation": "CNS INFECTIONS, including meningitis and brain abscess, caused by Bacteroidesspecies including the B. fragilisgroup."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Lower respiratory tract infections",
+    "citation": "LOWER RESPIRATORY TRACT INFECTIONS, including pneumonia, empyema, and lung abscess, caused by Bacteroidesspecies including the B. fragilisgroup."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Endocarditis",
+    "citation": "ENDOCARDITIS caused by Bacteroidesspecies including the B. fragilisgroup."
+  }
+]

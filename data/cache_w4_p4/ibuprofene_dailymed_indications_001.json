@@ -1,0 +1,22 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "rheumatoid arthritis",
+    "citation": "Ibuprofen tablets are indicated for relief of the signs and symptoms of rheumatoid arthritis and osteoarthritis."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "osteoarthritis",
+    "citation": "Ibuprofen tablets are indicated for relief of the signs and symptoms of rheumatoid arthritis and osteoarthritis."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "mild to moderate pain",
+    "citation": "Ibuprofen tablets are indicated for relief of mild to moderate pain."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "primary dysmenorrhea",
+    "citation": "Ibuprofen tablets are also indicated for the treatment of primary dysmenorrhea."
+  }
+]

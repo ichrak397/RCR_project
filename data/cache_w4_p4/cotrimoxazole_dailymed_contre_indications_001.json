@@ -1,0 +1,37 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "hypersensitivity to trimethoprim or sulfonamides",
+    "citation": "known hypersensitivity to trimethoprim or sulfonamides"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "history of drug-induced immune thrombocytopenia with use of trimethoprim and/or sulfonamides",
+    "citation": "history of drug-induced immune thrombocytopenia with use of trimethoprim and/or sulfonamides"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "documented megaloblastic anemia due to folate deficiency",
+    "citation": "documented megaloblastic anemia due to folate deficiency"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "pediatric patients less than 2 months of age",
+    "citation": "pediatric patients less than 2 months of age"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "marked hepatic damage",
+    "citation": "marked hepatic damage"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "severe renal insufficiency when renal function status cannot be monitored",
+    "citation": "severe renal insufficiency when renal function status cannot be monitored"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "concomitant administration with dofetilide",
+    "citation": "concomitant administration with dofetilide (see PRECAUTIONS)."
+  }
+]

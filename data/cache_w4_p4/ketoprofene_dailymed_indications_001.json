@@ -1,0 +1,22 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "rheumatoid arthritis",
+    "citation": "Ketoprofen Capsules, USP is indicated for the management of the signs and symptoms of rheumatoid arthritis and osteoarthritis."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "osteoarthritis",
+    "citation": "Ketoprofen Capsules, USP is indicated for the management of the signs and symptoms of rheumatoid arthritis and osteoarthritis."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "pain",
+    "citation": "Ketoprofen Capsules, USP is indicated for the management of pain."
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "primary dysmenorrhea",
+    "citation": "Ketoprofen Capsules, USP indicated for treatment of primary dysmenorrhea."
+  }
+]

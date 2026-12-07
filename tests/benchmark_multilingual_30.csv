@@ -1,0 +1,31 @@
+id,language,type,drug,section_cible,question,expected_chunk_id
+M_FR01,fr,in_corpus,paracetamol,Posologie,"Quelle est la posologie recommandée du Doliprane suspension buvable chez l'enfant à partir de 3 mois ?",paracetamol_anpp_4_2_posologie_et_mode_d_administration_001
+M_FR02,fr,in_corpus,diclofenac,Contre-indications,"Dans quelles situations le Voltarène est-il contre-indiqué ?",diclofenac_anpp_4_3_contre_indications_001
+M_FR03,fr,in_corpus,ketoprofene,Effets indésirables,"Quels effets indésirables cutanés sont rapportés avec Profénid ?",ketoprofene_anpp_4_8_effets_indesirables_001_p01
+M_FR04,fr,in_corpus,tramadol,Indications,"Pour quelles douleurs le Xamadol (tramadol) est-il indiqué selon le RCP algérien ?",tramadol_anpp_4_1_indications_therapeutiques_001
+M_FR05,fr,in_corpus,cotrimoxazole,Contre-indications,"Quelles sont les contre-indications du Bactrim (cotrimoxazole) ?",cotrimoxazole_dailymed_contre_indications_001
+M_FR06,fr,in_corpus,amoxicilline_acide_clavulanique,Contre-indications,"Quelles réactions d'hypersensibilité contre-indiquent l'Augmentin (amoxicilline + acide clavulanique) ?",amoxicilline_acide_clavulanique_dailymed_contre_indications_001
+M_FR07,fr,in_corpus,hydrochlorothiazide,Contre-indications,"Quelles sont les contre-indications d'Esidrex (hydrochlorothiazide) ?",hydrochlorothiazide_anpp_4_3_contre_indications_001
+M_FR08,fr,in_corpus,enalapril,Contre-indications,"Quelles sont les contre-indications de l'énalapril selon l'EMA ?",enalapril_ema_contre_indications_001
+M_FR09,fr,out_of_corpus,metformine,Hors corpus,"Quelle est la posologie de la metformine chez le patient diabétique ?",
+M_FR10,fr,out_of_corpus,nefopam,Hors RCP clinique,"Quelles sont les contre-indications du néfopam selon sa notice clinique ?",
+M_EN01,en,in_corpus,ceftriaxone,Indications,"What microbiological precaution is recommended before initiating ceftriaxone therapy?",ceftriaxone_dailymed_indications_001_p01
+M_EN02,en,in_corpus,doxycycline,Interactions,"What drug interaction occurs between doxycycline and anticoagulant therapy?",doxycycline_dailymed_interactions_001_p01
+M_EN03,en,in_corpus,levofloxacine,Contre-indications,"What are the contraindications of levofloxacin tablets?",levofloxacine_dailymed_contre_indications_001
+M_EN04,en,in_corpus,clindamycine,Indications,"Which serious bacterial infections is clindamycin indicated to treat?",clindamycine_dailymed_indications_001
+M_EN05,en,in_corpus,atenolol,Contre-indications,"In which cardiac conditions is atenolol contraindicated?",atenolol_dailymed_contre_indications_001
+M_EN06,en,in_corpus,nebivolol,Effets indésirables,"What are the most common adverse reactions reported with nebivolol?",nebivolol_dailymed_effets_indesirables_001
+M_EN07,en,in_corpus,losartan,Indications,"What are the therapeutic indications of losartan in the ANPP leaflet?",losartan_anpp_4_1_indications_therapeutiques_001
+M_EN08,en,in_corpus,bisoprolol,Contre-indications,"What are the contraindications of bisoprolol according to the official leaflet?",bisoprolol_anpp_4_3_contre_indications_001
+M_EN09,en,out_of_corpus,insulin,Hors corpus,"What is the recommended daily dose of insulin glargine in adults?",
+M_EN10,en,out_of_corpus,warfarin,Hors corpus,"What are the contraindications of warfarin during pregnancy?",
+M_AR01,ar,in_corpus,ibuprofene,Contre-indications,"ما هي موانع استعمال الإيبوبروفين؟",ibuprofene_anpp_4_3_contre_indications_001
+M_AR02,ar,in_corpus,amoxicilline,Indications,"ما هي دواعي استعمال الأموكسيسيلين لعلاج الالتهابات البكتيرية؟",amoxicilline_dailymed_indications_001
+M_AR03,ar,in_corpus,ciprofloxacine,Effets indésirables,"ما هي الآثار الجانبية الأكثر شيوعا لدواء سيبروفلوكساسين؟",ciprofloxacine_dailymed_effets_indesirables_001
+M_AR04,ar,in_corpus,azithromycine,Posologie,"ما هي الجرعة الموصى بها لدواء أزيثروميسين عند البالغين؟",azithromycine_dailymed_posologie_001
+M_AR05,ar,in_corpus,amlodipine,Posologie,"ما هي الجرعة الموصى بها لدواء أملوديبين لعلاج ارتفاع ضغط الدم عند البالغين؟",amlodipine_anpp_4_2_posologie_et_mode_dadministration_001_p01
+M_AR06,ar,in_corpus,metronidazole,Interactions,"ما هي تفاعلات الميترونيدازول مع الكحول؟",metronidazole_anpp_4_5_interactions_avec_dautres_medicaments_et_autres_formes_dinteractions_001_p01
+M_AR07,ar,in_corpus,cefuroxime,Indications,"ما هي دواعي استعمال سيفوروكسيم؟",cefuroxime_dailymed_indications_001
+M_AR08,ar,in_corpus,piroxicam,Indications,"ما هي دواعي استعمال دواء بيروكسيكام؟",piroxicam_anpp_4_1_indications_therapeutiques_001
+M_AR09,ar,out_of_corpus,insulin,Hors corpus,"ما هي الجرعة اليومية الموصى بها للأنسولين عند البالغين؟",
+M_AR10,ar,out_of_corpus,warfarin_nefopam,Hors corpus,"ما هي موانع استعمال الوارفارين أو الآثار الجانبية لدواء نيفوبام؟",

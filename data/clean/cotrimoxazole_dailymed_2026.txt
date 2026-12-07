@@ -100,7 +100,7 @@ sulfamethoxazole and trimethoprim in combination than with either sulfamethoxazo
 trimethoprim alone.
 Antimicrobial Activity
 Sulfamethoxazole and trimethoprim have been shown to be active against most isolates
-of the following microorganisms, both in vitroand in clinical infections as described in
+of the following microorganisms, both in vitro and in clinical infections as described in
 the  INDICATIONS AND USAGEsection.
 Aerobic gram-positive bacteria
 Streptococcus pneumoniae
@@ -591,7 +591,7 @@ Mutagenesis
 In vitroreverse mutation bacterial tests according to the standard protocol have not
 been performed with sulfamethoxazole and trimethoprim in combination. An in
 vitrochromosomal aberration test in human lymphocytes with sulfamethoxazole and
-trimethoprim was negative. In in vitroand in vivotests in animal species,
+trimethoprim was negative. In in vitro and in vivotests in animal species,
 sulfamethoxazole and trimethoprim did not damage chromosomes. In vivomicronucleus
 assays were positive following oral administration of sulfamethoxazole and trimethoprim.
 Observations of leukocytes obtained from patients treated with sulfamethoxazole and

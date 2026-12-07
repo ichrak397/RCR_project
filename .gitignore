@@ -19,8 +19,15 @@ venv/
 .DS_Store
 Thumbs.db
 *.bak
+*.bak.env
 data/records/*backup*
 data/records/*before_split_fix*
 data/records/foreign_records_final_all.jsonl
 # Nested repository (old copy)
 RCR_project/
+
+data/chroma_db/
+data/llm_cache.json
+data/llm_reasoning_cache.json
+data/llm_extract_cache.json
+data/graph/llm_extract_cache.json

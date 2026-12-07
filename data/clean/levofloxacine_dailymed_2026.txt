@@ -1879,7 +1879,7 @@ may be susceptible to levofloxacin.
 Antimicrobial Activity
 Levofloxacin has in vitroactivity against Gram-negative and Gram-positive bacteria.
 Levofloxacin has been shown to be active against most isolates of the following bacteria
-both in vitroand in clinical infections as described in Indications and Usage (1):
+both in vitro and in clinical infections as described in Indications and Usage (1):
 Aerobic bacteria
 Gram-Positive Bacteria
 Enterococcus faecalis
@@ -2006,7 +2006,7 @@ administration of non-steroidal anti-inflammatory drugs.
 In dogs, levofloxacin administered at 6 mg/kg or higher by rapid intravenous injection
 produced hypotensive effects. These effects were considered to be related to histamine
 release.
-In vitroand in vivostudies in animals indicate that levofloxacin is neither an enzyme
+In vitro and in vivo studies in animals indicate that levofloxacin is neither an enzyme
 inducer nor inhibitor in the human therapeutic plasma concentration range; therefore,
 no drug metabolizing enzyme-related interactions with other drugs or agents are
 anticipated.
@@ -2025,7 +2025,7 @@ empirically initiated at study entry in 56 of 93 (60.2%) patients in the levoflo
 and 53 of 94 (56.4%) patients in the comparator arm. The average duration of
 adjunctive therapy was 7 days in the levofloxacin arm and 7 days in the comparator. In
 clinically and microbiologically evaluable patients with documented Pseudomonas
-aeruginosainfection, 15 of 17 (88.2%) received ceftazidime (N = 11) or
+aeruginosa infection, 15 of 17 (88.2%) received ceftazidime (N = 11) or
 piperacillin/tazobactam (N = 4) in the levofloxacin arm and 16 of 17 (94.1%) received an
 aminoglycoside in the comparator arm. Overall, in clinically and microbiologically
 evaluable patients, vancomycin was added to the treatment regimen of 37 of 93 (39.8%)

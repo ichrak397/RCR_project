@@ -1737,7 +1737,7 @@ Cross Resistance
 There is no known cross-resistance between ciprofloxacin and other classes of
 antimicrobials.
 Ciprofloxacin has been shown to be active against most isolates of the following
-bacteria, both in vitroand in clinical infections [see Indications and Usage (1)].
+bacteria, both in vitro and in clinical infections [see Indications and Usage (1)].
 Gram-positive bacteria
 Bacillus anthracis
 Enterococcus faecalis

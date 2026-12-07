@@ -46,6 +46,8 @@ class RuleResult:
         # normalize lists
         d["entities"] = list(d.get("entities") or [])
         d["evidence_source_ids"] = list(d.get("evidence_source_ids") or [])
+        # Required public contract: expose `family` (keep `rule_family` for backward compatibility)
+        d["family"] = d.get("rule_family")
         return d
 
 

@@ -1,0 +1,12 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "uncomplicated gonorrhea (urethral and endocervical)",
+    "citation": "uncomplicated gonorrhea, urethral and endocervical, caused by penicillinase-producing and non-penicillinase–producing susceptible strains of Neisseria gonorrhoeae"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "uncomplicated gonorrhea (rectal)",
+    "citation": "uncomplicated gonorrhea, rectal, in females, caused by non-penicillinase–producing susceptible strains of Neisseria gonorrhoeae"
+  }
+]

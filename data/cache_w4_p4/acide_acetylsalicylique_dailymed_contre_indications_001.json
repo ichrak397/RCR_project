@@ -1,0 +1,17 @@
+[
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "allergie à l'aspirine ou à d'autres analgésiques/antipyrétiques",
+    "citation": "if you are allergic to aspirin or any other pain reliever/fever reducer"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "post-tonsillectomie ou chirurgie orale (<7 jours)",
+    "citation": "for at least 7 days after tonsillectomy or oral surgery unless directed by a doctor"
+  },
+  {
+    "predicate": "CONTRE_INDIQUE_DANS",
+    "label": "antécédent de réaction allergique au produit ou à ses ingrédients",
+    "citation": "if you have ever had an allergic reaction to this product or any of its ingredients"
+  }
+]

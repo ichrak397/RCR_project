@@ -1,0 +1,42 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Pharyngitis/tonsillitis",
+    "citation": "Pharyngitis/tonsillitis (adults and pediatric patients)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute bacterial otitis media",
+    "citation": "Acute bacterial otitis media (pediatric patients)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute bacterial maxillary sinusitis",
+    "citation": "Acute bacterial maxillary sinusitis (adults and pediatric patients)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Acute bacterial exacerbations of chronic bronchitis",
+    "citation": "Acute bacterial exacerbations of chronic bronchitis (adults and pediatric patients 13 years and older)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Uncomplicated skin and skin-structure infections",
+    "citation": "Uncomplicated skin and skin-structure infections (adults and pediatric patients 13 years and older)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Uncomplicated urinary tract infections",
+    "citation": "Uncomplicated urinary tract infections (adults and pediatric patients 13 years and older)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Uncomplicated gonorrhea",
+    "citation": "Uncomplicated gonorrhea (adults and pediatric patients 13 years and older)"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Early Lyme disease",
+    "citation": "Early Lyme disease (adults and pediatric patients 13 years and older)"
+  }
+]

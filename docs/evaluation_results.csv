@@ -1,0 +1,34 @@
+﻿question_id,query,expected_document,expected_section,expected_chunk_id,bm25_hit,bm25_rank,bm25_reciprocal_rank,bm25_error_type,semantic_hit,semantic_rank,semantic_reciprocal_rank,semantic_error_type,metric,value
+Q01,Quelle quantité de paracétamol contient chaque 5 ml de la suspension décrite dans le RCP ANPP ?,paracetamol_anpp_2026.txt,2.1 Description g?n?rale,paracetamol_anpp_2_1_description_generale_001,yes,2,0.5000,,yes,4,0.2500,,,
+Q02,Quelle contre-indication liée à la grossesse est mentionnée dans la rubrique 4.3 du RCP ANPP de l'ibuprofène ?,ibuprofene_anpp_2026.txt,4.3. Contre-indications,ibuprofene_anpp_4_3_contre_indications_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q03,"Selon le Thésaurus ANSM, quels niveaux d'interaction sont indiqués entre les anti-inflammatoires non stéroïdiens et l'acide acétylsalicylique selon les doses utilisées, et quel risque digestif est mentionné ?",thesaurus_ansm_2026.pdf,Interactions,ansm_thesaurus_p024_p01,yes,1,1.0000,,yes,1,1.0000,,,
+Q04,"Citez un médicament de la nomenclature algérienne contenant de l'amoxicilline et de l'acide clavulanique, sous forme de poudre pour suspension buvable en sachet dosée à 1 g/125 mg.",nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_03178,yes,1,1.0000,,yes,2,0.5000,,,
+Q05,Quelles recommandations posologiques sont indiquées chez les sujets âgés dans le RCP ANPP de l'amlodipine ?,amlodipine_anpp_2026.txt,4.2. Posologie et mode d?administration,amlodipine_anpp_4_2_posologie_et_mode_dadministration_001_p01,yes,2,0.5000,,yes,4,0.2500,,,
+Q07,Quelle est la DCI du médicament AMLOR 5 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_01040,yes,1,1.0000,,yes,2,0.5000,,,
+Q08,Quel numéro d'enregistrement est indiqué pour AMLODIPINE BEKER 5 mg dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_01037,yes,1,1.0000,,yes,1,1.0000,,,
+Q09,Quelle est la forme pharmaceutique du médicament AZITHROMYCINE BEKER 500 mg figurant dans la nomenclature algérienne ?,nomenclature_miph_2026-08.txt,Nomenclature,miph_nomenclature_aout_2026_row_03059,yes,2,0.5000,,yes,1,1.0000,,,
+Q10,Quel statut et quel motif de retrait sont indiqués dans la nomenclature MIPH pour NIFEDIPINE-RATIOPHARM 10 mg ?,nomenclature_miph_2026-08.txt,Retraits,miph_retraits_row_00565,yes,1,1.0000,,yes,1,1.0000,,,
+Q11,Quelles contre-indications digestives sont mentionnées dans la rubrique 4.3 du RCP ANPP de l'acide acétylsalicylique ?,acide_acetylsalicylique_anpp_2026.txt,4.3. Contre-indications,acide_acetylsalicylique_anpp_4_3_contre_indications_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q12,"Selon les instructions DailyMed de ce produit de paracétamol en caplets, quelle quantité maximale ne doit pas être dépassée en 24 heures ?",paracetamol_dailymed_2026.txt,Composition,paracetamol_dailymed_composition_002,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q14,"Quel risque est associé à l'utilisation concomitante de spironolactone avec des médicaments pouvant augmenter le potassium, selon DailyMed ?",spironolactone_dailymed_2026.txt,Interactions,spironolactone_dailymed_interactions_002,yes,2,0.5000,,yes,2,0.5000,,,
+Q15,"Selon la rubrique Pregnancy du document DailyMed, dans quelles conditions la méthyldopa doit-elle être utilisée pendant la grossesse ?",methyldopa_dailymed_2026.txt,Pregnancy,methyldopa_dailymed_interactions_001_p04,yes,1,1.0000,,yes,1,1.0000,,,
+Q16,Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?,DailyMed,Effets indésirables,ciprofloxacine_dailymed_effets_indesirables_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q17,"Quelle est la posologie adulte de la ciprofloxacine pour les infections osseuses, articulaires ou de la peau ?",DailyMed,Posologie,ciprofloxacine_dailymed_posologie_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q18,Quelles sont les contre-indications du célécoxib en cas d'allergie aux sulfamides ou de pontage coronarien ?,DailyMed,Contre-indications,celecoxib_dailymed_contre_indications_001,yes,2,0.5000,,yes,3,0.3333,,,
+Q19,Quelle est la dose initiale et la plage posologique du valsartan dans l'hypertension chez l'adulte et l'enfant ?,DailyMed,Posologie,valsartan_dailymed_posologie_001,yes,2,0.5000,,yes,2,0.5000,,,
+Q20,Quels sont les effets indésirables les plus courants du valsartan dans l'insuffisance cardiaque ?,DailyMed,Effets indésirables,valsartan_dailymed_effets_indesirables_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q21,Dans quelles situations le diclofénac est-il contre-indiqué en cas d'asthme ou d'antécédent d'allergie ?,ANPP,4.3. Contre-indications :,diclofenac_anpp_4_3_contre_indications_001,yes,1,1.0000,,yes,1,1.0000,,,
+Q22,Quelle est la posologie de la clarithromycine pour l'éradication de Helicobacter pylori ?,DailyMed,Posologie,clarithromycine_dailymed_posologie_001,no,,0.0000,retrieval_miss,no,,0.0000,retrieval_miss,,
+Q23,"Avec quels médicaments comme la colchicine, la simvastatine ou le cisapride la clarithromycine est-elle contre-indiquée ?",DailyMed,Contre-indications,clarithromycine_dailymed_contre_indications_001,yes,2,0.5000,,yes,1,1.0000,,,
+Q24,Quelle est la posologie pédiatrique de l'amoxicilline chez l'enfant de plus de 3 mois ?,DailyMed,Posologie,amoxicilline_dailymed_posologie_001,no,,0.0000,retrieval_miss,yes,5,0.2000,,,
+Q25,"Quelles interactions existent entre l'hydrochlorothiazide, l'alcool et les antidiabétiques ?",DailyMed,Interactions,hydrochlorothiazide_dailymed_interactions_001_p01,yes,2,0.5000,,yes,4,0.2500,,,
+Q26,Quel est le risque lié à l'association de l'énalapril avec les inhibiteurs de la néprilysine ?,DailyMed,Interactions,enalapril_dailymed_interactions_001_p01,yes,3,0.3333,,yes,2,0.5000,,,
+Q27,Quel délai doit être respecté entre l'administration du ramipril et un inhibiteur de la néprilysine comme le sacubitril ?,DailyMed,Contre-indications,ramipril_dailymed_contre_indications_001,yes,1,1.0000,,yes,1,1.0000,,,
+,,,,,,,,,,,,,bm25_recall_at_5,0.8800
+,,,,,,,,,,,,,bm25_mrr,0.6933
+,,,,,,,,,,,,,bm25_hits,22
+,,,,,,,,,,,,,bm25_misses,3
+,,,,,,,,,,,,,semantic_recall_at_5,0.9200
+,,,,,,,,,,,,,semantic_mrr,0.6713
+,,,,,,,,,,,,,semantic_hits,23
+,,,,,,,,,,,,,semantic_misses,2

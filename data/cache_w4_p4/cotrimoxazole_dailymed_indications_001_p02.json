@@ -1,0 +1,22 @@
+[
+  {
+    "predicate": "TRAITE",
+    "label": "Acute Exacerbations of Chronic Bronchitis",
+    "citation": "Acute Exacerbations of Chronic Bronchitis in Adults For the treatment of acute exacerbations of chronic bronchitis due to susceptible strains of Streptococcus pneumoniaeor Haemophilus influenzae"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Shigellosis",
+    "citation": "Shigellosis For the treatment of enteritis caused by susceptible strains of Shigella flexneriand Shigella sonnei"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Pneumocystis jirovecii Pneumonia",
+    "citation": "Pneumocystis jiroveciiPneumonia For the treatment of documented Pneumocystis jiroveciipneumonia and for prophylaxis against P.jiroveciipneumonia"
+  },
+  {
+    "predicate": "TRAITE",
+    "label": "Traveler's Diarrhea",
+    "citation": "Traveler's Diarrhea in Adults For the treatment of traveler's diarrhea due to susceptible strains of enterotoxigenic E. coli"
+  }
+]

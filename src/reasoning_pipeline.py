@@ -24,6 +24,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -425,12 +427,14 @@ def _undirected_edges(G: nx.MultiDiGraph, u: str, v: str, predicate: str) -> lis
 # --------------------------------------------------------------------------
 # Multi-hop traversals & 4 Symbolic Rule Families (Adapter + Rules Engine)
 # --------------------------------------------------------------------------
-def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict]) -> list[dict]:
+def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict], query: str = "") -> list[dict]:
     """Family 2: Detect multiple queried brands/names resolving to the same active substance."""
     by_drug: dict[str, list[dict]] = defaultdict(list)
     for m in mentions:
         by_drug[m["canonical_id"]].append(m)
 
+    q_norm = norm_latin(query) if query else ""
+    q_raw_low = query.lower() if query else ""
     findings = []
     for drug_id, group in by_drug.items():
         distinct_surfaces = []
@@ -443,6 +447,15 @@ def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict]) -> list[dict]:
             continue
 
         m1, m2 = distinct_surfaces[0], distinct_surfaces[1]
+        s1, s2 = re.escape(m1["surface"]), re.escape(m2["surface"])
+        # Ignore explanatory parenthetical apposition such as "cotrimoxazole (Bactrim)"
+        if q_raw_low and (
+            re.search(rf"\b{s1}\s*\(\s*{s2}\s*\)", q_raw_low)
+            or re.search(rf"\b{s2}\s*\(\s*{s1}\s*\)", q_raw_low)
+            or re.search(rf"\b{s1}\s*\(\s*{s2}\s*\)", q_norm)
+            or re.search(rf"\b{s2}\s*\(\s*{s1}\s*\)", q_norm)
+        ):
+            continue
         b1_nodes = _find_brand_nodes_for_mention(G, m1["surface"], drug_id)
         b2_nodes = _find_brand_nodes_for_mention(G, m2["surface"], drug_id)
         n1 = b1_nodes[0] if b1_nodes else f"ALIAS_{norm_latin(m1['surface']).replace(' ', '_')}"
@@ -747,9 +760,14 @@ def rule_substitution_equivalent(
 def _traverse_clinical_graph(G: nx.MultiDiGraph, drug_ids: list[str], query: str) -> list[dict]:
     """Collect TRAITE and CONTRE_INDIQUE_DANS graph paths for clinical queries."""
     targets, _ = detect_section_targets(query)
-    want_ind = "indications" in targets or not targets
+    q_lat = norm_latin(query)
+    is_ci_phrase = bool(re.search(r"\bcontre\s+indiqu", q_lat))
+    explicit_ind = any(w in q_lat.split() for w in ("indication", "indications", "traite", "traiter", "traitement", "uses", "treat"))
     want_ci = "contre" in targets or not targets
-    findings = []
+    want_ind = (("indications" in targets) and (not is_ci_phrase or explicit_ind)) or not targets
+
+    ind_findings = []
+    ci_findings = []
 
     for did in drug_ids:
         if did not in G:
@@ -757,7 +775,7 @@ def _traverse_clinical_graph(G: nx.MultiDiGraph, drug_ids: list[str], query: str
         for _, obj, data in G.out_edges(did, data=True):
             pred = data.get("predicate")
             if pred == "TRAITE" and want_ind:
-                findings.append(_make_finding(
+                ind_findings.append(_make_finding(
                     rule="traversee_graphe_indication",
                     path=[did, "TRAITE", obj],
                     conclusion=f"{did} est indiqué pour : {G.nodes[obj].get('label', obj)}.",
@@ -765,14 +783,14 @@ def _traverse_clinical_graph(G: nx.MultiDiGraph, drug_ids: list[str], query: str
                     evidence=data.get("evidence", []),
                 ))
             elif pred == "CONTRE_INDIQUE_DANS" and want_ci:
-                findings.append(_make_finding(
+                ci_findings.append(_make_finding(
                     rule="traversee_graphe_contre_indication",
                     path=[did, "CONTRE_INDIQUE_DANS", obj],
                     conclusion=f"{did} est contre-indiqué dans : {G.nodes[obj].get('label', obj)}.",
                     niveau_ansm=None,
                     evidence=data.get("evidence", []),
                 ))
-    return findings[:10]
+    return (ci_findings[:6] + ind_findings[:6])[:12]
 
 
 def _load_cache() -> dict:
@@ -861,19 +879,34 @@ def _synthesize_with_llm(
             {"role": "user", "content": f"DONNÉES SYMBOLIQUES & PREUVES :\n{json.dumps(payload_ctx, ensure_ascii=False, indent=1)}\n\nQUESTION :\n{query}"},
         ],
     }
-    req = urllib.request.Request(
-        GROQ_URL,
-        data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "Pharmeazor-Reasoning/1.0",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    answer = data["choices"][0]["message"]["content"]
+    answer = ""
+    last_err: Exception | None = None
+    for attempt in range(5):
+        req = urllib.request.Request(
+            GROQ_URL,
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Pharmeazor-Reasoning/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            answer = data["choices"][0]["message"]["content"]
+            break
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            if exc.code == 429 and attempt < 4:
+                retry_after = float(exc.headers.get("Retry-After", 0) or 0)
+                wait_s = max(retry_after, (12, 25, 40, 60)[attempt])
+                time.sleep(wait_s)
+                continue
+            raise
+    else:
+        raise RuntimeError(f"Échec Groq après retries : {last_err}")
 
     if use_cache:
         cache[cache_key] = answer
@@ -967,7 +1000,7 @@ def reason_and_answer(
         symbolic_findings.extend(ext_rules.run_all_rules(G, query, drug_ids))
 
     # Family 2: Doublon DCI
-    symbolic_findings.extend(rule_doublon_dci(G, mentions))
+    symbolic_findings.extend(rule_doublon_dci(G, mentions, query=query))
 
     # Family 1 + multi-hop: Class inheritance & Brand -> DCI -> Interaction
     is_interaction_q = (len(drug_ids) >= 2) or any(w in q_lat or w in q_ar for w in INTERACTION_KEYWORDS)

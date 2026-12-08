@@ -97,3 +97,34 @@ through a local `.env` file.
 | Foreign sources | ... |
 | Catalogue, portals and questions | ... |
 | Baseline LLM | ... |
+
+## P3 (this repository: branch p3-foreign)
+
+P3 deliverables present in the working tree (some files may be **untracked** in Git and **not committed/merged** unless staged/committed; do not assume they are in `main`).
+
+- Rules engine (deterministic, explainable): `src/rules_engine.py`
+- P3 rules tests: `tests/test_rules_engine_p3.py` (run locally, e.g. `python -m unittest discover -s tests -p "test_rules_engine_p3.py" -v`)
+- P3 rules documentation: `docs/p3_rules_engine.md`
+- ANSM evidence report (Week 3): `docs/rapport_preuve_ansm_week3.md`
+
+Q2 nomenclature (MIPH, P3 allocation context, working tree artifacts where present):
+
+- Raw Q2 JSONL (may be untracked): `data/clean/official/nomenclature_miph_p3_25.jsonl`
+- Reports/investigations: `docs/p3_final_report.md`, `docs/p3_remaining_scope_audit.md`, `docs/p3_q2_105_gap_investigation.md`
+- Supplemental (P3-owned, separate from shared graph): `data/graph/triples_nomenclature_p3_q2_retraits_supplemental.jsonl` and `docs/p3_q2_retraits_supplemental_report.md` (may be untracked)
+
+### Q2 Retraits — verified reconciliation (latest, supersedes earlier conflicting counts in some reports)
+
+From the latest read-only reconciliation (2026-12-08) against `docs/p3_q2_105_gap_investigation.md`, `data/chunks.jsonl`, `src.extract_nomenclature` resolver rules, and `data/graph/triples_nomenclature.jsonl`:
+
+- **Group A (105 unique `miph_retraits_row_*` IDs listed in `docs/p3_q2_105_gap_investigation.md`):** each is resolvable by the current resolver to ≥1 canonical `DRUG_*`; for each, the corresponding semantic key `(BRAND_*, CONTIENT, DRUG_*)` is **already represented in the shared graph** (`triples_nomenclature.jsonl`) at the time of that check. **No triple was added** in the P3 supplemental file for Group A. Semantic presence in the shared graph does **not** by itself prove independent per-row provenance linkage beyond what the graph records.
+- **Group B (separate, not in those 105):** `miph_retraits_row_01698, 01699, 01703, 01705, 01732, 01734, 01736, 01737` (ampicillin-related forms in chunks). These are **not** part of the 105 in the investigation report. With current resolver rules they map to **no canonical `DRUG_*`** (unresolved) and are **not** represented by added supplemental triples. They require an explicit ontology/mapping or business decision if coverage is desired.
+- **Supplemental artifact:** `data/graph/triples_nomenclature_p3_q2_retraits_supplemental.jsonl` currently contains **zero triples**. This is intentional given the above; it does **not** mean all nomenclature gaps are closed.
+- **Shared graph integration:** any change to `data/graph/triples_nomenclature.jsonl` or to extraction/merge behavior in `src/extract_nomenclature.py` **requires approval from the shared-graph/pipeline owner**. P3 has not performed that integration.
+
+### Completed vs pending (accurate)
+
+- **Completed (documented):** P3 Rules Engine and tests present in repo context; ANSM evidence report present; Q2 raw and reconciliation/investigation/supplemental documentation exist where listed; the 105-row investigation and the latest reconciliation are documented (including correction of earlier conflicting numeric narratives in P3 reports/README text as revised).
+- **Pending / external:** owner-approved integration of any missing shared-graph relations remains pending; Group B (8 ampicillin chunks) unresolved without a mapping decision; broader P4/P5/nomenclature pipeline work is out of P3 scope unless explicitly authorized.
+
+> Note: paths marked untracked in this branch are local working-tree artifacts until committed; this section reflects working-tree/documented status, not a guarantee they are merged into another branch.

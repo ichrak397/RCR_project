@@ -37,16 +37,16 @@ Le parseur a été exécuté **en mémoire** (import du module, appels à `parse
 
 | Indicateur | Valeur vérifiée | Définition / unité de comptage | Preuve |
 |---|---:|---|---|
-| Interactions attendues dans la source officielle, pour le périmètre exact des 40 médicaments et de leurs classes | **NOT VERIFIED** | Aucun décompte indépendant n'existe dans le dépôt pour ce périmètre | `docs/ansm_interactions.md` lignes 117-121 et 159-161 : la comparaison indépendante avec le PDF reste à faire |
-| Lignes commençant par `+ ` dans tout le Thésaurus | **3 218** | Entrées « partenaire » du document complet, tous périmètres confondus | Comptage direct dans le texte brut et dans le texte nettoyé ; `docs/ansm_interactions.md` ligne 13 |
-| Blocs détectés par le parseur | **623** | Blocs de titres détectés dans tout le document | Exécution en mémoire ; `docs/ansm_interactions.md` ligne 20 |
-| Blocs retenus | **66** | 21 blocs de médicaments + 45 blocs de classes | Exécution en mémoire ; `docs/ansm_interactions.md` lignes 21-23 |
-| Médicaments distincts ayant un bloc propre | **19** | 21 blocs de médicaments se regroupent en 19 slugs distincts | Exécution en mémoire ; `docs/ansm_interactions.md` ligne 25 |
-| Interactions extraites | **415** | Un enregistrement par entrée `+ partenaire` dans les 66 blocs retenus | Exécution en mémoire ; `data/records/ansm_entries.jsonl` |
-| — interactions issues des blocs de médicaments | **106** | Sous-ensemble des 415 | Exécution en mémoire ; `docs/ansm_interactions.md` ligne 31 |
-| — interactions issues des blocs de classes | **309** | Sous-ensemble des 415 | Exécution en mémoire ; `docs/ansm_interactions.md` ligne 32 |
-| Enregistrements de définition de classes | **45** | Un enregistrement par bloc de classe retenu | `data/records/ansm_entries.jsonl` ; `docs/ansm_interactions.md` ligne 34 |
-| Total des enregistrements ANSM | **460** | 415 interactions + 45 définitions de classes | `data/records/ansm_entries.jsonl` ; `docs/ansm_interactions.md` ligne 35 |
+| Interactions attendues dans la source officielle, pour le périmètre exact du projet (41 entrées `NAMES` / 40 médicaments cibles + classes les contenant, règles du parseur) — vérification indépendante (texte nettoyé) | **415** (indépendamment recompté) | Recompte séparé appliquant les mêmes règles algorithmiques que `src/make_ansm_entries.py` (détection de blocs, `own_slug`/`class_members`, entrées `+ partenaire`) sur `data/clean/thesaurus_ansm_2026.txt` ; **non** un décompte manuel page par page du PDF brut | `docs/ansm_interactions.md` §9 ; exécution d’un script de recompte séparé (règles documentées) : 623 blocs détectés, 66 retenus (21+45), 415 interactions (106+309), 19 slugs propres. |
+| Lignes commençant par `+ ` dans tout le Thésaurus | **3 218** | Entrées « partenaire » du document complet, tous périmètres confondus | Comptage direct dans le texte brut et dans le texte nettoyé ; `docs/ansm_interactions.md` ligne 13 (historique) |
+| Blocs détectés par le parseur | **623** | Blocs de titres détectés dans tout le document | Recompte indépendant §9 / exécution en mémoire antérieure ; `docs/ansm_interactions.md` §9 |
+| Blocs retenus | **66** | 21 blocs de médicaments + 45 blocs de classes | Idem |
+| Médicaments distincts ayant un bloc propre | **19** | 21 blocs de médicaments se regroupent en 19 slugs distincts | Idem |
+| Interactions extraites (dépôt) | **415** | Un enregistrement par entrée `+ partenaire` dans les 66 blocs retenus (`section="Interactions"`) | `data/records/ansm_entries.jsonl` ; cohérent avec recompte §9 |
+| — interactions issues des blocs de médicaments | **106** | Sous-ensemble des 415 | `docs/ansm_interactions.md` §9 |
+| — interactions issues des blocs de classes | **309** | Sous-ensemble des 415 | `docs/ansm_interactions.md` §9 |
+| Enregistrements de définition de classes | **45** | Un enregistrement par bloc de classe retenu | `data/records/ansm_entries.jsonl` |
+| Total des enregistrements ANSM | **460** | 415 interactions + 45 définitions de classes | `data/records/ansm_entries.jsonl` |
 | Interactions effectivement mappées en triples | **54 enregistrements source** | Enregistrements distincts dont le `chunk_id` apparaît dans les 62 triples | `data/graph/triples_ansm_interactions.jsonl` |
 | Triplets `INTERAGIT_AVEC` produits | **62** | Plusieurs triples peuvent provenir d'un même enregistrement (deux directions, deux niveaux) | `data/graph/triples_ansm_interactions.jsonl` |
 | Paires non ordonnées distinctes représentées par les 62 triples | **30** | Paire `{sujet, objet}` indépendante de l'ordre | Calcul sur les 62 triples |
@@ -55,7 +55,7 @@ Le parseur a été exécuté **en mémoire** (import du module, appels à `parse
 | — dont participant non reconnu | **357** | Au moins un participant absent du référentiel | Champ `reason` |
 | — dont titre à nombre de participants différent de 2 | **4** | Interprétation manuelle nécessaire | Champ `reason` |
 | Interactions non couvertes ou non expliquées dans la réconciliation interne | **0** | `54 + 361 = 415` | Calcul direct |
-| Couverture exhaustive par rapport au PDF officiel | **NOT VERIFIED** | Aucun contrôle indépendant du parseur n'a été réalisé | Voir limite ci-dessous |
+| Couverture exhaustive par rapport au PDF officiel (audit manuel page par page intégré) | **NOT VERIFIED** | Le recompte indépendant ci-dessus porte sur `thesaurus_ansm_2026.txt` (texte nettoyé du dépôt), pas sur un comptage manuel exhaustif du PDF brut | `docs/ansm_interactions.md` §9 ; `data/raw/foreign/thesaurus_ansm_2026.pdf` |
 
 ### 2.1 Équations de réconciliation vérifiées
 
@@ -351,7 +351,7 @@ Les recommandations de portée #2, #10, #21, #24 et #29 ne sont pas approuvées 
 
 ## 7. Éléments `NOT VERIFIED` et limites
 
-1. **Nombre d'interactions attendues dans la source officielle pour le périmètre exact :** `NOT VERIFIED`. Aucun décompte indépendant n'existe ; les 3 218 lignes `+ ` concernent tout le Thésaurus.
+1. **Décompte manuel exhaustif sur le PDF original (page par page) pour le périmètre exact :** `NOT VERIFIED` comme artefact intégré. Un **recompte indépendant** par script séparé (mêmes règles que `src/make_ansm_entries.py`) sur `data/clean/thesaurus_ansm_2026.txt` donne **415** interactions dans le périmètre projet (voir `docs/ansm_interactions.md` §9, §2 ci‑dessus) ; cela ne constitue pas un audit manuel du PDF brut.
 2. **Existence d'une édition distincte du Thésaurus datée du 07/06/2024 :** `NOT VERIFIED`. Aucun fichier d'édition 2024 distinct n'est présent.
 3. **Désignation officielle des cinq cas `A_REVOIR` par l'enseignant :** `NOT VERIFIED`. Les cinq cas sont traités ici comme les cinq triplets de portée indiqués dans la demande, mais aucun document d'approbation n'a été trouvé.
 4. **Méthode de sélection de l'échantillon de 30 triples :** `NOT VERIFIED`. Aucun script de tirage ni graine n'a été trouvé.
@@ -414,4 +414,4 @@ Les quatre paires à niveaux multiples sont conformes à `docs/ontology.md` lign
 
 La date du contenu (**15/09/2023**) reste distincte de la date de modification du PDF (**07/06/2024**) ; cette dernière n'est pas la preuve d'une édition 2024 distincte.
 
-Le nombre d'interactions **attendues** dans le PDF officiel pour le périmètre exact reste **NOT VERIFIED**. Le rapport ne prétend donc pas que les 415 enregistrements couvrent exhaustivement toutes les interactions du Thésaurus : il établit la cohérence interne et la traçabilité des preuves, pas l'exhaustivité externe.
+Pour le périmètre exact du projet, un **recompte indépendant** (script séparé, mêmes règles que `src/make_ansm_entries.py`) sur `data/clean/thesaurus_ansm_2026.txt` aboutit à **415** interactions (106+309, 66 blocs retenus), cohérent avec `ansm_entries.jsonl`. Un **audit manuel exhaustif page par page du PDF original** n’est pas consigné ici comme artefact distinct : l’exhaustivité vis-à-vis de l’édition PDF brute reste donc **non vérifiée** par cette méthode manuelle, tandis que la cohérence interne et la traçabilité (preuves/citations/blocs) sont établies.

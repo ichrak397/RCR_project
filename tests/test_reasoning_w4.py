@@ -40,11 +40,61 @@ class TestReasoningPipelineW4(unittest.TestCase):
                 self.assertTrue(ev.get("citation"))
 
     def test_1_multihop_brand_dci_interaction_ansm(self):
-        """Test 1: Multi-hop Brand -> DCI -> Classe -> INTERAGIT_AVEC (2-3 hops) preserving ANSM level."""
+        """Test 1 (Phase A): real unreviewed triples_ansm_interactions.jsonl fails closed,
+        while drug resolution (Voltarene -> diclofenac, Cozaar -> losartan) still succeeds.
+        """
         res = reason_and_answer(
             "Peut-on associer Voltarene et Cozaar ? Quel est le niveau d'interaction ANSM ?",
             use_llm=False,
             graph=self.graph,
+        )
+        self.assertEqual(set(res["resolved_drugs"]), {"DRUG_03_diclofenac", "DRUG_32_losartan"})
+        self.assertEqual(res["status"], "no_conclusion")
+        self.assertEqual(res["symbolic_findings"], [])
+        self.assertEqual(res["citations"], [])
+        self.assertIn("absence de risque", res["answer"].lower())
+        self.assertEqual(res["safety_notice"], SAFETY_NOTICE)
+
+    def test_1b_multihop_brand_dci_interaction_approved_active(self):
+        """Test 1b (Phase A): synthetic approved_active + verified class_with_exclusions edge
+        preserves the full 3-hop Brand -> DCI -> Class -> INTERAGIT_AVEC flow.
+        """
+        g_app = self.graph.copy()
+        g_app.add_edge(
+            "CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii",
+            "CLS_anti_inflammatoires_non_steroidiens",
+            key="INTERAGIT_AVEC|precaution_emploi|",
+            predicate="INTERAGIT_AVEC",
+            niveau="precaution_emploi",
+            population="",
+            symmetric=True,
+            evidence=[{
+                "triple_id": "syn_ara2_ains_001",
+                "chunk_id": "ansm_classe_anti_inflammatoires_non_steroidiens_0004",
+                "source": "ANSM",
+                "tier": 3,
+                "version_date": "2024-06-07",
+                "citation": "Précaution d'emploi",
+                "loaded_from": "triples_ansm_interactions.jsonl",
+                "origin_file": "triples_ansm_interactions.jsonl",
+                "provenance_verified": True,
+                "provenance_status": "verified_direct",
+                "review_status": "approved_active",
+                "approval_ref": "PHASEA-TEST-001",
+                "applicability": {
+                    "scope_kind": "class_with_exclusions",
+                    "class_scope": {"subject_role": "ARA2", "object_role": "AINS"},
+                    "exclusions": [],
+                },
+            }],
+            n_evidence=1,
+            best_tier=3,
+            sources=["ANSM"],
+        )
+        res = reason_and_answer(
+            "Peut-on associer Voltarene et Cozaar ? Quel est le niveau d'interaction ANSM ?",
+            use_llm=False,
+            graph=g_app,
         )
         self.assertEqual(res["status"], "answered")
         self.assertEqual(set(res["resolved_drugs"]), {"DRUG_03_diclofenac", "DRUG_32_losartan"})
@@ -61,20 +111,129 @@ class TestReasoningPipelineW4(unittest.TestCase):
         self.assertIn("precaution_emploi", res["answer"])
 
     def test_2_class_inheritance_rule(self):
-        """Test 2: Class -> Substance inheritance rule (AINS + Acide acetylsalicylique)."""
+        """Test 2 (Phase A): real unreviewed ANSM class inheritance edge fails closed."""
         res = reason_and_answer(
             "Peut-on associer ibuprofène et acide acétylsalicylique ?",
             use_llm=False,
             graph=self.graph,
         )
-        self.assertEqual(res["status"], "answered")
+        self.assertEqual(set(res["resolved_drugs"]), {"DRUG_02_ibuprofene", "DRUG_06_acide_acetylsalicylique"})
+        self.assertEqual(res["status"], "no_conclusion")
         inherited = [f for f in res["symbolic_findings"] if f["rule"] == "regle_heritage_classe"]
-        self.assertGreater(len(inherited), 0, res)
-        levels = {f["niveau_ansm"] for f in inherited}
-        self.assertTrue(levels & {"association_deconseillee", "a_prendre_en_compte"})
-        for f in inherited:
+        self.assertEqual(inherited, [])
+        self.assertEqual(res["citations"], [])
+
+    def _graph_with_conditional_asa_ains(self):
+        g_app = self.graph.copy()
+        app_low = {
+            "scope_kind": "conditional_class_interaction",
+            "conditional_targets": [{
+                "substance_label_fr": "acide acetylsalicylique",
+                "dose_range": {"unit": "mg/day", "min": 50, "max": 375},
+            }],
+        }
+        app_high = {
+            "scope_kind": "conditional_class_interaction",
+            "conditional_targets": [{
+                "substance_label_fr": "acide acetylsalicylique",
+                "dose_range": {"unit": "mg/day", "min": 500, "max": 4000},
+            }],
+        }
+        g_app.add_edge(
+            "CLS_anti_inflammatoires_non_steroidiens",
+            "DRUG_06_acide_acetylsalicylique",
+            key="INTERAGIT_AVEC|a_prendre_en_compte|",
+            predicate="INTERAGIT_AVEC",
+            niveau="a_prendre_en_compte",
+            population="",
+            symmetric=True,
+            evidence=[{
+                "triple_id": "syn_ains_asa_low",
+                "chunk_id": "ansm_acide_acetylsalicylique_0004",
+                "source": "ANSM",
+                "tier": 3,
+                "version_date": "2024-06-07",
+                "citation": "A prendre en compte avec des doses antiagrégantes (de 50 mg à 375 mg par jour)",
+                "loaded_from": "triples_ansm_interactions.jsonl",
+                "origin_file": "triples_ansm_interactions.jsonl",
+                "provenance_verified": True,
+                "provenance_status": "verified_direct",
+                "review_status": "approved_active",
+                "approval_ref": "PHASEA-TEST-002",
+                "applicability": app_low,
+            }],
+            n_evidence=1,
+            best_tier=3,
+            sources=["ANSM"],
+        )
+        g_app.add_edge(
+            "CLS_anti_inflammatoires_non_steroidiens",
+            "DRUG_06_acide_acetylsalicylique",
+            key="INTERAGIT_AVEC|association_deconseillee|",
+            predicate="INTERAGIT_AVEC",
+            niveau="association_deconseillee",
+            population="",
+            symmetric=True,
+            evidence=[{
+                "triple_id": "syn_ains_asa_high",
+                "chunk_id": "ansm_acide_acetylsalicylique_0004",
+                "source": "ANSM",
+                "tier": 3,
+                "version_date": "2024-06-07",
+                "citation": "Association déconseillée avec des doses anti-inflammatoires ou antalgiques",
+                "loaded_from": "triples_ansm_interactions.jsonl",
+                "origin_file": "triples_ansm_interactions.jsonl",
+                "provenance_verified": True,
+                "provenance_status": "verified_direct",
+                "review_status": "approved_active",
+                "approval_ref": "PHASEA-TEST-003",
+                "applicability": app_high,
+            }],
+            n_evidence=1,
+            best_tier=3,
+            sources=["ANSM"],
+        )
+        return g_app
+
+    def test_2b_class_inheritance_approved_dose_unknown(self):
+        """Test 2b (Phase A): approved dose-conditional interaction without dose must fail closed."""
+        g_app = self._graph_with_conditional_asa_ains()
+        res = reason_and_answer(
+            "Peut-on associer ibuprofène et acide acétylsalicylique ?",
+            use_llm=False,
+            graph=g_app,
+        )
+        self.assertEqual(res["status"], "no_conclusion")
+        inherited = [f for f in res["symbolic_findings"] if f["rule"] == "regle_heritage_classe"]
+        self.assertEqual(inherited, [])
+
+    def test_2c_class_inheritance_approved_dose_known(self):
+        """Test 2c (Phase A): approved dose-conditional interaction with explicit dose selects exact level."""
+        g_app = self._graph_with_conditional_asa_ains()
+
+        res_low = reason_and_answer(
+            "Peut-on associer ibuprofène et acide acétylsalicylique ?",
+            use_llm=False,
+            graph=g_app,
+            dose_mg_per_day=100.0,
+        )
+        self.assertEqual(res_low["status"], "answered")
+        inh_low = [f for f in res_low["symbolic_findings"] if f["rule"] == "regle_heritage_classe"]
+        self.assertEqual({f["niveau_ansm"] for f in inh_low}, {"a_prendre_en_compte"})
+        for f in inh_low:
             self._assert_valid_finding_contract(f)
-            self.assertTrue(f["niveau_ansm"])
+
+        res_high = reason_and_answer(
+            "Peut-on associer ibuprofène et acide acétylsalicylique ?",
+            use_llm=False,
+            graph=g_app,
+            dose_mg_per_day=1000.0,
+        )
+        self.assertEqual(res_high["status"], "answered")
+        inh_high = [f for f in res_high["symbolic_findings"] if f["rule"] == "regle_heritage_classe"]
+        self.assertEqual({f["niveau_ansm"] for f in inh_high}, {"association_deconseillee"})
+        for f in inh_high:
+            self._assert_valid_finding_contract(f)
 
     def test_3_duplicate_dci_two_brands(self):
         """Test 3: Duplicate DCI rule when two brands share the same active substance."""

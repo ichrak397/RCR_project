@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
@@ -27,8 +29,32 @@ import networkx as nx
 
 try:
     from src.ids import SYMMETRIC, triple_id
+    from src.ansm_review_policy import (
+        REVIEW_STATUSES,
+        applicability_scope_conflict,
+        build_export_manifest,
+        canonical_applicability_digest,
+        canonical_row_digest,
+        effective_review_status,
+        is_from_gated_interactions_file,
+        is_trusted_direct_source_path,
+        validate_applicability_shape,
+        verify_export_manifest_bytes,
+    )
 except ImportError:  # execution directe : python src/graph_engine.py
     from ids import SYMMETRIC, triple_id
+    from ansm_review_policy import (
+        REVIEW_STATUSES,
+        applicability_scope_conflict,
+        build_export_manifest,
+        canonical_applicability_digest,
+        canonical_row_digest,
+        effective_review_status,
+        is_from_gated_interactions_file,
+        is_trusted_direct_source_path,
+        validate_applicability_shape,
+        verify_export_manifest_bytes,
+    )
 
 # --------------------------------------------------------------------------
 # Ontologie v1.1 (miroir de docs/ontology.md - a garder synchronise)
@@ -75,8 +101,13 @@ REQUIRED = ["subject", "predicate", "object", "chunk_id", "source", "tier",
 OPTIONAL = ["niveau", "population", "extractor", "model"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-EVIDENCE_FIELDS = ["triple_id", "chunk_id", "source", "tier", "version_date",
-                   "citation", "extractor", "model"]
+EVIDENCE_FIELDS = [
+    "triple_id", "chunk_id", "source", "tier", "version_date",
+    "citation", "extractor", "model",
+    "review_status", "approval_ref", "applicability", "scope_note_fr",
+    "legacy_review", "source_file", "loaded_from", "origin_file",
+    "provenance_verified", "provenance_status",
+]
 
 
 def entity_type(entity_id: str) -> str | None:
@@ -157,6 +188,30 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
     if not DATE_RE.match(str(t["version_date"])):
         errors.append(f"version_date doit etre AAAA-MM-JJ : {t['version_date']}")
 
+    # Phase A optional metadata & applicability validation
+    if "review_status" in t and t.get("review_status") is not None:
+        rs = t.get("review_status")
+        if not isinstance(rs, str) or not rs.strip():
+            errors.append("review_status must be a non-empty string if present")
+        elif rs.strip() not in REVIEW_STATUSES:
+            errors.append(f"review_status invalid: {rs}")
+        else:
+            if rs.strip() == "approved_active":
+                ar = t.get("approval_ref")
+                if not isinstance(ar, str) or not ar.strip():
+                    errors.append("approval_ref required (non-empty string) if review_status=approved_active")
+                app = t.get("applicability")
+                if not isinstance(app, dict):
+                    errors.append("applicability required (object) if review_status=approved_active")
+
+    if "applicability" in t and t.get("applicability") is not None:
+        for ae in validate_applicability_shape(t.get("applicability")):
+            errors.append(f"applicability: {ae}")
+
+    for str_field in ("scope_note_fr", "legacy_review", "source_file"):
+        if str_field in t and t.get(str_field) is not None and not isinstance(t.get(str_field), str):
+            errors.append(f"{str_field} must be a string if present")
+
     # La citation doit se retrouver mot pour mot dans le chunk (si on a les chunks)
     if chunks is not None:
         ch = chunks.get(t["chunk_id"])
@@ -179,8 +234,8 @@ def validate_triple(t: dict, chunks: dict | None = None) -> list[str]:
 # 2. Chargement JSONL
 # --------------------------------------------------------------------------
 def load_chunks(path) -> dict:
-    """chunks.jsonl -> {chunk_id: {text, source_name, tier, version_date, collected}}"""
-    keep = ("text", "source_name", "tier", "version_date", "collected")
+    """chunks.jsonl -> {chunk_id: {text, source_name, tier, version_date, collected, file}}"""
+    keep = ("text", "source_name", "tier", "version_date", "collected", "file")
     chunks = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -198,42 +253,115 @@ def evidence_from_chunk(chunk_id: str, chunks: dict) -> dict:
             "tier": c["tier"], "version_date": c["version_date"]}
 
 
-def load_triples(paths, chunks: dict | None = None):
+def load_triples(
+    paths,
+    chunks: dict | None = None,
+    *,
+    trusted_source_paths=None,
+    trusted_manifest_digest: str | None = None,
+    hmac_key: str | bytes | None = None,
+):
     """Lit un ou plusieurs fichiers JSONL au format commun (8 champs + niveau).
 
-    Retourne (valides, rejetes). Un triplet invalide n'arrete pas le chargement :
-    il est ecarte avec la liste de ses erreurs, pour que chaque membre puisse corriger.
+    Provenance rules:
+    - loaded_from is always stamped from the opened file path (never trusted from input).
+    - origin_file is verified ONLY when the full resolved path is in the exact trusted
+      direct-source allowlist, OR when an out-of-band trusted_manifest_digest / hmac_key
+      verifies the manifest + file SHA-256 + per-row canonical digests.
+    - A sibling export_manifest.json without out-of-band proof is never trusted.
     """
     if isinstance(paths, (str, Path)):
         paths = [paths]
     valid, rejected = [], []
+    effective_hmac = hmac_key if hmac_key is not None else os.getenv("PHARMEAZOR_MANIFEST_KEY")
+
     for p in paths:
         p = Path(p)
-        with open(p, encoding="utf-8") as f:
-            for n, line in enumerate(f, 1):
-                if not line.strip():
-                    continue
-                try:
-                    raw = json.loads(line)
-                    if not isinstance(raw, dict):
-                        raise ValueError("la ligne n'est pas un objet JSON")
-                except ValueError as e:
-                    rejected.append({"file": p.name, "line": n,
-                                     "errors": [f"JSON invalide : {e}"], "raw": line.strip()[:300]})
-                    continue
-                t = canonicalize(raw)
-                errs = validate_triple(t, chunks)
-                if errs:
-                    rejected.append({"file": p.name, "line": n, "errors": errs, "raw": raw})
-                    continue
-                t["tier"] = int(t["tier"])
-                t["niveau"] = (t.get("niveau") or "").strip()
-                t["population"] = (t.get("population") or "").strip()
-                # identifiant de preuve calcule (jamais saisi a la main)
-                t["triple_id"] = triple_id(t["subject"], t["predicate"], t["object"],
-                                           t["chunk_id"], t["citation"])
-                t["_file"] = p.name
-                valid.append(t)
+        is_trusted = is_trusted_direct_source_path(p, trusted_source_paths=trusted_source_paths)
+
+        raw_bytes = p.read_bytes()
+        raw_text = raw_bytes.decode("utf-8")
+        lines = raw_text.splitlines()
+        non_empty_count = sum(1 for ln in lines if ln.strip())
+
+        manifest_ok = False
+        manifest_row_digests: list[str] = []
+        if not is_trusted and (trusted_manifest_digest is not None or effective_hmac is not None):
+            m_path = p.with_name("export_manifest.json")
+            if m_path.exists():
+                m_ok, m_obj, _ = verify_export_manifest_bytes(
+                    m_path.read_bytes(),
+                    trusted_manifest_digest=trusted_manifest_digest,
+                    hmac_key=effective_hmac,
+                )
+                if m_ok and m_obj is not None:
+                    file_sha = hashlib.sha256(raw_bytes).hexdigest()
+                    if (
+                        file_sha == m_obj.get("triples_sha256")
+                        and non_empty_count == m_obj.get("row_count")
+                        and isinstance(m_obj.get("row_digests"), list)
+                        and len(m_obj["row_digests"]) == non_empty_count
+                    ):
+                        manifest_ok = True
+                        manifest_row_digests = m_obj["row_digests"]
+
+        row_idx = 0
+        for n, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                raw = json.loads(line)
+                if not isinstance(raw, dict):
+                    raise ValueError("la ligne n'est pas un objet JSON")
+            except ValueError as e:
+                rejected.append({"file": p.name, "line": n,
+                                 "errors": [f"JSON invalide : {e}"], "raw": line.strip()[:300]})
+                row_idx += 1
+                continue
+            t = canonicalize(raw)
+            errs = validate_triple(t, chunks)
+            if errs:
+                rejected.append({"file": p.name, "line": n, "errors": errs, "raw": raw})
+                row_idx += 1
+                continue
+            t["tier"] = int(t["tier"])
+            t["niveau"] = (t.get("niveau") or "").strip()
+            t["population"] = (t.get("population") or "").strip()
+            # identifiant de preuve calcule (jamais saisi a la main)
+            t["triple_id"] = triple_id(t["subject"], t["predicate"], t["object"],
+                                       t["chunk_id"], t["citation"])
+            t["_file"] = p.name
+            t["loaded_from"] = p.name
+
+            sf = t.get("source_file")
+            if isinstance(sf, str) and sf.strip():
+                t["source_file"] = sf.strip()
+            elif chunks is not None and t["chunk_id"] in chunks and chunks[t["chunk_id"]].get("file"):
+                t["source_file"] = str(chunks[t["chunk_id"]]["file"]).strip()
+            else:
+                t["source_file"] = ""
+
+            if is_trusted:
+                t["origin_file"] = p.name
+                t["provenance_verified"] = True
+                t["provenance_status"] = "verified_direct"
+            elif manifest_ok and row_idx < len(manifest_row_digests) and canonical_row_digest(raw) == manifest_row_digests[row_idx]:
+                raw_origin = str(raw.get("origin_file") or "").strip()
+                if raw_origin and raw_origin != "unverified":
+                    t["origin_file"] = raw_origin
+                    t["provenance_verified"] = True
+                    t["provenance_status"] = "verified_manifest"
+                else:
+                    t["origin_file"] = "unverified"
+                    t["provenance_verified"] = False
+                    t["provenance_status"] = "unverified"
+            else:
+                t["origin_file"] = "unverified"
+                t["provenance_verified"] = False
+                t["provenance_status"] = "unverified"
+
+            row_idx += 1
+            valid.append(t)
     return valid, rejected
 
 
@@ -257,11 +385,8 @@ def load_entities(path) -> dict:
 # 3. Deduplication et traitement des repetitions
 # --------------------------------------------------------------------------
 def fact_key(t: dict) -> tuple:
-    """Un fait = (sujet, predicat, objet, niveau, population).
-
-    - le niveau fait partie de la cle : une meme paire avec deux niveaux ANSM
-      differents donne DEUX faits (on ne perd jamais le niveau le plus grave) ;
-    - la population aussi : "pediatric" et "adult" sont des faits distincts.
+    """Un fait canonique (base). Phase A: review/applicability not in key to preserve evidence;
+    deduplication must be conservative for conflicting applicability (handled separately).
     """
     return (t["subject"], t["predicate"], t["object"],
             (t.get("niveau") or "").strip(), (t.get("population") or "").strip())
@@ -270,25 +395,47 @@ def fact_key(t: dict) -> tuple:
 def dedupe_triples(triples: list[dict]):
     """Fusionne les triplets qui expriment le meme fait.
 
-    - doublon exact (meme preuve)               -> supprime
-    - meme fait, preuves differentes            -> UN fait, preuves cumulees
-    - miroir A->B / B->A                        -> deja ramene au meme sens par canonicalize()
+    - doublon exact (meme preuve, provenance, review_status et applicabilite) -> supprime
+    - meme fait, preuves ou applicabilites differentes -> UN fait, preuves cumulees (conflits preserves)
+    - miroir A->B / B->A -> deja ramene au meme sens par canonicalize()
     Retourne (faits, rapport).
     """
     facts: dict[tuple, dict] = {}
     seen_ids = set()
     exact_dupes = 0
 
+    str_fields = (
+        "extractor", "model", "review_status", "approval_ref",
+        "scope_note_fr", "legacy_review", "source_file",
+        "loaded_from", "origin_file", "provenance_status",
+    )
+
     for t in triples:
         k = fact_key(t)
-        duplicate_key = (t["triple_id"], k)
+        ev = {f: t.get(f, "") for f in EVIDENCE_FIELDS}
+        for sf in str_fields:
+            v = ev.get(sf)
+            ev[sf] = str(v).strip() if v is not None else ""
+        ev["provenance_verified"] = bool(t.get("provenance_verified") is True)
+        if not ev["provenance_status"]:
+            ev["provenance_status"] = "verified_direct" if ev["provenance_verified"] else "unverified"
+
+        app_dig = canonical_applicability_digest(ev.get("applicability"))
+        prov_sig = (
+            ev["origin_file"],
+            ev["loaded_from"],
+            ev["provenance_verified"],
+            effective_review_status(ev),
+            ev["approval_ref"],
+            app_dig,
+        )
+        duplicate_key = (t["triple_id"], k, prov_sig)
 
         if duplicate_key in seen_ids:
-           exact_dupes += 1
-           continue
+            exact_dupes += 1
+            continue
 
         seen_ids.add(duplicate_key)
-        ev = {f: t.get(f, "") for f in EVIDENCE_FIELDS}
         if k not in facts:
             facts[k] = {"subject": k[0], "predicate": k[1], "object": k[2],
                         "niveau": k[3], "population": k[4], "evidence": [ev]}
@@ -296,23 +443,45 @@ def dedupe_triples(triples: list[dict]):
             facts[k]["evidence"].append(ev)
 
     # meme chunk + meme citation sous deux triple_id (ex. extracteurs differents) -> une preuve
+    # MAIS on preserve les conflits de provenance / review_status / applicabilite !
     same_evidence = 0
     for fact in facts.values():
         uniq, seen = [], set()
         for ev in fact["evidence"]:
-            sig = (ev["chunk_id"], norm_text(ev["citation"]))
+            app_dig = canonical_applicability_digest(ev.get("applicability"))
+            prov_sig = (
+                ev.get("origin_file", ""),
+                ev.get("loaded_from", ""),
+                bool(ev.get("provenance_verified") is True),
+                effective_review_status(ev),
+                ev.get("approval_ref", ""),
+                app_dig,
+            )
+            sig = (ev.get("chunk_id", ""), norm_text(ev.get("citation", "")), prov_sig)
             if sig in seen:
                 same_evidence += 1
                 continue
             seen.add(sig)
             uniq.append(ev)
-        fact["evidence"] = sorted(uniq, key=lambda e: (e["tier"], e["source"], e["chunk_id"]))
+        fact["evidence"] = sorted(uniq, key=lambda e: (e.get("tier", 99), e.get("source", ""), e.get("chunk_id", "")))
+
+    # Gated-only scope conflict detection (strictly scoped to gated ANSM evidence)
+    gated_conflicts = 0
+    for fact in facts.values():
+        if fact.get("predicate") != "INTERAGIT_AVEC":
+            continue
+        conflict, reason = applicability_scope_conflict(fact.get("evidence", []))
+        if conflict:
+            fact["_gated_ansm_applicability_conflict"] = True
+            fact["_gated_ansm_conflict_reason"] = reason
+            gated_conflicts += 1
 
     report = {
         "triplets_en_entree": len(triples),
         "doublons_exacts": exact_dupes,
         "preuves_identiques_fusionnees": same_evidence,
         "faits_uniques": len(facts),
+        "gated_scope_conflicts": gated_conflicts,
     }
     return list(facts.values()), report
 
@@ -355,6 +524,8 @@ def build_graph(facts: list[dict], entities: dict | None = None) -> nx.MultiDiGr
             evidence=ev, n_evidence=len(ev),
             best_tier=min(e["tier"] for e in ev),
             sources=sorted({e["source"] for e in ev}),
+            gated_ansm_applicability_conflict=bool(f.get("_gated_ansm_applicability_conflict")),
+            gated_ansm_conflict_reason=f.get("_gated_ansm_conflict_reason", ""),
         )
 
     # Paires d'interactions avec plusieurs niveaux : on signale (et on garde tout)
@@ -366,6 +537,9 @@ def build_graph(facts: list[dict], entities: dict | None = None) -> nx.MultiDiGr
         {"pair": list(p), "niveaux": sorted(l, key=LEVEL_RANK.get)}
         for p, l in levels_by_pair.items() if len(l) > 1
     ]
+    G.graph["gated_scope_conflicts"] = sum(
+        1 for _, _, d in G.edges(data=True) if d.get("gated_ansm_applicability_conflict")
+    )
     return G
 
 
@@ -386,6 +560,15 @@ def interaction_levels(G: nx.MultiDiGraph, a: str, b: str) -> list[str]:
 # --------------------------------------------------------------------------
 def graph_stats(G: nx.MultiDiGraph) -> dict:
     edges = list(G.edges(data=True))
+    ansm_inter_ev = [
+        e
+        for _, _, d in edges
+        if d.get("predicate") == "INTERAGIT_AVEC"
+        for e in d.get("evidence", [])
+        if str(e.get("source", "")).strip().upper() == "ANSM" or is_from_gated_interactions_file(e)
+    ]
+    review_counts = dict(Counter(effective_review_status(e) for e in ansm_inter_ev))
+    prov_counts = dict(Counter("verified" if e.get("provenance_verified") is True else "unverified" for e in ansm_inter_ev))
     return {
         "noeuds": G.number_of_nodes(),
         "aretes": G.number_of_edges(),
@@ -397,11 +580,17 @@ def graph_stats(G: nx.MultiDiGraph) -> dict:
         "preuves_total": sum(d["n_evidence"] for _, _, d in edges),
         "noeuds_isoles": sum(1 for n in G if G.degree(n) == 0),
         "conflits_de_niveau": len(G.graph.get("interaction_conflicts", [])),
+        "gated_scope_conflicts": G.graph.get("gated_scope_conflicts", 0),
+        "ansm_review_summary": {
+            "total_ansm_interaction_evidence": len(ansm_inter_ev),
+            "by_effective_review_status": review_counts,
+            "by_provenance_verified": prov_counts,
+        },
     }
 
 
-def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
-    """Ecrit graph.json (rechargeable), graph.graphml (Gephi), nodes.csv, edges.csv, triples.jsonl, stats.json."""
+def export_graph(G: nx.MultiDiGraph, out_dir, *, hmac_key: str | bytes | None = None) -> dict[str, Path]:
+    """Ecrit graph.json (rechargeable), graph.graphml (Gephi), nodes.csv, edges.csv, triples.jsonl, stats.json, export_manifest.json."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = {}
@@ -409,7 +598,8 @@ def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
     # JSON node-link : format complet, preuves comprises
     data = nx.node_link_data(G, edges="edges")
     paths["json"] = out / "graph.json"
-    paths["json"].write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    graph_json_bytes = json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
+    paths["json"].write_bytes(graph_json_bytes)
 
     # GraphML : n'accepte que des attributs simples -> listes serialisees en JSON
     H = nx.MultiDiGraph()
@@ -441,14 +631,46 @@ def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
 
     # triples.jsonl : graphe re-ecrit au format commun (une ligne par preuve), pour audit
     paths["triples"] = out / "triples.jsonl"
-    with open(paths["triples"], "w", encoding="utf-8") as f:
-        for u, v, d in G.edges(data=True):
-            for e in d["evidence"]:
-                row = {"subject": u, "predicate": d["predicate"], "object": v,
-                       "chunk_id": e["chunk_id"], "source": e["source"], "tier": e["tier"],
-                       "version_date": e["version_date"], "citation": e["citation"],
-                       "niveau": d["niveau"]}
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    row_digests: list[str] = []
+    triples_lines: list[str] = []
+    optional_keys = (
+        "population", "extractor", "model",
+        "review_status", "approval_ref", "applicability", "scope_note_fr",
+        "legacy_review", "source_file", "loaded_from", "origin_file",
+        "provenance_verified", "provenance_status",
+    )
+    for u, v, d in G.edges(data=True):
+        for e in d["evidence"]:
+            row = {
+                "subject": u,
+                "predicate": d["predicate"],
+                "object": v,
+                "chunk_id": e.get("chunk_id", ""),
+                "source": e.get("source", ""),
+                "tier": e.get("tier", ""),
+                "version_date": e.get("version_date", ""),
+                "citation": e.get("citation", ""),
+                "niveau": d.get("niveau", ""),
+            }
+            if d.get("population"):
+                row["population"] = d.get("population")
+            for kf in optional_keys:
+                val = e.get(kf)
+                if kf == "provenance_verified":
+                    if kf in e and val is not None:
+                        row[kf] = bool(val)
+                elif val not in ("", None):
+                    row[kf] = val
+            row_digests.append(canonical_row_digest(row))
+            triples_lines.append(json.dumps(row, ensure_ascii=False) + "\n")
+
+    triples_bytes = "".join(triples_lines).encode("utf-8")
+    paths["triples"].write_bytes(triples_bytes)
+
+    effective_hmac = hmac_key if hmac_key is not None else os.getenv("PHARMEAZOR_MANIFEST_KEY")
+    manifest = build_export_manifest(triples_bytes, graph_json_bytes, row_digests, hmac_key=effective_hmac)
+    paths["manifest"] = out / "export_manifest.json"
+    paths["manifest"].write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     paths["stats"] = out / "stats.json"
     stats = graph_stats(G)
@@ -457,10 +679,42 @@ def export_graph(G: nx.MultiDiGraph, out_dir) -> dict[str, Path]:
     return paths
 
 
-def load_graph(json_path) -> nx.MultiDiGraph:
-    """Recharge un graphe exporte par export_graph() (graph.json)."""
-    data = json.loads(Path(json_path).read_text(encoding="utf-8"))
-    return nx.node_link_graph(data, directed=True, multigraph=True, edges="edges")
+def load_graph(
+    json_path,
+    *,
+    trusted_manifest_digest: str | None = None,
+    hmac_key: str | bytes | None = None,
+) -> nx.MultiDiGraph:
+    """Recharge un graphe exporte par export_graph() (graph.json).
+    Marks evidence unverified unless verified via out-of-band trusted_manifest_digest or hmac_key.
+    """
+    jp = Path(json_path)
+    graph_bytes = jp.read_bytes()
+    data = json.loads(graph_bytes.decode("utf-8"))
+    G = nx.node_link_graph(data, directed=True, multigraph=True, edges="edges")
+
+    effective_hmac = hmac_key if hmac_key is not None else os.getenv("PHARMEAZOR_MANIFEST_KEY")
+    manifest_ok = False
+    if trusted_manifest_digest is not None or effective_hmac is not None:
+        m_path = jp.with_name("export_manifest.json")
+        if m_path.exists():
+            m_ok, m_obj, _ = verify_export_manifest_bytes(
+                m_path.read_bytes(),
+                trusted_manifest_digest=trusted_manifest_digest,
+                hmac_key=effective_hmac,
+            )
+            if m_ok and m_obj is not None:
+                if hashlib.sha256(graph_bytes).hexdigest() == m_obj.get("graph_json_sha256"):
+                    manifest_ok = True
+
+    if not manifest_ok:
+        for _, _, d in G.edges(data=True):
+            for ev in d.get("evidence", []):
+                ev["provenance_verified"] = False
+                ev["provenance_status"] = "unverified"
+                ev["origin_file"] = "unverified"
+                ev["loaded_from"] = jp.name
+    return G
 
 
 # --------------------------------------------------------------------------

@@ -55,6 +55,32 @@ from src.graph_engine import (
 )
 from src.hybrid_search_v2 import search as hybrid_search
 from src.ids import brand_id, resolve_drug_id, triple_id
+try:
+    from src.ansm_review_policy import (
+        TRUSTED_DIRECT_SOURCE_PATHS,
+        applicability_scope_conflict,
+        evaluate_applicability_for_context,
+        evidence_active_approved_for_gated,
+        filter_safe_rag_chunks,
+        is_ansm_interaction_evidence_blocked,
+        is_blocked_for_active_reasoning,
+        is_from_gated_interactions_file,
+        is_gated_loaded_from,
+        policy_fingerprint,
+    )
+except ImportError:
+    from ansm_review_policy import (
+        TRUSTED_DIRECT_SOURCE_PATHS,
+        applicability_scope_conflict,
+        evaluate_applicability_for_context,
+        evidence_active_approved_for_gated,
+        filter_safe_rag_chunks,
+        is_ansm_interaction_evidence_blocked,
+        is_blocked_for_active_reasoning,
+        is_from_gated_interactions_file,
+        is_gated_loaded_from,
+        policy_fingerprint,
+    )
 
 MODEL_NAME = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -112,6 +138,7 @@ Règles impératives :
 """
 
 _cached_graph: nx.MultiDiGraph | None = None
+_cached_graph_sig: tuple | None = None
 _cached_rules_module = None
 _rules_checked = False
 
@@ -228,16 +255,23 @@ def _hydrate_miph_nomenclature_triples(chunks_path: Path = CHUNKS_PATH) -> list[
     return triples
 
 
+def _graph_cache_signature(triple_files: list[Path]) -> tuple:
+    file_sigs = tuple(
+        (str(p), p.stat().st_mtime_ns, p.stat().st_size)
+        for p in triple_files
+        if p.exists()
+    )
+    return (policy_fingerprint(), file_sigs)
+
+
 def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
     """Load the merged Pharmeazor knowledge graph (ANSM + LLM triples + MIPH Nomenclature)."""
-    global _cached_graph
-    if _cached_graph is not None and not force_reload:
+    global _cached_graph, _cached_graph_sig
+    triple_files = [p for p in TRUSTED_DIRECT_SOURCE_PATHS if p.exists()]
+    sig = _graph_cache_signature(triple_files)
+    if _cached_graph is not None and not force_reload and _cached_graph_sig == sig:
         return _cached_graph
 
-    triple_files = [
-        p for p in sorted(GRAPH_DIR.glob("triples_*.jsonl"))
-        if not p.name.endswith("_rejected.jsonl") and p.name != "sample_triples.jsonl"
-    ]
     chunks = load_chunks(CHUNKS_PATH)
     if ANSM_ENTRIES_PATH.exists():
         chunks.update(load_chunks(ANSM_ENTRIES_PATH))
@@ -258,13 +292,42 @@ def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
                 }
             t["triple_id"] = triple_id(t["subject"], t["predicate"], t["object"], t["chunk_id"], t["citation"])
             t["population"] = ""
+            t["loaded_from"] = "chunks.jsonl"
+            t["origin_file"] = "chunks.jsonl"
+            t["provenance_verified"] = False
+            t["provenance_status"] = "fallback_unverified"
             valid.append(t)
 
     facts, _ = dedupe_triples(valid)
+
+    # Phase A gating: block unapproved/unverified/conflicting ANSM INTERAGIT_AVEC evidence;
+    # keep non-ANSM / verified non-gated evidence intact.
+    filtered_facts = []
+    for f in facts:
+        if f.get("predicate") != "INTERAGIT_AVEC":
+            filtered_facts.append(f)
+            continue
+        gated_conflict = bool(f.get("_gated_ansm_applicability_conflict"))
+        kept_ev = []
+        for ev in (f.get("evidence") or []):
+            blocked, _reason = is_ansm_interaction_evidence_blocked(
+                ev, predicate="INTERAGIT_AVEC", gated_conflict=gated_conflict
+            )
+            if not blocked:
+                kept_ev.append(ev)
+        if kept_ev:
+            nf = dict(f)
+            nf["evidence"] = kept_ev
+            nf.pop("_gated_ansm_applicability_conflict", None)
+            nf.pop("_gated_ansm_conflict_reason", None)
+            filtered_facts.append(nf)
+    facts = filtered_facts
+
     entities = load_entities(ENTITIES_PATH)
     entities.update(extra_brand_meta)
     G = build_graph(facts, entities)
     _cached_graph = G
+    _cached_graph_sig = sig
     return G
 
 
@@ -468,14 +531,84 @@ def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict]) -> list[dict]:
     return findings
 
 
+def _resolved_labels_for_drugs(
+    G: nx.MultiDiGraph,
+    mentions: list[dict],
+    drug_ids: list[str],
+) -> list[str]:
+    labels: list[str] = []
+    for did in drug_ids:
+        if did in G:
+            lbl = G.nodes[did].get("label")
+            if lbl:
+                labels.append(str(lbl))
+        for m in mentions:
+            if m.get("canonical_id") == did:
+                for k in ("dci_fr", "canonical_dci"):
+                    if m.get(k):
+                        labels.append(str(m[k]))
+    seen = set()
+    out = []
+    for x in labels:
+        lx = x.strip().lower()
+        if lx and lx not in seen:
+            seen.add(lx)
+            out.append(x)
+    return out
+
+
+def _filter_edge_evidence_for_query(
+    ed: dict,
+    resolved_labels: list[str],
+    *,
+    dose_mg_per_day: float | None = None,
+    clinical_context_codes: list[str] | None = None,
+) -> list[dict]:
+    """Query-time Phase A gate + applicability evaluation (protects prebuilt/reloaded graphs too)."""
+    evs = ed.get("evidence") or []
+    if not evs:
+        return []
+    conflict_flag = bool(ed.get("gated_ansm_applicability_conflict"))
+    conflict_calc, _ = applicability_scope_conflict(evs)
+    gated_conflict = conflict_flag or conflict_calc
+
+    allowed_evs: list[dict] = []
+    for ev in evs:
+        blocked, _reason = is_ansm_interaction_evidence_blocked(
+            ev, predicate="INTERAGIT_AVEC", gated_conflict=gated_conflict
+        )
+        if blocked:
+            continue
+        is_ansm_or_gated = is_from_gated_interactions_file(ev) or (
+            str(ev.get("source") or "").strip().upper() == "ANSM"
+        )
+        if is_ansm_or_gated:
+            eval_res = evaluate_applicability_for_context(
+                ev,
+                resolved_medicine_labels=resolved_labels,
+                medicine_identity_confident=bool(resolved_labels),
+                dose_mg_per_day=dose_mg_per_day,
+                dose_known=(dose_mg_per_day is not None),
+                clinical_context_codes=clinical_context_codes,
+                clinical_context_known=(clinical_context_codes is not None),
+            )
+            if not eval_res.allowed or eval_res.review_required:
+                continue
+        allowed_evs.append(ev)
+    return allowed_evs
+
+
 def rule_heritage_et_interaction(
     G: nx.MultiDiGraph,
     mentions: list[dict],
     drug_ids: list[str],
+    *,
+    dose_mg_per_day: float | None = None,
+    clinical_context_codes: list[str] | None = None,
 ) -> list[dict]:
     """
     Family 1 (Héritage Classe -> Substance) + multi-hop Brand -> DCI -> Classe -> Interaction (2-3 hops).
-    Strictly preserves ANSM `niveau`.
+    Strictly preserves ANSM `niveau` and enforces Phase A gating & applicability.
     """
     if len(drug_ids) < 2:
         return []
@@ -493,6 +626,7 @@ def rule_heritage_et_interaction(
             if d_a == d_b:
                 continue
 
+            pair_labels = _resolved_labels_for_drugs(G, mentions, [d_a, d_b])
             b_a = brand_by_drug.get(d_a)
             b_b = brand_by_drug.get(d_b)
 
@@ -515,8 +649,15 @@ def rule_heritage_et_interaction(
 
             # 1. Direct DRUG <-> DRUG interaction
             for ed in _undirected_edges(G, d_a, d_b, "INTERAGIT_AVEC"):
+                allowed_evs = _filter_edge_evidence_for_query(
+                    ed, pair_labels,
+                    dose_mg_per_day=dose_mg_per_day,
+                    clinical_context_codes=clinical_context_codes,
+                )
+                if not allowed_evs:
+                    continue
                 lvl = ed.get("niveau")
-                p, e = _wrap_brand_path([d_a, "INTERAGIT_AVEC", d_b], ed.get("evidence", []))
+                p, e = _wrap_brand_path([d_a, "INTERAGIT_AVEC", d_b], allowed_evs)
                 findings.append(_make_finding(
                     rule="traversee_interaction_directe",
                     path=p,
@@ -540,10 +681,17 @@ def rule_heritage_et_interaction(
             # 2. 2-hop: d_a -> MEMBRE_DE -> cls_x <-> INTERAGIT_AVEC <-> d_b (and symmetric)
             for ca, ev_ca in cls_a:
                 for ed in _undirected_edges(G, ca, d_b, "INTERAGIT_AVEC"):
+                    allowed_evs = _filter_edge_evidence_for_query(
+                        ed, pair_labels,
+                        dose_mg_per_day=dose_mg_per_day,
+                        clinical_context_codes=clinical_context_codes,
+                    )
+                    if not allowed_evs:
+                        continue
                     lvl = ed.get("niveau")
                     p, e = _wrap_brand_path(
                         [d_a, "MEMBRE_DE", ca, "INTERAGIT_AVEC", d_b],
-                        ev_ca[:1] + ed.get("evidence", []),
+                        ev_ca[:1] + allowed_evs,
                     )
                     findings.append(_make_finding(
                         rule="regle_heritage_classe",
@@ -558,10 +706,17 @@ def rule_heritage_et_interaction(
 
             for cb, ev_cb in cls_b:
                 for ed in _undirected_edges(G, d_a, cb, "INTERAGIT_AVEC"):
+                    allowed_evs = _filter_edge_evidence_for_query(
+                        ed, pair_labels,
+                        dose_mg_per_day=dose_mg_per_day,
+                        clinical_context_codes=clinical_context_codes,
+                    )
+                    if not allowed_evs:
+                        continue
                     lvl = ed.get("niveau")
                     p, e = _wrap_brand_path(
                         [d_a, "INTERAGIT_AVEC", cb, "MEMBRE_DE_INV", d_b],
-                        ed.get("evidence", []) + ev_cb[:1],
+                        allowed_evs + ev_cb[:1],
                     )
                     findings.append(_make_finding(
                         rule="regle_heritage_classe",
@@ -580,10 +735,17 @@ def rule_heritage_et_interaction(
                     if ca == cb:
                         continue
                     for ed in _undirected_edges(G, ca, cb, "INTERAGIT_AVEC"):
+                        allowed_evs = _filter_edge_evidence_for_query(
+                            ed, pair_labels,
+                            dose_mg_per_day=dose_mg_per_day,
+                            clinical_context_codes=clinical_context_codes,
+                        )
+                        if not allowed_evs:
+                            continue
                         lvl = ed.get("niveau")
                         p, e = _wrap_brand_path(
                             [d_a, "MEMBRE_DE", ca, "INTERAGIT_AVEC", cb, "MEMBRE_DE_INV", d_b],
-                            ev_ca[:1] + ed.get("evidence", []) + ev_cb[:1],
+                            ev_ca[:1] + allowed_evs + ev_cb[:1],
                         )
                         findings.append(_make_finding(
                             rule="regle_heritage_classe",
@@ -841,8 +1003,18 @@ def _synthesize_with_llm(
         ],
         "safety_notice": SAFETY_NOTICE,
     }
+    prompt_hash = hashlib.sha256(REASONING_SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:16]
     cache_key = hashlib.sha256(
-        json.dumps({"model": MODEL_NAME, "query": query.strip(), "ctx": payload_ctx}, sort_keys=True).encode("utf-8")
+        json.dumps(
+            {
+                "model": MODEL_NAME,
+                "query": query.strip(),
+                "ctx": payload_ctx,
+                "policy_fp": policy_fingerprint(),
+                "prompt_fp": prompt_hash,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
     ).hexdigest()
 
     cache = _load_cache() if use_cache else {}
@@ -887,6 +1059,8 @@ def reason_and_answer(
     use_llm: bool = True,
     use_cache: bool = True,
     graph: nx.MultiDiGraph | None = None,
+    dose_mg_per_day: float | None = None,
+    clinical_context_codes: list[str] | None = None,
 ) -> dict:
     """
     Main neuro-symbolic reasoning entrypoint (Semaine 4 - P5).
@@ -956,8 +1130,9 @@ def reason_and_answer(
             "safety_notice": SAFETY_NOTICE,
         }
 
-    # 3. Hybrid RAG enrichment (only for catalogued / class queries)
-    rag_chunks = hybrid_search(query, k=k)
+    # 3. Hybrid RAG enrichment (filter unreviewed ANSM interaction chunks)
+    raw_rag_chunks = hybrid_search(query, k=k)
+    rag_chunks, blocked_ansm_rag = filter_safe_rag_chunks(raw_rag_chunks)
 
     # 4. Run symbolic rules & multi-hop graph traversals
     symbolic_findings: list[dict] = []
@@ -972,7 +1147,15 @@ def reason_and_answer(
     # Family 1 + multi-hop: Class inheritance & Brand -> DCI -> Interaction
     is_interaction_q = (len(drug_ids) >= 2) or any(w in q_lat or w in q_ar for w in INTERACTION_KEYWORDS)
     if len(drug_ids) >= 2:
-        symbolic_findings.extend(rule_heritage_et_interaction(G, mentions, drug_ids))
+        symbolic_findings.extend(
+            rule_heritage_et_interaction(
+                G,
+                mentions,
+                drug_ids,
+                dose_mg_per_day=dose_mg_per_day,
+                clinical_context_codes=clinical_context_codes,
+            )
+        )
 
     # Family 3: Class / Pregnancy
     if any(w in q_lat or w in q_ar for w in PREGNANCY_KEYWORDS):
@@ -983,25 +1166,36 @@ def reason_and_answer(
         symbolic_findings.extend(rule_substitution_equivalent(G, mentions, drug_ids))
 
     # General graph indications / contraindications when single drug clinical query
-    if len(drug_ids) == 1 and not symbolic_findings:
+    if len(drug_ids) == 1 and not symbolic_findings and not (is_interaction_q and (src_filter == "ansm" or (blocked_ansm_rag and not rag_chunks))):
         symbolic_findings.extend(_traverse_clinical_graph(G, drug_ids, query))
 
-    # 5. Abstention check: interaction question between 2 drugs with 0 interaction findings
-    if is_interaction_q and len(drug_ids) >= 2:
-        has_interaction_or_dup = any(
-            f["rule"] in ("traversee_interaction_directe", "regle_heritage_classe", "regle_doublon_dci")
-            for f in symbolic_findings
-        )
-        if not has_interaction_or_dup:
-            return {
-                "query": query,
-                "status": "no_conclusion",
-                "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
-                "resolved_drugs": drug_ids,
-                "symbolic_findings": [],
-                "citations": [],
-                "safety_notice": SAFETY_NOTICE,
-            }
+    # 5. Abstention check: interaction question with 0 approved interaction findings
+    has_interaction_or_dup = any(
+        f["rule"] in ("traversee_interaction_directe", "regle_heritage_classe", "regle_doublon_dci")
+        for f in symbolic_findings
+    )
+    if is_interaction_q and len(drug_ids) >= 2 and not has_interaction_or_dup:
+        return {
+            "query": query,
+            "status": "no_conclusion",
+            "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
+            "resolved_drugs": drug_ids,
+            "symbolic_findings": [],
+            "citations": [],
+            "safety_notice": SAFETY_NOTICE,
+        }
+
+    # Prevent unreviewed ANSM interaction RAG fallback when ANSM is targeted or no safe chunks remain
+    if is_interaction_q and not has_interaction_or_dup and not symbolic_findings and (src_filter == "ansm" or (blocked_ansm_rag and not rag_chunks)):
+        return {
+            "query": query,
+            "status": "no_conclusion",
+            "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
+            "resolved_drugs": drug_ids,
+            "symbolic_findings": [],
+            "citations": [],
+            "safety_notice": SAFETY_NOTICE,
+        }
 
     if not symbolic_findings and not rag_chunks:
         return {

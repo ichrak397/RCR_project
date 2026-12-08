@@ -28,6 +28,7 @@ try:
         norm_latin,
     )
     from src.hybrid_search_v2 import search as hybrid_search
+    from src.ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
 except ImportError:
     from drug_resolver import (
         detect_drugs,
@@ -38,6 +39,7 @@ except ImportError:
         norm_latin,
     )
     from hybrid_search_v2 import search as hybrid_search
+    from ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL_NAME = "openai/gpt-oss-120b"
@@ -227,7 +229,23 @@ def _verify_citations_and_numbers(answer: str, chunks: list[dict]) -> dict:
 
 def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
     lang = _detect_query_language(query)
-    chunks = hybrid_search(query, k=k)
+    raw_chunks = hybrid_search(query, k=k)
+    chunks, blocked_ansm = filter_safe_rag_chunks(raw_chunks)
+
+    # Fail closed if ANSM interaction chunks were blocked and no safe clinical context remains
+    # (or if an explicit ANSM query yielded unreviewed ANSM interaction chunks).
+    src_filter = detect_source_filter(query)
+    if blocked_ansm and (not chunks or src_filter == "ansm"):
+        return {
+            "query": query,
+            "language": lang,
+            "refused": True,
+            "refusal_reason": "unreviewed_ansm_source",
+            "answer": REFUSAL_MESSAGES[lang],
+            "sources": [],
+            "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
+            "cached": False,
+        }
 
     # Pre-generation deterministic guardrail
     refusal_reason = _deterministic_refusal_reason(query, chunks)
@@ -245,8 +263,18 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
 
     # Check local cache
     chunk_ids = [str(c.get("chunk_id")) for c in chunks]
+    prompt_hash = hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:16]
     cache_key = hashlib.sha256(
-        json.dumps({"model": MODEL_NAME, "query": query.strip(), "chunks": chunk_ids}, sort_keys=True).encode("utf-8")
+        json.dumps(
+            {
+                "model": MODEL_NAME,
+                "query": query.strip(),
+                "chunks": chunk_ids,
+                "policy_fp": policy_fingerprint(),
+                "prompt_fp": prompt_hash,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
     ).hexdigest()
 
     cache = _load_cache() if use_cache else {}

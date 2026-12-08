@@ -33,6 +33,12 @@ ID_RE = {
     "CLS": re.compile(r"^CLS_[a-z0-9_]+$"),
 }
 
+# Phase A (optional fields) - validated only if present
+try:
+    from src.ansm_review_policy import validate_applicability_shape, REVIEW_STATUSES
+except ImportError:
+    from ansm_review_policy import validate_applicability_shape, REVIEW_STATUSES
+
 
 def read_jsonl(path):
     rows = []
@@ -193,6 +199,30 @@ def validate_one(t, records, drug_ids, class_ids):
 
     if not valid_date(t["version_date"]):
         errors.append(f"version_date invalide : {t['version_date']}")
+
+    # Phase A
+    if "review_status" in t and t.get("review_status") is not None:
+        rs = t.get("review_status")
+        if not isinstance(rs, str) or not rs.strip():
+            errors.append("review_status must be a non-empty string if present")
+        elif rs.strip() not in REVIEW_STATUSES:
+            errors.append(f"review_status invalid: {rs}")
+        elif rs.strip() == "approved_active":
+            ar = t.get("approval_ref")
+            if ar is None or not isinstance(ar, str) or not ar.strip():
+                errors.append("approval_ref required (non-empty string) if review_status=approved_active")
+            app = t.get("applicability")
+            if not isinstance(app, dict):
+                errors.append("applicability required (object) if review_status=approved_active")
+
+    if "applicability" in t and t.get("applicability") is not None:
+        app_errs = validate_applicability_shape(t.get("applicability"))
+        for ae in app_errs:
+            errors.append(f"applicability: {ae}")
+
+    for str_field in ("scope_note_fr", "legacy_review", "source_file"):
+        if str_field in t and t.get(str_field) is not None and not isinstance(t.get(str_field), str):
+            errors.append(f"{str_field} must be a string if present")
 
     # Vérification de la preuve avec le chunk ANSM original
     record = records.get(t["chunk_id"])

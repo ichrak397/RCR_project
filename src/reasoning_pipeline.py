@@ -18,6 +18,7 @@ Keeps src/rag_pipeline.py 100% intact and backward-compatible.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import importlib
 import json
@@ -81,6 +82,30 @@ except ImportError:
         is_gated_loaded_from,
         policy_fingerprint,
     )
+try:
+    from src.trace_exporter import (
+        STEP_STATUS_FAILED,
+        STEP_STATUS_FALLBACK,
+        STEP_STATUS_SKIPPED,
+        STEP_STATUS_SUCCESS,
+        build_trace,
+        export_trace_json,
+        export_trace_markdown,
+        normalize_graph_path_from_finding,
+        normalize_retrieved_document,
+    )
+except ImportError:
+    from trace_exporter import (
+        STEP_STATUS_FAILED,
+        STEP_STATUS_FALLBACK,
+        STEP_STATUS_SKIPPED,
+        STEP_STATUS_SUCCESS,
+        build_trace,
+        export_trace_json,
+        export_trace_markdown,
+        normalize_graph_path_from_finding,
+        normalize_retrieved_document,
+    )
 
 MODEL_NAME = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -139,6 +164,7 @@ Règles impératives :
 
 _cached_graph: nx.MultiDiGraph | None = None
 _cached_graph_sig: tuple | None = None
+_cached_graph_meta: dict = {}
 _cached_rules_module = None
 _rules_checked = False
 
@@ -264,12 +290,17 @@ def _graph_cache_signature(triple_files: list[Path]) -> tuple:
     return (policy_fingerprint(), file_sigs)
 
 
-def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
+def load_reasoning_graph(
+    force_reload: bool = False,
+    diagnostics: dict | None = None,
+) -> nx.MultiDiGraph:
     """Load the merged Pharmeazor knowledge graph (ANSM + LLM triples + MIPH Nomenclature)."""
-    global _cached_graph, _cached_graph_sig
+    global _cached_graph, _cached_graph_sig, _cached_graph_meta
     triple_files = [p for p in TRUSTED_DIRECT_SOURCE_PATHS if p.exists()]
     sig = _graph_cache_signature(triple_files)
     if _cached_graph is not None and not force_reload and _cached_graph_sig == sig:
+        if diagnostics is not None:
+            diagnostics.update({**_cached_graph_meta, "graph_cache_hit": True})
         return _cached_graph
 
     chunks = load_chunks(CHUNKS_PATH)
@@ -281,7 +312,9 @@ def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
     # Hydrate MIPH BRAND_ -> CONTIENT / EQUIVALENT_DE if P4 triples_nomenclature.jsonl isn't present
     nomenclature_file = GRAPH_DIR / "triples_nomenclature.jsonl"
     extra_brand_meta: dict[str, dict] = {}
+    miph_fallback_used = False
     if not nomenclature_file.exists():
+        miph_fallback_used = True
         miph_triples = _hydrate_miph_nomenclature_triples(CHUNKS_PATH)
         for t in miph_triples:
             if t["predicate"] == "CONTIENT":
@@ -303,6 +336,7 @@ def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
     # Phase A gating: block unapproved/unverified/conflicting ANSM INTERAGIT_AVEC evidence;
     # keep non-ANSM / verified non-gated evidence intact.
     filtered_facts = []
+    blocked_ansm_interactions = 0
     for f in facts:
         if f.get("predicate") != "INTERAGIT_AVEC":
             filtered_facts.append(f)
@@ -315,6 +349,8 @@ def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
             )
             if not blocked:
                 kept_ev.append(ev)
+            else:
+                blocked_ansm_interactions += 1
         if kept_ev:
             nf = dict(f)
             nf["evidence"] = kept_ev
@@ -326,8 +362,19 @@ def load_reasoning_graph(force_reload: bool = False) -> nx.MultiDiGraph:
     entities = load_entities(ENTITIES_PATH)
     entities.update(extra_brand_meta)
     G = build_graph(facts, entities)
+    meta_snapshot = {
+        "graph_cache_hit": False,
+        "triple_files_count": len(triple_files),
+        "miph_fallback_used": miph_fallback_used,
+        "blocked_ansm_interactions": blocked_ansm_interactions,
+        "nodes_count": G.number_of_nodes(),
+        "edges_count": G.number_of_edges(),
+    }
     _cached_graph = G
     _cached_graph_sig = sig
+    _cached_graph_meta = meta_snapshot
+    if diagnostics is not None:
+        diagnostics.update(meta_snapshot)
     return G
 
 
@@ -1053,6 +1100,119 @@ def _synthesize_with_llm(
     return answer
 
 
+def _collect_graph_conflicts(G: nx.MultiDiGraph | None, drug_ids: list[str]) -> list[dict]:
+    """Inspect real graph interaction/gated conflicts relevant to the queried drugs."""
+    if G is None:
+        return []
+    conflicts: list[dict] = []
+    relevant_nodes = set(drug_ids)
+    for did in drug_ids:
+        if did in G:
+            for _, cls_id, data in G.out_edges(did, data=True):
+                if data.get("predicate") == "MEMBRE_DE":
+                    relevant_nodes.add(cls_id)
+
+    for c in (G.graph.get("interaction_conflicts") or []):
+        pair = set(c.get("pair") or [])
+        if not drug_ids or (pair & relevant_nodes):
+            conflicts.append({
+                "type": "interaction_level_conflict",
+                "pair": list(c.get("pair") or []),
+                "niveaux": list(c.get("niveaux") or []),
+                "resolution_status": "preserved_severity_ordered",
+                "description": f"Multiples niveaux d'interaction sur {c.get('pair')}: {c.get('niveaux')}",
+            })
+
+    for u, v, data in G.edges(data=True):
+        if data.get("gated_ansm_applicability_conflict") and ({u, v} & relevant_nodes):
+            conflicts.append({
+                "type": "gated_ansm_applicability_conflict",
+                "pair": [u, v],
+                "niveau": data.get("niveau"),
+                "resolution_status": "blocked_phaseA",
+                "description": data.get("gated_ansm_conflict_reason") or "Conflit de portée ANSM Phase A",
+            })
+    return conflicts
+
+
+def _build_reasoning_trace(
+    *,
+    query: str,
+    status: str,
+    final_answer: str | None,
+    mentions: list[dict],
+    drug_ids: list[str],
+    raw_rag_chunks: list[dict],
+    rag_chunks: list[dict],
+    blocked_ansm_rag: list[dict],
+    symbolic_findings: list[dict],
+    tools_used: list[dict],
+    steps: list[dict],
+    conflicts: list[dict],
+    errors: list[dict],
+    fallbacks: list[dict],
+    extra_meta: dict | None = None,
+) -> dict:
+    entities = []
+    if mentions:
+        for m in mentions:
+            entities.append({
+                "canonical_id": m.get("canonical_id"),
+                "dci_fr": m.get("dci_fr"),
+                "canonical_dci": m.get("canonical_dci"),
+                "surface": m.get("surface"),
+                "match_type": m.get("match_type"),
+                "status": m.get("status"),
+                **({"confidence": m["confidence"]} if m.get("confidence") is not None else {}),
+            })
+    elif drug_ids:
+        for did in drug_ids:
+            entities.append({"canonical_id": did, "status": "resolved"})
+
+    docs = [normalize_retrieved_document(c) for c in rag_chunks]
+    graph_paths = []
+    rules_triggered = []
+    for f in symbolic_findings:
+        gp = normalize_graph_path_from_finding(f)
+        if gp is not None:
+            graph_paths.append(gp)
+        rules_triggered.append({
+            "rule": f.get("rule"),
+            "conclusion": f.get("conclusion"),
+            "niveau_ansm": f.get("niveau_ansm"),
+            "evidence_chunk_ids": [
+                str(ev.get("chunk_id"))
+                for ev in (f.get("evidence") or [])
+                if isinstance(ev, dict) and ev.get("chunk_id")
+            ],
+        })
+
+    meta = {
+        "pipeline": "reasoning_pipeline",
+        "query": query,
+        "safety_notice": SAFETY_NOTICE,
+        "retrieval_raw_count": len(raw_rag_chunks),
+        "blocked_ansm_rag_count": len(blocked_ansm_rag),
+        "graph_paths_found": len(graph_paths),
+        **(extra_meta or {}),
+    }
+
+    return build_trace(
+        entities_resolved=entities,
+        documents_retrieved=docs,
+        graph_paths=graph_paths,
+        rules_triggered=rules_triggered,
+        tools_used=tools_used,
+        steps=steps,
+        conflicts=conflicts,
+        final_answer=final_answer,
+        status=status,
+        errors=errors,
+        fallbacks=fallbacks,
+        metadata=meta,
+    )
+
+
 def reason_and_answer(
     query: str,
     k: int = 5,
@@ -1061,6 +1221,9 @@ def reason_and_answer(
     graph: nx.MultiDiGraph | None = None,
     dose_mg_per_day: float | None = None,
     clinical_context_codes: list[str] | None = None,
+    *,
+    include_trace: bool = False,
+    fallback_on_error: bool = False,
 ) -> dict:
     """
     Main neuro-symbolic reasoning entrypoint (Semaine 4 - P5).
@@ -1069,7 +1232,111 @@ def reason_and_answer(
       resolved_drugs, symbolic_findings ([{rule, path, conclusion, niveau_ansm, evidence}]),
       citations, safety_notice
     """
-    G = graph if graph is not None else load_reasoning_graph()
+    steps: list[dict] = []
+    tools_used: list[dict] = []
+    errors: list[dict] = []
+    fallbacks: list[dict] = []
+    conflicts: list[dict] = []
+
+    G: nx.MultiDiGraph | None = None
+    graph_diag: dict = {}
+    graph_failed = False
+    if graph is not None:
+        G = graph
+        steps.append({
+            "step": "graph_load",
+            "order": 1,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"Graphe pré-chargé fourni ({G.number_of_nodes()} nœuds, {G.number_of_edges()} arêtes).",
+            "outputs_count": G.number_of_edges(),
+        })
+        tools_used.append({
+            "tool": "graph_engine",
+            "status": STEP_STATUS_SUCCESS,
+            "details": "prebuilt graph provided",
+            "count": G.number_of_edges(),
+        })
+    else:
+        try:
+            G = load_reasoning_graph(diagnostics=graph_diag)
+            if graph_diag.get("miph_fallback_used"):
+                fallbacks.append({
+                    "stage": "graph_nomenclature",
+                    "reason": "triples_nomenclature.jsonl absent; hydratation depuis chunks.jsonl",
+                    "fallback_mode": "_hydrate_miph_nomenclature_triples",
+                    "recovered": True,
+                })
+                steps.append({
+                    "step": "graph_load",
+                    "order": 1,
+                    "status": STEP_STATUS_FALLBACK,
+                    "summary": (
+                        f"Graphe chargé avec adaptateur MIPH ({G.number_of_nodes()} nœuds, "
+                        f"{G.number_of_edges()} arêtes, {graph_diag.get('blocked_ansm_interactions', 0)} ANSM bloqués)."
+                    ),
+                    "outputs_count": G.number_of_edges(),
+                })
+                tools_used.append({
+                    "tool": "graph_engine",
+                    "status": STEP_STATUS_FALLBACK,
+                    "details": "ANSM/LLM triples + MIPH fallback hydration",
+                    "count": G.number_of_edges(),
+                })
+            else:
+                steps.append({
+                    "step": "graph_load",
+                    "order": 1,
+                    "status": STEP_STATUS_SUCCESS,
+                    "summary": (
+                        f"Graphe chargé ({G.number_of_nodes()} nœuds, "
+                        f"{G.number_of_edges()} arêtes, {graph_diag.get('blocked_ansm_interactions', 0)} ANSM bloqués)."
+                    ),
+                    "outputs_count": G.number_of_edges(),
+                })
+                tools_used.append({
+                    "tool": "graph_engine",
+                    "status": STEP_STATUS_SUCCESS,
+                    "details": "load_reasoning_graph",
+                    "count": G.number_of_edges(),
+                })
+            if graph_diag.get("blocked_ansm_interactions", 0) > 0:
+                conflicts.append({
+                    "type": "unreviewed_ansm_interactions_gated",
+                    "resolution_status": "blocked_phaseA",
+                    "blocked_count": graph_diag["blocked_ansm_interactions"],
+                    "description": (
+                        f"{graph_diag['blocked_ansm_interactions']} preuve(s) ANSM INTERAGIT_AVEC "
+                        "bloquée(s) au chargement (Phase A fail-closed)."
+                    ),
+                })
+        except Exception as exc:
+            graph_failed = True
+            errors.append({"stage": "graph_load", "error_type": type(exc).__name__, "message": str(exc)})
+            steps.append({
+                "step": "graph_load",
+                "order": 1,
+                "status": STEP_STATUS_FAILED,
+                "summary": f"Échec du chargement du graphe: {exc}",
+                "outputs_count": 0,
+                "error": str(exc),
+            })
+            tools_used.append({
+                "tool": "graph_engine",
+                "status": STEP_STATUS_FAILED,
+                "details": str(exc),
+                "count": 0,
+                "error": str(exc),
+            })
+            if not fallback_on_error:
+                raise
+            G = nx.MultiDiGraph()
+            fallbacks.append({
+                "stage": "graph_load",
+                "reason": str(exc),
+                "fallback_mode": "empty_graph_rag_only",
+                "recovered": True,
+            })
+
     ext_rules = _get_external_rules_module()
 
     parsed = _extract_mentions_and_ambiguities(query)
@@ -1077,10 +1344,35 @@ def reason_and_answer(
     drug_ids = parsed["drug_ids"]
     ambiguous = parsed["ambiguous"]
 
+    steps.append({
+        "step": "entity_resolution",
+        "order": 2,
+        "status": STEP_STATUS_SUCCESS,
+        "summary": (
+            f"Ambiguïté détectée ({ambiguous.get('query')})"
+            if ambiguous is not None
+            else f"{len(drug_ids)} entité(s) canonique(s) résolue(s), {len(mentions)} mention(s)."
+        ),
+        "outputs_count": len(drug_ids),
+    })
+    tools_used.append({
+        "tool": "drug_resolver",
+        "status": STEP_STATUS_SUCCESS,
+        "details": f"{len(drug_ids)} DCI, {len(mentions)} mentions",
+        "count": len(drug_ids),
+    })
+
     # 1. Explicit ambiguity handling (never guess silently)
     if ambiguous is not None:
         cands_str = ", ".join(c["dci"] for c in ambiguous.get("candidates", []))
-        return {
+        steps.append({
+            "step": "ambiguity_guardrail",
+            "order": 3,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"Arrêt sûr sur ambiguïté explicite: {cands_str}",
+            "outputs_count": len(ambiguous.get("candidates", [])),
+        })
+        out_amb = {
             "query": query,
             "status": "ambiguous",
             "answer": (
@@ -1093,6 +1385,19 @@ def reason_and_answer(
             "safety_notice": SAFETY_NOTICE,
             "ambiguous_candidates": ambiguous.get("candidates", []),
         }
+        if include_trace:
+            out_amb["trace"] = _build_reasoning_trace(
+                query=query, status="ambiguous", final_answer=out_amb["answer"],
+                mentions=mentions, drug_ids=[], raw_rag_chunks=[], rag_chunks=[],
+                blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                extra_meta={
+                    "empty_paths_expected": True,
+                    "empty_documents_expected": True,
+                    "ambiguous_candidates": ambiguous.get("candidates", []),
+                },
+            )
+        return out_amb
 
     q_lat = norm_latin(query)
     q_ar = norm_arabic(query)
@@ -1103,7 +1408,14 @@ def reason_and_answer(
     # 2. Out-of-scope / missing clinical RCP guardrails
     if drug_ids and set(drug_ids).issubset(NO_CLINICAL_RCP_DRUGS):
         if is_clinical or any(w in q_lat for w in ("notice", "rcp", "posologie", "effets", "contre", "indications")):
-            return {
+            steps.append({
+                "step": "scope_guardrail",
+                "order": 3,
+                "status": STEP_STATUS_SUCCESS,
+                "summary": "Hors périmètre clinique: médicament présent uniquement en Nomenclature MIPH.",
+                "outputs_count": 0,
+            })
+            out_no_rcp = {
                 "query": query,
                 "status": "out_of_scope",
                 "answer": (
@@ -1115,9 +1427,25 @@ def reason_and_answer(
                 "citations": [],
                 "safety_notice": SAFETY_NOTICE,
             }
+            if include_trace:
+                out_no_rcp["trace"] = _build_reasoning_trace(
+                    query=query, status="out_of_scope", final_answer=out_no_rcp["answer"],
+                    mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=[], rag_chunks=[],
+                    blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                    steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                    extra_meta={"empty_paths_expected": True, "empty_documents_expected": True},
+                )
+            return out_no_rcp
 
     if not drug_ids and not is_class_meta:
-        return {
+        steps.append({
+            "step": "scope_guardrail",
+            "order": 3,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Hors périmètre: aucun médicament du catalogue des 40 substances détecté.",
+            "outputs_count": 0,
+        })
+        out_oos = {
             "query": query,
             "status": "out_of_scope",
             "answer": (
@@ -1129,45 +1457,172 @@ def reason_and_answer(
             "citations": [],
             "safety_notice": SAFETY_NOTICE,
         }
+        if include_trace:
+            out_oos["trace"] = _build_reasoning_trace(
+                query=query, status="out_of_scope", final_answer=out_oos["answer"],
+                mentions=mentions, drug_ids=[], raw_rag_chunks=[], rag_chunks=[],
+                blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                extra_meta={
+                    "empty_paths_expected": True,
+                    "empty_documents_expected": True,
+                    "unresolved_tokens": parsed.get("unresolved_tokens", []),
+                },
+            )
+        return out_oos
 
     # 3. Hybrid RAG enrichment (filter unreviewed ANSM interaction chunks)
-    raw_rag_chunks = hybrid_search(query, k=k)
-    rag_chunks, blocked_ansm_rag = filter_safe_rag_chunks(raw_rag_chunks)
+    raw_rag_chunks: list[dict] = []
+    rag_chunks: list[dict] = []
+    blocked_ansm_rag: list[dict] = []
+    retrieval_failed = False
+    try:
+        raw_rag_chunks = hybrid_search(query, k=k)
+        rag_chunks, blocked_ansm_rag = filter_safe_rag_chunks(raw_rag_chunks)
+        if blocked_ansm_rag:
+            conflicts.append({
+                "type": "unreviewed_ansm_rag_blocked",
+                "resolution_status": "blocked_phaseA",
+                "blocked_count": len(blocked_ansm_rag),
+                "chunk_ids": [str(c.get("chunk_id")) for c in blocked_ansm_rag],
+                "description": f"{len(blocked_ansm_rag)} extrait(s) d'interaction ANSM bloqué(s) dans la récupération RAG.",
+            })
+        steps.append({
+            "step": "retrieval",
+            "order": 3,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"{len(rag_chunks)} extrait(s) sûr(s) conservé(s) sur {len(raw_rag_chunks)} brut(s) ({len(blocked_ansm_rag)} ANSM bloqué(s)).",
+            "outputs_count": len(rag_chunks),
+        })
+        tools_used.append({
+            "tool": "hybrid_search_v2",
+            "status": STEP_STATUS_SUCCESS,
+            "details": f"k={k} -> {len(raw_rag_chunks)} brut(s), {len(rag_chunks)} conservé(s)",
+            "count": len(rag_chunks),
+        })
+        if blocked_ansm_rag:
+            tools_used.append({
+                "tool": "ansm_review_policy",
+                "status": STEP_STATUS_SUCCESS,
+                "details": f"filter_safe_rag_chunks bloqué {len(blocked_ansm_rag)} extrait(s)",
+                "count": len(blocked_ansm_rag),
+            })
+    except Exception as exc:
+        retrieval_failed = True
+        errors.append({"stage": "retrieval", "error_type": type(exc).__name__, "message": str(exc)})
+        steps.append({
+            "step": "retrieval",
+            "order": 3,
+            "status": STEP_STATUS_FAILED,
+            "summary": f"Échec de la récupération hybride: {exc}",
+            "outputs_count": 0,
+            "error": str(exc),
+        })
+        tools_used.append({
+            "tool": "hybrid_search_v2",
+            "status": STEP_STATUS_FAILED,
+            "details": str(exc),
+            "count": 0,
+            "error": str(exc),
+        })
+        if not fallback_on_error:
+            raise
+        fallbacks.append({
+            "stage": "retrieval",
+            "reason": str(exc),
+            "fallback_mode": "symbolic_graph_only",
+            "recovered": True,
+        })
+
+    # Collect graph conflicts relevant to queried drugs
+    conflicts.extend(_collect_graph_conflicts(G, drug_ids))
 
     # 4. Run symbolic rules & multi-hop graph traversals
     symbolic_findings: list[dict] = []
-
-    if ext_rules is not None and hasattr(ext_rules, "run_all_rules"):
-        # Optional integration if P3 rules_engine.py is merged later
-        symbolic_findings.extend(ext_rules.run_all_rules(G, query, drug_ids))
-
-    # Family 2: Doublon DCI
-    symbolic_findings.extend(rule_doublon_dci(G, mentions))
-
-    # Family 1 + multi-hop: Class inheritance & Brand -> DCI -> Interaction
     is_interaction_q = (len(drug_ids) >= 2) or any(w in q_lat or w in q_ar for w in INTERACTION_KEYWORDS)
-    if len(drug_ids) >= 2:
-        symbolic_findings.extend(
-            rule_heritage_et_interaction(
-                G,
-                mentions,
-                drug_ids,
-                dose_mg_per_day=dose_mg_per_day,
-                clinical_context_codes=clinical_context_codes,
-            )
-        )
 
-    # Family 3: Class / Pregnancy
-    if any(w in q_lat or w in q_ar for w in PREGNANCY_KEYWORDS):
-        symbolic_findings.extend(rule_classe_grossesse(G, drug_ids, rag_chunks))
+    if graph_failed:
+        steps.append({
+            "step": "graph_reasoning",
+            "order": 4,
+            "status": STEP_STATUS_SKIPPED,
+            "summary": "Raisonnement sur graphe ignoré suite à l'échec de chargement du graphe.",
+            "outputs_count": 0,
+        })
+    else:
+        try:
+            if ext_rules is not None and hasattr(ext_rules, "run_all_rules"):
+                # Optional integration if P3 rules_engine.py is merged later
+                symbolic_findings.extend(ext_rules.run_all_rules(G, query, drug_ids))
 
-    # Family 4: Substitution / EQUIVALENT_DE
-    if any(w in q_lat or w in q_ar for w in SUBSTITUTION_KEYWORDS):
-        symbolic_findings.extend(rule_substitution_equivalent(G, mentions, drug_ids))
+            # Family 2: Doublon DCI
+            symbolic_findings.extend(rule_doublon_dci(G, mentions))
 
-    # General graph indications / contraindications when single drug clinical query
-    if len(drug_ids) == 1 and not symbolic_findings and not (is_interaction_q and (src_filter == "ansm" or (blocked_ansm_rag and not rag_chunks))):
-        symbolic_findings.extend(_traverse_clinical_graph(G, drug_ids, query))
+            # Family 1 + multi-hop: Class inheritance & Brand -> DCI -> Interaction
+            if len(drug_ids) >= 2:
+                symbolic_findings.extend(
+                    rule_heritage_et_interaction(
+                        G,
+                        mentions,
+                        drug_ids,
+                        dose_mg_per_day=dose_mg_per_day,
+                        clinical_context_codes=clinical_context_codes,
+                    )
+                )
+
+            # Family 3: Class / Pregnancy
+            if any(w in q_lat or w in q_ar for w in PREGNANCY_KEYWORDS):
+                symbolic_findings.extend(rule_classe_grossesse(G, drug_ids, rag_chunks))
+
+            # Family 4: Substitution / EQUIVALENT_DE
+            if any(w in q_lat or w in q_ar for w in SUBSTITUTION_KEYWORDS):
+                symbolic_findings.extend(rule_substitution_equivalent(G, mentions, drug_ids))
+
+            # General graph indications / contraindications when single drug clinical query
+            if len(drug_ids) == 1 and not symbolic_findings and not (is_interaction_q and (src_filter == "ansm" or (blocked_ansm_rag and not rag_chunks))):
+                symbolic_findings.extend(_traverse_clinical_graph(G, drug_ids, query))
+
+            steps.append({
+                "step": "graph_reasoning",
+                "order": 4,
+                "status": STEP_STATUS_SUCCESS,
+                "summary": f"{len(symbolic_findings)} règle(s)/chemin(s) symbolique(s) déclenché(s).",
+                "outputs_count": len(symbolic_findings),
+            })
+            tools_used.append({
+                "tool": "symbolic_rules_adapter",
+                "status": STEP_STATUS_SUCCESS,
+                "details": f"{len(symbolic_findings)} conclusion(s) symbolique(s)",
+                "count": len(symbolic_findings),
+            })
+        except Exception as exc:
+            errors.append({"stage": "graph_reasoning", "error_type": type(exc).__name__, "message": str(exc)})
+            steps.append({
+                "step": "graph_reasoning",
+                "order": 4,
+                "status": STEP_STATUS_FAILED,
+                "summary": f"Échec de l'exécution des règles/graphe: {exc}",
+                "outputs_count": 0,
+                "error": str(exc),
+            })
+            tools_used.append({
+                "tool": "symbolic_rules_adapter",
+                "status": STEP_STATUS_FAILED,
+                "details": str(exc),
+                "count": 0,
+                "error": str(exc),
+            })
+            if not fallback_on_error:
+                raise
+            symbolic_findings = []
+            fallbacks.append({
+                "stage": "graph_reasoning",
+                "reason": str(exc),
+                "fallback_mode": "rag_only_without_graph",
+                "recovered": bool(rag_chunks),
+            })
+
+    empty_docs_ok = (len(raw_rag_chunks) == 0) or (len(blocked_ansm_rag) > 0) or retrieval_failed
 
     # 5. Abstention check: interaction question with 0 approved interaction findings
     has_interaction_or_dup = any(
@@ -1175,38 +1630,92 @@ def reason_and_answer(
         for f in symbolic_findings
     )
     if is_interaction_q and len(drug_ids) >= 2 and not has_interaction_or_dup:
-        return {
+        steps.append({
+            "step": "abstention_check",
+            "order": 5,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Abstention sûre: aucune interaction validée (Phase A fail-closed).",
+            "outputs_count": 0,
+        })
+        ans_nc = _synthesize_deterministic(query, "no_conclusion", [], [])
+        out_nc = {
             "query": query,
             "status": "no_conclusion",
-            "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
+            "answer": ans_nc,
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
             "safety_notice": SAFETY_NOTICE,
         }
+        if include_trace:
+            out_nc["trace"] = _build_reasoning_trace(
+                query=query, status="no_conclusion", final_answer=ans_nc,
+                mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
+                rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
+                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+            )
+        return out_nc
 
     # Prevent unreviewed ANSM interaction RAG fallback when ANSM is targeted or no safe chunks remain
     if is_interaction_q and not has_interaction_or_dup and not symbolic_findings and (src_filter == "ansm" or (blocked_ansm_rag and not rag_chunks)):
-        return {
+        steps.append({
+            "step": "abstention_check",
+            "order": 5,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Blocage ANSM: aucun contexte approuvé utilisable.",
+            "outputs_count": 0,
+        })
+        ans_blk = _synthesize_deterministic(query, "no_conclusion", [], [])
+        out_blk = {
             "query": query,
             "status": "no_conclusion",
-            "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
+            "answer": ans_blk,
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
             "safety_notice": SAFETY_NOTICE,
         }
+        if include_trace:
+            out_blk["trace"] = _build_reasoning_trace(
+                query=query, status="no_conclusion", final_answer=ans_blk,
+                mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
+                rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
+                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+            )
+        return out_blk
 
     if not symbolic_findings and not rag_chunks:
-        return {
+        steps.append({
+            "step": "abstention_check",
+            "order": 5,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Abstention sûre: ni preuve graphe ni extrait RAG exploitable.",
+            "outputs_count": 0,
+        })
+        ans_empty = _synthesize_deterministic(query, "no_conclusion", [], [])
+        out_empty = {
             "query": query,
             "status": "no_conclusion",
-            "answer": _synthesize_deterministic(query, "no_conclusion", [], []),
+            "answer": ans_empty,
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
             "safety_notice": SAFETY_NOTICE,
         }
+        if include_trace:
+            out_empty["trace"] = _build_reasoning_trace(
+                query=query, status="no_conclusion", final_answer=ans_empty,
+                mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
+                rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
+                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+            )
+        return out_empty
 
     # Collect flat deduplicated citations from symbolic findings + RAG chunks
     citations = []
@@ -1229,12 +1738,80 @@ def reason_and_answer(
             })
 
     status = "answered"
+    llm_used = False
     if use_llm:
-        answer = _synthesize_with_llm(query, symbolic_findings, rag_chunks, use_cache=use_cache)
+        try:
+            answer = _synthesize_with_llm(query, symbolic_findings, rag_chunks, use_cache=use_cache)
+            llm_used = True
+            steps.append({
+                "step": "answer_synthesis",
+                "order": 5,
+                "status": STEP_STATUS_SUCCESS,
+                "summary": f"Synthèse LLM ({MODEL_NAME}) réussie.",
+                "outputs_count": 1,
+            })
+            tools_used.append({
+                "tool": f"groq_llm:{MODEL_NAME}",
+                "status": STEP_STATUS_SUCCESS,
+                "details": "Synthèse guidée avec citations",
+                "count": 1,
+            })
+        except Exception as exc:
+            errors.append({"stage": "answer_synthesis", "error_type": type(exc).__name__, "message": str(exc)})
+            steps.append({
+                "step": "answer_synthesis",
+                "order": 5,
+                "status": STEP_STATUS_FAILED,
+                "summary": f"Échec de synthèse LLM: {exc}",
+                "outputs_count": 0,
+                "error": str(exc),
+            })
+            tools_used.append({
+                "tool": f"groq_llm:{MODEL_NAME}",
+                "status": STEP_STATUS_FAILED,
+                "details": str(exc),
+                "count": 0,
+                "error": str(exc),
+            })
+            if not fallback_on_error:
+                raise
+            answer = _synthesize_deterministic(query, status, symbolic_findings, rag_chunks)
+            fallbacks.append({
+                "stage": "answer_synthesis",
+                "reason": str(exc),
+                "fallback_mode": "deterministic_synthesis",
+                "recovered": True,
+            })
+            steps.append({
+                "step": "deterministic_fallback",
+                "order": 6,
+                "status": STEP_STATUS_FALLBACK,
+                "summary": "Synthèse déterministe activée suite à l'indisponibilité du LLM.",
+                "outputs_count": 1,
+            })
+            tools_used.append({
+                "tool": "deterministic_synthesizer",
+                "status": STEP_STATUS_FALLBACK,
+                "details": "Fallback déterministe après erreur LLM",
+                "count": 1,
+            })
     else:
         answer = _synthesize_deterministic(query, status, symbolic_findings, rag_chunks)
+        steps.append({
+            "step": "answer_synthesis",
+            "order": 5,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Synthèse déterministe exécutée (use_llm=False).",
+            "outputs_count": 1,
+        })
+        tools_used.append({
+            "tool": "deterministic_synthesizer",
+            "status": STEP_STATUS_SUCCESS,
+            "details": "mode déterministe sans appel LLM",
+            "count": 1,
+        })
 
-    return {
+    out = {
         "query": query,
         "status": status,
         "answer": answer,
@@ -1243,20 +1820,74 @@ def reason_and_answer(
         "citations": citations,
         "safety_notice": SAFETY_NOTICE,
     }
+    if include_trace:
+        out["trace"] = _build_reasoning_trace(
+            query=query, status=status, final_answer=answer,
+            mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
+            rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
+            symbolic_findings=symbolic_findings, tools_used=tools_used, steps=steps,
+            conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+            extra_meta={
+                "llm_used": llm_used,
+                "empty_entities_expected": bool(not drug_ids and is_class_meta),
+                "empty_paths_expected": (len(symbolic_findings) == 0),
+                "empty_documents_expected": empty_docs_ok,
+            },
+        )
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    effective_argv = list(sys.argv[1:] if argv is None else argv)
+    if not effective_argv:
+        demo_queries = [
+            "Peut-on associer Voltarene et Losartan ? Quel est le niveau d'interaction ANSM ?",
+            "Peut-on prendre Doliprane et Paralgan en même temps ?",
+            "Quelles sont les contre-indications de l'ibuprofène pendant la grossesse ?",
+            "Quels équivalents enregistrés pour Amlor ?",
+            "Peut-on associer paracétamol et amoxicilline ?",
+        ]
+        for dq in demo_queries:
+            print("\n" + "=" * 80)
+            print("Q:", dq)
+            out = reason_and_answer(dq, use_llm=False)
+            print("STATUS:", out["status"], "| DRUGS:", out["resolved_drugs"])
+            print("FINDINGS:", len(out["symbolic_findings"]))
+            print(out["answer"])
+        return 0
+
+    ap = argparse.ArgumentParser(description="Pharmeazor Reasoning Pipeline CLI")
+    ap.add_argument("--query", "-q", required=True, help="Question clinique à analyser")
+    ap.add_argument("--k", type=int, default=5, help="Nombre d'extraits RAG")
+    ap.add_argument("--no-llm", action="store_true", help="Utiliser uniquement la synthèse déterministe")
+    ap.add_argument("--no-cache", action="store_true", help="Désactiver le cache LLM local")
+    ap.add_argument("--dose-mg-per-day", type=float, default=None, help="Dose journalière (mg/jour) pour l'évaluation conditionnelle")
+    ap.add_argument("--clinical-context", nargs="*", default=None, help="Codes de contexte clinique")
+    ap.add_argument("--fallback-on-error", action="store_true", help="Activer le repli sûr en cas d'erreur de graphe, récupération ou LLM")
+    ap.add_argument("--show-trace", action="store_true", help="Afficher la trace d'exécution réelle")
+    ap.add_argument("--trace-format", choices=["markdown", "json", "both"], default="markdown", help="Format d'affichage de la trace")
+    args = ap.parse_args(effective_argv)
+
+    out = reason_and_answer(
+        args.query,
+        k=args.k,
+        use_llm=not args.no_llm,
+        use_cache=not args.no_cache,
+        dose_mg_per_day=args.dose_mg_per_day,
+        clinical_context_codes=args.clinical_context,
+        include_trace=args.show_trace,
+        fallback_on_error=args.fallback_on_error,
+    )
+    print("STATUS:", out["status"], "| DRUGS:", out["resolved_drugs"])
+    print("FINDINGS:", len(out["symbolic_findings"]))
+    print("ANSWER:\n" + str(out["answer"]))
+    if args.show_trace and "trace" in out:
+        if args.trace_format in ("markdown", "both"):
+            print("\n" + export_trace_markdown(out["trace"]))
+        if args.trace_format in ("json", "both"):
+            print("\n" + export_trace_json(out["trace"]))
+    return 0
 
 
 if __name__ == "__main__":
-    demo_queries = [
-        "Peut-on associer Voltarene et Losartan ? Quel est le niveau d'interaction ANSM ?",
-        "Peut-on prendre Doliprane et Paralgan en même temps ?",
-        "Quelles sont les contre-indications de l'ibuprofène pendant la grossesse ?",
-        "Quels équivalents enregistrés pour Amlor ?",
-        "Peut-on associer paracétamol et amoxicilline ?",
-    ]
-    for dq in demo_queries:
-        print("\n" + "=" * 80)
-        print("Q:", dq)
-        out = reason_and_answer(dq, use_llm=False)
-        print("STATUS:", out["status"], "| DRUGS:", out["resolved_drugs"])
-        print("FINDINGS:", len(out["symbolic_findings"]))
-        print(out["answer"])
+    raise SystemExit(main())

@@ -11,10 +11,12 @@ End-to-end RAG pipeline for Pharmeazor:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import re
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -29,6 +31,16 @@ try:
     )
     from src.hybrid_search_v2 import search as hybrid_search
     from src.ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
+    from src.trace_exporter import (
+        STEP_STATUS_FAILED,
+        STEP_STATUS_FALLBACK,
+        STEP_STATUS_SKIPPED,
+        STEP_STATUS_SUCCESS,
+        build_trace,
+        export_trace_json,
+        export_trace_markdown,
+        normalize_retrieved_document,
+    )
 except ImportError:
     from drug_resolver import (
         detect_drugs,
@@ -40,6 +52,16 @@ except ImportError:
     )
     from hybrid_search_v2 import search as hybrid_search
     from ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
+    from trace_exporter import (
+        STEP_STATUS_FAILED,
+        STEP_STATUS_FALLBACK,
+        STEP_STATUS_SKIPPED,
+        STEP_STATUS_SUCCESS,
+        build_trace,
+        export_trace_json,
+        export_trace_markdown,
+        normalize_retrieved_document,
+    )
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL_NAME = "openai/gpt-oss-120b"
@@ -227,16 +249,180 @@ def _verify_citations_and_numbers(answer: str, chunks: list[dict]) -> dict:
     }
 
 
-def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
+def _build_rag_trace(
+    *,
+    query: str,
+    lang: str,
+    raw_chunks: list[dict],
+    chunks: list[dict],
+    blocked_ansm: list[dict],
+    steps: list[dict],
+    tools_used: list[dict],
+    errors: list[dict],
+    fallbacks: list[dict],
+    conflicts: list[dict],
+    final_answer: str,
+    status: str,
+    cached: bool,
+) -> dict:
+    detected = sorted(detect_drugs(query))
+    entities = [{"drug_id": d, "label": d, "match_type": "query_dci"} for d in detected]
+    docs = [normalize_retrieved_document(c) for c in chunks]
+    return build_trace(
+        entities_resolved=entities,
+        documents_retrieved=docs,
+        graph_paths=[],
+        rules_triggered=[],
+        tools_used=tools_used,
+        steps=steps,
+        conflicts=conflicts,
+        final_answer=final_answer,
+        status=status,
+        errors=errors,
+        fallbacks=fallbacks,
+        metadata={
+            "pipeline": "rag_pipeline",
+            "query": query,
+            "query_language": lang,
+            "retrieval_raw_count": len(raw_chunks),
+            "blocked_ansm_count": len(blocked_ansm),
+            "cached": cached,
+            "empty_paths_expected": True,
+        },
+    )
+
+
+def answer_question(
+    query: str,
+    k: int = 5,
+    use_cache: bool = True,
+    *,
+    include_trace: bool = False,
+    fallback_on_error: bool = False,
+) -> dict:
     lang = _detect_query_language(query)
-    raw_chunks = hybrid_search(query, k=k)
+    steps: list[dict] = []
+    tools_used: list[dict] = []
+    errors: list[dict] = []
+    fallbacks: list[dict] = []
+    conflicts: list[dict] = []
+
+    detected = sorted(detect_drugs(query))
+    src_filter = detect_source_filter(query)
+    steps.append({
+        "step": "entity_and_intent_resolution",
+        "order": 1,
+        "status": STEP_STATUS_SUCCESS,
+        "summary": f"Entités détectées: {len(detected)}, filtre source: {src_filter or 'aucun'}",
+        "outputs_count": len(detected),
+    })
+    tools_used.append({
+        "tool": "drug_resolver",
+        "status": STEP_STATUS_SUCCESS,
+        "details": f"detect_drugs + detect_source_filter -> {len(detected)} entité(s)",
+        "count": len(detected),
+    })
+
+    raw_chunks: list[dict] = []
+    try:
+        raw_chunks = hybrid_search(query, k=k)
+        steps.append({
+            "step": "retrieval",
+            "order": 2,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"{len(raw_chunks)} extrait(s) brut(s) retourné(s)",
+            "outputs_count": len(raw_chunks),
+        })
+        tools_used.append({
+            "tool": "hybrid_search_v2",
+            "status": STEP_STATUS_SUCCESS,
+            "details": f"top k={k} -> {len(raw_chunks)} document(s)",
+            "count": len(raw_chunks),
+        })
+    except Exception as exc:
+        errors.append({"stage": "retrieval", "error_type": type(exc).__name__, "message": str(exc)})
+        steps.append({
+            "step": "retrieval",
+            "order": 2,
+            "status": STEP_STATUS_FAILED,
+            "summary": f"Échec de recherche hybride: {exc}",
+            "outputs_count": 0,
+            "error": str(exc),
+        })
+        tools_used.append({
+            "tool": "hybrid_search_v2",
+            "status": STEP_STATUS_FAILED,
+            "details": str(exc),
+            "count": 0,
+            "error": str(exc),
+        })
+        if not fallback_on_error:
+            raise
+        fallbacks.append({
+            "stage": "retrieval",
+            "reason": str(exc),
+            "fallback_mode": "fail_closed_refusal",
+            "recovered": False,
+        })
+        steps.append({
+            "step": "deterministic_refusal_fallback",
+            "order": 3,
+            "status": STEP_STATUS_FALLBACK,
+            "summary": "Refus déterministe activé suite à l'échec du moteur de recherche.",
+            "outputs_count": 0,
+        })
+        out_fail = {
+            "query": query,
+            "language": lang,
+            "refused": True,
+            "refusal_reason": "retrieval_failed",
+            "answer": REFUSAL_MESSAGES[lang],
+            "sources": [],
+            "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
+            "cached": False,
+        }
+        if include_trace:
+            out_fail["trace"] = _build_rag_trace(
+                query=query, lang=lang, raw_chunks=[], chunks=[], blocked_ansm=[],
+                steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+                conflicts=conflicts, final_answer=out_fail["answer"], status="error", cached=False,
+            )
+        return out_fail
+
     chunks, blocked_ansm = filter_safe_rag_chunks(raw_chunks)
+    if blocked_ansm:
+        conflicts.append({
+            "type": "unreviewed_ansm_rag_blocked",
+            "resolution_status": "blocked_phaseA",
+            "blocked_count": len(blocked_ansm),
+            "chunk_ids": [str(c.get("chunk_id")) for c in blocked_ansm],
+            "description": f"{len(blocked_ansm)} extrait(s) d'interaction ANSM bloqué(s) par la politique Phase A.",
+        })
+    steps.append({
+        "step": "ansm_policy_filter",
+        "order": 3,
+        "status": STEP_STATUS_SUCCESS,
+        "summary": f"{len(chunks)} extrait(s) sûr(s) conservé(s), {len(blocked_ansm)} bloqué(s)",
+        "outputs_count": len(chunks),
+    })
+    tools_used.append({
+        "tool": "ansm_review_policy",
+        "status": STEP_STATUS_SUCCESS,
+        "details": f"filter_safe_rag_chunks -> {len(chunks)} conservé(s), {len(blocked_ansm)} bloqué(s)",
+        "count": len(blocked_ansm),
+    })
 
     # Fail closed if ANSM interaction chunks were blocked and no safe clinical context remains
     # (or if an explicit ANSM query yielded unreviewed ANSM interaction chunks).
-    src_filter = detect_source_filter(query)
     if blocked_ansm and (not chunks or src_filter == "ansm"):
-        return {
+        steps.append({
+            "step": "deterministic_guardrail",
+            "order": 4,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": "Blocage déterministe: source ANSM non validée cliniquement.",
+            "outputs_count": 0,
+        })
+        out_blocked = {
             "query": query,
             "language": lang,
             "refused": True,
@@ -246,11 +432,25 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
             "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
             "cached": False,
         }
+        if include_trace:
+            out_blocked["trace"] = _build_rag_trace(
+                query=query, lang=lang, raw_chunks=raw_chunks, chunks=chunks, blocked_ansm=blocked_ansm,
+                steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+                conflicts=conflicts, final_answer=out_blocked["answer"], status="refused", cached=False,
+            )
+        return out_blocked
 
     # Pre-generation deterministic guardrail
     refusal_reason = _deterministic_refusal_reason(query, chunks)
     if refusal_reason is not None:
-        return {
+        steps.append({
+            "step": "deterministic_guardrail",
+            "order": 4,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"Refus déterministe: {refusal_reason}",
+            "outputs_count": 0,
+        })
+        out_refused = {
             "query": query,
             "language": lang,
             "refused": True,
@@ -260,6 +460,21 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
             "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
             "cached": False,
         }
+        if include_trace:
+            out_refused["trace"] = _build_rag_trace(
+                query=query, lang=lang, raw_chunks=raw_chunks, chunks=chunks, blocked_ansm=blocked_ansm,
+                steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+                conflicts=conflicts, final_answer=out_refused["answer"], status="refused", cached=False,
+            )
+        return out_refused
+
+    steps.append({
+        "step": "deterministic_guardrail",
+        "order": 4,
+        "status": STEP_STATUS_SUCCESS,
+        "summary": "Garde-fou pré-génération validé",
+        "outputs_count": len(chunks),
+    })
 
     # Check local cache
     chunk_ids = [str(c.get("chunk_id")) for c in chunks]
@@ -280,40 +495,145 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
     cache = _load_cache() if use_cache else {}
     if use_cache and cache_key in cache:
         cached_entry = cache[cache_key]
-        return {
+        steps.append({
+            "step": "llm_generation",
+            "order": 5,
+            "status": STEP_STATUS_SKIPPED,
+            "summary": "Réponse servie depuis le cache local (data/llm_cache.json).",
+            "outputs_count": 1,
+        })
+        tools_used.append({
+            "tool": "llm_cache",
+            "status": STEP_STATUS_SUCCESS,
+            "details": "Cache hit sur clé politique+prompt+chunks",
+            "count": 1,
+        })
+        res_cached = {
             **cached_entry,
             "cached": True,
         }
+        if include_trace:
+            res_cached["trace"] = _build_rag_trace(
+                query=query, lang=lang, raw_chunks=raw_chunks, chunks=chunks, blocked_ansm=blocked_ansm,
+                steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+                conflicts=conflicts,
+                final_answer=res_cached.get("answer"),
+                status="refused" if res_cached.get("refused") else "answered",
+                cached=True,
+            )
+        return res_cached
 
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key:
-        raise EnvironmentError("GROQ_API_KEY manquante dans .env")
+    try:
+        api_key = os.getenv("GROQ_API_KEY")
+        if not api_key:
+            raise EnvironmentError("GROQ_API_KEY manquante dans .env")
 
-    context = _format_context(chunks)
-    payload = {
-        "model": MODEL_NAME,
-        "temperature": 0.1,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"CONTEXTE :\n{context}\n\nQUESTION ({lang.upper()}) :\n{query}"},
-        ],
-    }
+        context = _format_context(chunks)
+        payload = {
+            "model": MODEL_NAME,
+            "temperature": 0.1,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": f"CONTEXTE :\n{context}\n\nQUESTION ({lang.upper()}) :\n{query}"},
+            ],
+        }
 
-    req = urllib.request.Request(
-        GROQ_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "User-Agent": "Pharmeazor-RAG/2.0",
-        },
-        method="POST",
-    )
+        req = urllib.request.Request(
+            GROQ_URL,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Pharmeazor-RAG/2.0",
+            },
+            method="POST",
+        )
 
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
 
-    answer = data["choices"][0]["message"]["content"]
+        answer = data["choices"][0]["message"]["content"]
+        steps.append({
+            "step": "llm_generation",
+            "order": 5,
+            "status": STEP_STATUS_SUCCESS,
+            "summary": f"Synthèse générée par {MODEL_NAME}",
+            "outputs_count": 1,
+        })
+        tools_used.append({
+            "tool": f"groq_llm:{MODEL_NAME}",
+            "status": STEP_STATUS_SUCCESS,
+            "details": "Réponse LLM reçue",
+            "count": 1,
+        })
+    except Exception as exc:
+        errors.append({"stage": "llm_generation", "error_type": type(exc).__name__, "message": str(exc)})
+        steps.append({
+            "step": "llm_generation",
+            "order": 5,
+            "status": STEP_STATUS_FAILED,
+            "summary": f"Échec génération LLM: {exc}",
+            "outputs_count": 0,
+            "error": str(exc),
+        })
+        tools_used.append({
+            "tool": f"groq_llm:{MODEL_NAME}",
+            "status": STEP_STATUS_FAILED,
+            "details": str(exc),
+            "count": 0,
+            "error": str(exc),
+        })
+        if not fallback_on_error:
+            raise
+        top = chunks[0]
+        fallback_answer = (
+            f"Mode dégradé (synthèse LLM indisponible) — Extrait principal conservé "
+            f"({top.get('source_name')} | {top.get('section')} | {top.get('chunk_id')}) :\n"
+            f"{str(top.get('text', ''))[:400].strip()} "
+            f"[{top.get('source_name')} | {top.get('section')} | {top.get('chunk_id')}]"
+        )
+        fallbacks.append({
+            "stage": "llm_generation",
+            "reason": str(exc),
+            "fallback_mode": "extractive_top_chunk_summary",
+            "recovered": True,
+        })
+        steps.append({
+            "step": "llm_generation_fallback",
+            "order": 6,
+            "status": STEP_STATUS_FALLBACK,
+            "summary": "Extrait documentaire principal renvoyé sans appel LLM.",
+            "outputs_count": 1,
+        })
+        ver_fb = _verify_citations_and_numbers(fallback_answer, chunks)
+        out_fb = {
+            "query": query,
+            "language": lang,
+            "refused": False,
+            "refusal_reason": None,
+            "answer": fallback_answer,
+            "sources": [
+                {
+                    "chunk_id": c.get("chunk_id"),
+                    "source_name": c.get("source_name"),
+                    "tier": c.get("tier"),
+                    "version_date": c.get("version_date"),
+                    "section": c.get("section"),
+                    "drug": c.get("drug"),
+                }
+                for c in chunks
+            ],
+            "verification": ver_fb,
+            "cached": False,
+        }
+        if include_trace:
+            out_fb["trace"] = _build_rag_trace(
+                query=query, lang=lang, raw_chunks=raw_chunks, chunks=chunks, blocked_ansm=blocked_ansm,
+                steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+                conflicts=conflicts, final_answer=fallback_answer, status="answered", cached=False,
+            )
+        return out_fb
+
     verification = _verify_citations_and_numbers(answer, chunks)
 
     # Deterministic fallback citation attachment if model omitted chunk_id in a non-refusal answer
@@ -323,6 +643,14 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
         top_c = chunks[0]
         answer += f"\n\n[{top_c.get('source_name')} | {top_c.get('section')} | {top_c.get('chunk_id')}]"
         verification = _verify_citations_and_numbers(answer, chunks)
+
+    steps.append({
+        "step": "post_generation_verification",
+        "order": 6,
+        "status": STEP_STATUS_SUCCESS,
+        "summary": f"Citations valides={verification['has_valid_citation']}, nombres non ancrés={len(verification['ungrounded_numbers'])}",
+        "outputs_count": len(verification["cited_chunk_ids"]),
+    })
 
     result = {
         "query": query,
@@ -349,18 +677,60 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
         cache[cache_key] = result
         _save_cache(cache)
 
+    if include_trace:
+        result["trace"] = _build_rag_trace(
+            query=query, lang=lang, raw_chunks=raw_chunks, chunks=chunks, blocked_ansm=blocked_ansm,
+            steps=steps, tools_used=tools_used, errors=errors, fallbacks=fallbacks,
+            conflicts=conflicts,
+            final_answer=answer,
+            status="refused" if is_model_refusal else "answered",
+            cached=False,
+        )
+
     return result
 
 
+def main(argv: list[str] | None = None) -> int:
+    effective_argv = list(sys.argv[1:] if argv is None else argv)
+    if not effective_argv:
+        test_questions = [
+            "Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?",
+            "Quelle est la posologie quotidienne de l'insuline glargine chez l'adulte ?",
+            "Quels sont les effets indésirables et la posologie du néfopam selon la notice officielle ?",
+        ]
+        for q in test_questions:
+            print("\n" + "=" * 80)
+            print("QUESTION :", q)
+            res = answer_question(q, k=5)
+            print("REFUSED  :", res["refused"], res["refusal_reason"])
+            print("RÉPONSE  :\n", res["answer"])
+        return 0
+
+    ap = argparse.ArgumentParser(description="Pharmeazor RAG CLI")
+    ap.add_argument("--query", "-q", required=True, help="Question clinique")
+    ap.add_argument("--k", type=int, default=5, help="Nombre d'extraits RAG")
+    ap.add_argument("--no-cache", action="store_true", help="Désactiver le cache LLM local")
+    ap.add_argument("--fallback-on-error", action="store_true", help="Activer le repli extractif en cas d'erreur LLM/retrieval")
+    ap.add_argument("--show-trace", action="store_true", help="Afficher la trace d'exécution réelle")
+    ap.add_argument("--trace-format", choices=["markdown", "json", "both"], default="markdown", help="Format d'affichage de la trace")
+    args = ap.parse_args(effective_argv)
+
+    res = answer_question(
+        args.query,
+        k=args.k,
+        use_cache=not args.no_cache,
+        include_trace=args.show_trace,
+        fallback_on_error=args.fallback_on_error,
+    )
+    print("REFUSED:", res["refused"], res["refusal_reason"])
+    print("RÉPONSE:\n" + str(res["answer"]))
+    if args.show_trace and "trace" in res:
+        if args.trace_format in ("markdown", "both"):
+            print("\n" + export_trace_markdown(res["trace"]))
+        if args.trace_format in ("json", "both"):
+            print("\n" + export_trace_json(res["trace"]))
+    return 0
+
+
 if __name__ == "__main__":
-    test_questions = [
-        "Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?",
-        "Quelle est la posologie quotidienne de l'insuline glargine chez l'adulte ?",
-        "Quels sont les effets indésirables et la posologie du néfopam selon la notice officielle ?",
-    ]
-    for q in test_questions:
-        print("\n" + "=" * 80)
-        print("QUESTION :", q)
-        res = answer_question(q, k=5)
-        print("REFUSED  :", res["refused"], res["refusal_reason"])
-        print("RÉPONSE  :\n", res["answer"])
+    raise SystemExit(main())

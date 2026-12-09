@@ -15,6 +15,7 @@ Golden Rule (§0.3):
 from __future__ import annotations
 
 import importlib
+import inspect
 import json
 import re
 import time
@@ -428,6 +429,34 @@ def detect_and_run_clinical_tools(
     return tools_used
 
 
+_P3_STATUS_MAP = {
+    "success": "success",
+    "failed": "failed",
+    "skipped": "skipped",
+    "fallback": "fallback",
+    "ok": "success",
+    "warning": "success",
+    "cache": "success",
+    "live": "success",
+    "loaded": "success",
+    "none": "success",
+    "empty": "success",
+    "ambiguous": "success",
+    "no_conclusion": "success",
+    "stopped": "skipped",
+    "refused": "skipped",
+    "unavailable": "skipped",
+    "module_unavailable": "skipped",
+    "offline_fallback": "fallback",
+    "error": "failed",
+}
+
+
+def _to_p3_status(raw_status: Any) -> str:
+    s = str(raw_status or "").strip().lower()
+    return _P3_STATUS_MAP.get(s, "success")
+
+
 def build_trace(
     mentions: list[dict],
     rag_chunks: list[dict],
@@ -435,15 +464,26 @@ def build_trace(
     tools_used: list[dict],
     steps: list[dict],
     ambiguous: dict | None = None,
+    *,
+    conflicts: list[dict] | None = None,
+    final_answer: str | None = None,
+    status: str | None = None,
+    errors: list[dict] | None = None,
+    fallbacks: list[dict] | None = None,
+    metadata: dict | None = None,
+    pipeline_tools: list[dict] | None = None,
 ) -> dict[str, Any]:
     """
-    Build the exact Week 5 6-field execution trace (delegating to P3 `src/trace_exporter.py`
-    if merged, else deterministic structured adapter).
+    Build the exact Week 5 execution trace (delegating to P3 `src/trace_exporter.py`
+    with keyword-only arguments when loaded, or deterministic structured adapter).
     """
+    p3 = _try_import("src.trace_exporter")
+
     entities_resolved = [
         {
             "surface": m.get("surface"),
             "canonical_dci": m.get("canonical_dci"),
+            "dci_fr": m.get("canonical_dci"),
             "canonical_id": m.get("canonical_id"),
             "status": m.get("status"),
             "match_type": m.get("match_type"),
@@ -459,63 +499,188 @@ def build_trace(
             "candidates": [c.get("dci") for c in ambiguous.get("candidates", [])],
         })
 
-    docs_retrieved = [
-        {
-            "chunk_id": c.get("chunk_id"),
-            "source": c.get("source_name") or c.get("source"),
-            "tier": c.get("tier"),
-            "version_date": str(c.get("version_date") or c.get("collected") or ""),
-            "section": c.get("section"),
-            "score": round(float(c.get("score") or 0.0), 4),
-        }
-        for c in rag_chunks
-    ]
+    if p3 is not None and hasattr(p3, "normalize_retrieved_document"):
+        docs_retrieved = [p3.normalize_retrieved_document(c) for c in rag_chunks]
+    else:
+        docs_retrieved = []
+        for c in rag_chunks:
+            raw_v = c.get("version_date")
+            raw_sc = c.get("score") if c.get("score") is not None else c.get("rrf_score")
+            docs_retrieved.append({
+                "chunk_id": c.get("chunk_id"),
+                "source": c.get("source_name") or c.get("source"),
+                "tier": c.get("tier"),
+                "version_date": str(raw_v).strip() if raw_v not in (None, "") else None,
+                "section": c.get("section"),
+                "score": round(float(raw_sc), 4) if raw_sc is not None else None,
+            })
 
-    graph_paths = [f.get("path", []) for f in symbolic_findings if f.get("path")]
+    if p3 is not None and hasattr(p3, "normalize_graph_path_from_finding"):
+        graph_paths = [
+            gp for f in symbolic_findings
+            for gp in [p3.normalize_graph_path_from_finding(f)]
+            if gp is not None
+        ]
+    else:
+        graph_paths = [
+            {
+                "rule": f.get("rule"),
+                "path": list(f.get("path", [])),
+                "relations": [f["path"][i] for i in range(1, len(f.get("path", [])), 2)],
+                "niveau_ansm": f.get("niveau_ansm"),
+            }
+            for f in symbolic_findings
+            if f.get("path")
+        ]
+
     rules_triggered = []
     for f in symbolic_findings:
         r = f.get("rule")
-        if r and r not in rules_triggered:
-            rules_triggered.append(r)
+        if not r:
+            continue
+        rules_triggered.append({
+            "rule": r,
+            "conclusion": f.get("conclusion"),
+            "niveau_ansm": f.get("niveau_ansm"),
+            "evidence_chunk_ids": [
+                str(ev.get("chunk_id"))
+                for ev in (f.get("evidence") or [])
+                if isinstance(ev, dict) and ev.get("chunk_id")
+            ],
+        })
 
-    trace_obj = {
+    trace_tools: list[dict[str, Any]] = []
+    for pt in (pipeline_tools or []):
+        tname = pt.get("tool") or pt.get("tool_name") or pt.get("name")
+        entry = {
+            "tool": tname,
+            "status": _to_p3_status(pt.get("status")),
+        }
+        if pt.get("details") is not None:
+            entry["details"] = pt.get("details")
+        if pt.get("count") is not None:
+            entry["count"] = pt.get("count")
+        trace_tools.append(entry)
+
+    seen_tools = {t.get("tool") for t in trace_tools if t.get("tool")}
+    for ct in (tools_used or []):
+        tname = ct.get("tool") or ct.get("tool_name") or ct.get("name")
+        if not tname or tname in seen_tools:
+            continue
+        seen_tools.add(tname)
+        raw_st = str(ct.get("status") or "ok")
+        trace_tools.append({
+            "tool": tname,
+            "status": _to_p3_status(raw_st),
+            "details": f"raw_status={raw_st}",
+        })
+
+    norm_steps: list[dict[str, Any]] = []
+    for idx, st in enumerate(steps or [], start=1):
+        norm_st = {
+            "step": st.get("step") or st.get("name"),
+            "order": st.get("order") if st.get("order") is not None else idx,
+            "status": _to_p3_status(st.get("status")),
+            "summary": st.get("summary") if st.get("summary") is not None else st.get("detail", ""),
+        }
+        norm_steps.append(norm_st)
+
+    meta = dict(metadata or {})
+    meta.setdefault("integration_status", get_integration_status())
+
+    if p3 is not None and hasattr(p3, "build_trace"):
+        try:
+            sig = inspect.signature(p3.build_trace)
+            accepts_kwargs_only = any(
+                p.kind == inspect.Parameter.KEYWORD_ONLY
+                for p in sig.parameters.values()
+            )
+        except (TypeError, ValueError):
+            accepts_kwargs_only = False
+
+        if accepts_kwargs_only:
+            return p3.build_trace(
+                entities_resolved=entities_resolved,
+                documents_retrieved=docs_retrieved,
+                graph_paths=graph_paths,
+                rules_triggered=rules_triggered,
+                tools_used=trace_tools,
+                steps=norm_steps,
+                conflicts=list(conflicts or []),
+                final_answer=final_answer,
+                status=status,
+                errors=list(errors or []),
+                fallbacks=list(fallbacks or []),
+                metadata=meta,
+            )
+
+        trace_obj = {
+            "entities_resolved": entities_resolved,
+            "documents_retrieved": docs_retrieved,
+            "graph_paths": graph_paths,
+            "rules_triggered": rules_triggered,
+            "tools_used": trace_tools,
+            "steps": norm_steps,
+            "conflicts": list(conflicts or []),
+            "final_answer": final_answer,
+            "status": status,
+            "errors": list(errors or []),
+            "fallbacks": list(fallbacks or []),
+            "metadata": meta,
+            "integration_status": meta["integration_status"],
+        }
+        return p3.build_trace(trace_obj)
+
+    return {
         "entities_resolved": entities_resolved,
         "documents_retrieved": docs_retrieved,
         "graph_paths": graph_paths,
         "rules_triggered": rules_triggered,
-        "tools_used": tools_used,
-        "steps": steps,
-        "integration_status": get_integration_status(),
+        "tools_used": trace_tools,
+        "steps": norm_steps,
+        "conflicts": list(conflicts or []),
+        "final_answer": final_answer,
+        "status": status,
+        "errors": list(errors or []),
+        "fallbacks": list(fallbacks or []),
+        "metadata": meta,
+        "integration_status": meta["integration_status"],
     }
 
+
+def format_trace_json(result: dict) -> str:
+    """Render canonical trace JSON via P3 `export_trace_json` when present."""
+    trace_payload = result.get("trace", result) if isinstance(result, dict) else result
     p3 = _try_import("src.trace_exporter")
-    if p3 is not None and hasattr(p3, "build_trace"):
-        return p3.build_trace(trace_obj)
-    return trace_obj
+    if p3 is not None and hasattr(p3, "export_trace_json"):
+        return p3.export_trace_json(trace_payload)
+    return json.dumps(trace_payload, ensure_ascii=False, indent=2)
 
 
 def format_trace_markdown(result: dict) -> str:
     """Render trace + citations + conflicts + tools cleanly for CLI `--show-trace`."""
     p3 = _try_import("src.trace_exporter")
     if p3 is not None:
-        for fn_name in ("format_trace_markdown", "export_trace_markdown", "to_markdown"):
-            if hasattr(p3, fn_name):
-                return getattr(p3, fn_name)(result)
+        if hasattr(p3, "format_trace_markdown"):
+            return p3.format_trace_markdown(result)
+        if hasattr(p3, "export_trace_markdown"):
+            trace_payload = result.get("trace", result) if isinstance(result, dict) else result
+            return p3.export_trace_markdown(trace_payload)
 
     tr = result.get("trace", {})
     lines = [
         "### Trace d'exécution Pharmeazor (Semaine 5)",
         f"- **Statut :** `{result.get('status')}`",
-        f"- **Intégration modules :** `{json.dumps(tr.get('integration_status', {}), ensure_ascii=False)}`",
+        f"- **Intégration modules :** `{json.dumps(tr.get('metadata', {}).get('integration_status', tr.get('integration_status', {})), ensure_ascii=False)}`",
         f"- **Entités résolues ({len(tr.get('entities_resolved', []))}) :** `{json.dumps(tr.get('entities_resolved', []), ensure_ascii=False)}`",
         f"- **Documents récupérés ({len(tr.get('documents_retrieved', []))}) :** {[d.get('chunk_id') for d in tr.get('documents_retrieved', [])]}",
         f"- **Chemins graphe ({len(tr.get('graph_paths', []))}) :** `{json.dumps(tr.get('graph_paths', []), ensure_ascii=False)}`",
-        f"- **Règles déclenchées :** `{tr.get('rules_triggered', [])}`",
+        f"- **Règles déclenchées :** `{[r.get('rule') if isinstance(r, dict) else r for r in tr.get('rules_triggered', [])]}`",
         f"- **Outils cliniques (`tools_used`) :** `{json.dumps(result.get('tools_used', []), ensure_ascii=False)}`",
         f"- **Conflits & Versions (`conflicts`) :** `{json.dumps(result.get('conflicts', []), ensure_ascii=False)}`",
         f"- **Citations vérifiées ({len(result.get('citations', []))}) :** {[c.get('chunk_id') for c in result.get('citations', [])]}",
         "- **Étapes exécutées :**",
     ]
     for st in tr.get("steps", []):
-        lines.append(f"  - `{st.get('step')}` [{st.get('status')}] : {st.get('detail')}")
+        lines.append(f"  - `{st.get('step')}` [{st.get('status')}] : {st.get('summary') or st.get('detail')}")
     return "\n".join(lines)

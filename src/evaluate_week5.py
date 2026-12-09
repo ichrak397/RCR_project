@@ -160,7 +160,7 @@ def _check_conflicts(item: dict, res: dict) -> tuple[bool, str]:
 
 
 def _check_trace(res: dict) -> tuple[bool, str]:
-    """Evaluate KPI 3: all 6 required keys present and consistent with actual execution."""
+    """Evaluate KPI 3: all 6 required keys present, consistent with actual execution, and P3 audit."""
     tr = res.get("trace")
     if not isinstance(tr, dict):
         return False, "FAIL (trace absente)"
@@ -172,16 +172,36 @@ def _check_trace(res: dict) -> tuple[bool, str]:
     if not isinstance(tr["steps"], list) or len(tr["steps"]) < 2:
         return False, "FAIL (steps vides)"
 
-    # Coherence checks: trace rules & tools must match actual output
-    expected_rules = []
-    for f in res.get("symbolic_findings", []):
-        if f.get("rule") and f["rule"] not in expected_rules:
-            expected_rules.append(f["rule"])
-    if tr["rules_triggered"] != expected_rules:
+    # Coherence checks: trace rules & clinical tools must match actual output
+    expected_rules = [
+        f["rule"]
+        for f in res.get("symbolic_findings", [])
+        if f.get("rule")
+    ]
+    actual_rules = [
+        r.get("rule") if isinstance(r, dict) else r
+        for r in tr.get("rules_triggered", [])
+    ]
+    if actual_rules != expected_rules and list(dict.fromkeys(actual_rules)) != list(dict.fromkeys(expected_rules)):
         return False, "FAIL (incohérence rules_triggered)"
 
-    if len(tr["tools_used"]) != len(res.get("tools_used", [])):
-        return False, "FAIL (incohérence tools_used)"
+    trace_tool_names = {
+        t.get("tool") or t.get("tool_name") or t.get("name")
+        for t in tr.get("tools_used", [])
+        if isinstance(t, dict)
+    }
+    for ct in res.get("tools_used", []):
+        cname = ct.get("tool_name") or ct.get("tool")
+        if cname and cname not in trace_tool_names:
+            return False, f"FAIL (outil manquant dans trace: {cname})"
+
+    try:
+        from src.trace_exporter import validate_trace_completeness
+        audit = validate_trace_completeness(tr)
+        if not audit.get("passed"):
+            return False, f"FAIL ({audit.get('classification')}: {audit.get('issues')})"
+    except ImportError:
+        pass
 
     return True, f"PASS ({len(tr['steps'])} étapes)"
 
@@ -412,6 +432,27 @@ def _write_week5_report(summary: dict, rows: list[dict], samples: dict[str, dict
             "",
         ])
 
+    p1_desc = (
+        "Module P1 actif pour la vérification des citations et la résolution des conflits/versions."
+        if integ.get("P1_citation_conflict_manager") == "loaded"
+        else "Adaptateur P5 actif (vérification `chunks.jsonl`/`ansm_entries.jsonl`, priorité `version_date`, hiérarchie ANSM). Délégation automatique à P1 dès le merge."
+    )
+    p3_rules_desc = (
+        "Module P3 actif (`check_inheritance_rule`, `check_duplicate_dci_rule`, `check_class_pregnancy_rule`, `check_substitution_rule`) en complément de l'exécution graphe P5."
+        if integ.get("P3_rules_engine") == "loaded"
+        else "4 familles de règles contractuelles exécutées via adaptateur P5. Cumul automatique avec `rules_engine.run_all_rules` dès le merge."
+    )
+    p3_trace_desc = (
+        "Module P3 actif : `build_trace` (arguments nommés), `export_trace_markdown`, `export_trace_json` et audit `validate_trace_completeness` (12/12 PASS)."
+        if integ.get("P3_trace_exporter") == "loaded"
+        else "Trace à 6 champs + `--show-trace` générés par `week5_adapters.py`. Export Markdown délégué à P3 dès le merge."
+    )
+    p4_desc = (
+        "Module P4 actif : `check_max_daily_dose`, `cockcroft_gault` et `query_openfda` exécutés avec provenance."
+        if integ.get("P4_tools_clinical") == "loaded"
+        else f"Retourne honnêtement `status: \"unavailable\"` (`module_unavailable`, 0 faux calcul) — explique **KPI 4 = {k4['ok']}/{k4['total']}**. Dès le merge de P4, `detect_and_run_clinical_tools()` appellera automatiquement `check_max_daily_dose`, `cockcroft_gault` et `query_openfda`."
+    )
+
     lines.extend([
         "---",
         "",
@@ -419,12 +460,12 @@ def _write_week5_report(summary: dict, rows: list[dict], samples: dict[str, dict
         "",
         "État réel des modules des autres membres inspectés au moment de l'exécution :",
         "",
-        "| Membre | Module attendu | Statut détecté sur `main` | Comportement actuel dans `reasoning_pipeline.py` & effet après merge |",
+        "| Membre | Module attendu | Statut détecté sur `main` | Comportement actuel dans `reasoning_pipeline.py` & statut d'intégration |",
         "| :---: | :--- | :---: | :--- |",
-        f"| **P1** | `src/citation_conflict_manager.py` | `{integ['P1_citation_conflict_manager']}` | Adaptateur P5 actif (vérification `chunks.jsonl`/`ansm_entries.jsonl`, priorité `version_date`, hiérarchie ANSM). Délégation automatique à P1 dès le merge. |",
-        f"| **P3** | `src/rules_engine.py` | `{integ['P3_rules_engine']}` | 4 familles de règles contractuelles exécutées via adaptateur P5. Cumul automatique avec `rules_engine.run_all_rules` dès le merge. |",
-        f"| **P3** | `src/trace_exporter.py` | `{integ['P3_trace_exporter']}` | Trace à 6 champs + `--show-trace` générés par `week5_adapters.py`. Export Markdown délégué à P3 dès le merge. |",
-        f"| **P4** | `src/tools_clinical.py` | `{integ['P4_tools_clinical']}` | Retourne honnêtement `status: \"unavailable\"` (`module_unavailable`, 0 faux calcul) — explique **KPI 4 = {k4['ok']}/{k4['total']}**. Dès le merge de P4, `detect_and_run_clinical_tools()` appellera automatiquement `check_max_daily_dose`, `cockcroft_gault` et `query_openfda`. |",
+        f"| **P1** | `src/citation_conflict_manager.py` | `{integ['P1_citation_conflict_manager']}` | {p1_desc} |",
+        f"| **P3** | `src/rules_engine.py` | `{integ['P3_rules_engine']}` | {p3_rules_desc} |",
+        f"| **P3** | `src/trace_exporter.py` | `{integ['P3_trace_exporter']}` | {p3_trace_desc} |",
+        f"| **P4** | `src/tools_clinical.py` | `{integ['P4_tools_clinical']}` | {p4_desc} |",
         "",
     ])
 

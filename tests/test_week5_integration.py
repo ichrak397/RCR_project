@@ -138,14 +138,23 @@ class TestWeek5Integration(unittest.TestCase):
             graph=self.graph,
         )
         tr = res["trace"]
-        self.assertEqual(tr["rules_triggered"], ["regle_classe_grossesse"])
+        rule_names = [r["rule"] if isinstance(r, dict) else r for r in tr["rules_triggered"]]
+        self.assertEqual(rule_names, ["regle_classe_grossesse"])
         self.assertGreater(len(tr["graph_paths"]), 0)
         self.assertGreater(len(tr["entities_resolved"]), 0)
         self.assertGreater(len(tr["documents_retrieved"]), 0)
 
         fake_p3 = types.ModuleType("src.trace_exporter")
-        fake_p3.build_trace = lambda t: {**t, "exported_by": "P3_mock"}
-        fake_p3.format_trace_markdown = lambda r: "P3_MOCK_MARKDOWN_TRACE"
+        fake_p3.build_trace = lambda *, entities_resolved=None, documents_retrieved=None, graph_paths=None, rules_triggered=None, tools_used=None, steps=None, conflicts=None, final_answer=None, status=None, errors=None, fallbacks=None, metadata=None: {
+            "entities_resolved": list(entities_resolved or []),
+            "documents_retrieved": list(documents_retrieved or []),
+            "graph_paths": list(graph_paths or []),
+            "rules_triggered": list(rules_triggered or []),
+            "tools_used": list(tools_used or []),
+            "steps": list(steps or []),
+            "exported_by": "P3_mock",
+        }
+        fake_p3.export_trace_markdown = lambda trace: "P3_MOCK_MARKDOWN_TRACE"
         with patch.dict(sys.modules, {"src.trace_exporter": fake_p3}):
             res_p3 = reason_and_answer(
                 "Quels équivalents enregistrés pour Amlor ?",

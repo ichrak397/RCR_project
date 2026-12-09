@@ -18,6 +18,7 @@ RCR_project/
 │   ├── chunks.jsonl                       # Corpus unifié et validé (13 600 chunks ANPP/MIPH/DailyMed/ANSM/EMA)
 │   ├── embeddings.npy                     # Embeddings normalisés (intfloat/multilingual-e5-small)
 │   ├── eval_reasoning_hard.json           # Benchmark difficile (12 questions : multi-sauts, pièges, abstentions)
+│   ├── eval_week5.json                    # Benchmark Semaine 5 (12 questions : citations, conflits, outils, traces)
 │   └── graph/                             # Triplets JSONL validés (ANSM, LLM, MIPH Nomenclature) & graphe exporté
 │
 ├── src/                                   # Code source actif (Retrieval, Graphe, Raisonnement, Audits)
@@ -29,15 +30,18 @@ RCR_project/
 │   ├── graph_engine.py                    # Moteur de graphe NetworkX (validation, déduplication, traversées 2–3 sauts)
 │   ├── ids.py                             # Générateur canonique d'identifiants (DRUG_, BRAND_, CLS_, triple_id)
 │   ├── llm_extract.py                     # Runner d'extraction LLM (openai/gpt-oss-120b, Groq) + vérification verbatim
-│   ├── reasoning_pipeline.py              # Pipeline neuro-symbolique complet (Résolution + Graphe + 4 Règles + RAG + LLM)
+│   ├── reasoning_pipeline.py              # Pipeline neuro-symbolique complet (Contrat JSON Semaine 5 + --show-trace)
+│   ├── week5_adapters.py                  # Adaptateurs dynamiques P1 (citations/conflits), P3 (trace), P4 (outils)
 │   ├── evaluate_heldout.py                # Évaluation Retrieval hors réglage (10 questions) & refus hors corpus
 │   ├── evaluate_multilingual.py           # Évaluation multilingue FR / EN / AR (30 questions)
 │   ├── evaluate_name_resolution.py        # Benchmark résolution & normalisation des noms (56 cas)
 │   ├── evaluate_reasoning_ablation.py     # Ablation 3 systèmes (LLM seul vs RAG hybride vs RAG+Graphe+Règles)
+│   ├── evaluate_week5.py                  # Évaluation Semaine 5 (4 KPIs sur 12 questions)
 │   ├── verify_nomenclature_p5.py          # Audit MIPH (lot 25 % P5) & calibration sur 30 triplets aléatoires
 │   └── ...                                # Scripts d'ingestion, nettoyage, chunking & indexation (Semaines 1–3)
 │
 ├── tests/                                 # Suites de tests & benchmarks CSV
+│   ├── test_week5_integration.py          # 8 tests d'intégration Semaine 5 (contrat JSON, conflits, outils, trace)
 │   ├── test_reasoning_w4.py               # 8 tests d'intégration Semaine 4 (multi-sauts, règles, abstention, refus)
 │   ├── test_name_resolver.py              # 7 tests unitaires de résolution de noms (Semaine 3)
 │   ├── test_graph_engine.py               # Tests du moteur de graphe (pytest)
@@ -53,6 +57,7 @@ RCR_project/
     ├── semaine2_evaluation_couverture.md  # Rapports Semaines 1–2 (Baseline, Held-out 100%, Multilingue FR/EN/AR)
     ├── semaine3_extraction_resolution.md  # Rapports Semaine 3 (Graphe 2 417 triples, Anti-hallucination P4, Noms 56/56)
     ├── semaine4_raisonnement_ablation.md  # Rapports Semaine 4 (Tests neuro-symboliques & Ablation 12/12 vs 6/12 vs 3/12)
+    ├── semaine5_evaluation_complete.md    # Rapport Semaine 5 (4 KPIs, 7 tests communs, exemples JSON & état P1/P3/P4)
     └── verif_nomenclature_miph.md         # Audits croisés Nomenclature MIPH (Lot 3 P4 + Lot 4 P5 & Calibration 30/30)
 ```
 
@@ -67,23 +72,38 @@ RCR_project/
 | **Semaines 1–2 : Retrieval & Multilingue** | [`docs/semaine2_evaluation_couverture.md`](docs/semaine2_evaluation_couverture.md) | **100 % Recall@5** sur held-out (`10/10`), **100 % refus** hors corpus (`3/3` & `6/6`), **87.5 %** multilingue FR/EN/AR |
 | **Semaine 3 : Graphe & Résolution** | [`docs/semaine3_extraction_resolution.md`](docs/semaine3_extraction_resolution.md) | **2 417 triples** fusionnés (`0` rejet), **0 % hallucination** P4 (`270/284` validés), **56/56 (100 %)** résolution de noms P5 |
 | **Semaine 4 : Raisonnement & Ablation** | [`docs/semaine4_raisonnement_ablation.md`](docs/semaine4_raisonnement_ablation.md) | **12/12 (100 %)** (`RAG + Graphe + Règles`) vs **6/12 (50 %)** (`RAG hybride`) vs **3/12 (25 %)** (`LLM seul`), **0** hallucination |
+| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) | Citations **118/118 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **0/3** *(en attente merge P4)* |
 | **Audit Nomenclature MIPH** | [`docs/verif_nomenclature_miph.md`](docs/verif_nomenclature_miph.md) | Lots 3 (P4) & 4 (P5) : **388/388 (100 %)** conformes · Calibration sur 30 triplets : **0 faux positif, 0 manqué (30/30)** |
 
 ---
 
-## 3. Commandes clés
+## 3. Semaine 5 — Intégration, Contrat JSON & 4 KPIs
 
-### Suite de tests de non-régression
+Chaque réponse de `reason_and_answer()` respecte le contrat JSON commun (`citations`, `conflicts`, `tools_used`, `trace`) et détecte dynamiquement les modules P1 (`citation_conflict_manager.py`), P3 (`rules_engine.py`, `trace_exporter.py`) et P4 (`tools_clinical.py`).
+
+- **KPI 1 (Validité des citations) :** **118 / 118 (100.0 %)** — 0 citation inventée.
+- **KPI 2 (Résolution conflits & versions) :** **3 / 3 (100.0 %)** — priorité `version_date` + hiérarchie ANSM stricte.
+- **KPI 3 (Complétude des traces) :** **12 / 12 (100.0 %)** — 6 champs requis vérifiés.
+- **KPI 4 (Appels d'outils réels P4) :** **0 / 3 (0.0 %)** sur `main` tant que `src/tools_clinical.py` (P4) n'est pas mergé (`3 / 3` statuts `unavailable` propres sans faux calcul).
+
+---
+
+## 4. Commandes clés
+
+### Suite de tests de non-régression (S3 + S4 + S5)
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-### Pipeline neuro-symbolique & évaluation comparative (ablation)
+### Pipeline neuro-symbolique, traces & évaluations S4 / S5
 ```bash
-# Démo déterministe (sans appel réseau)
-python src/reasoning_pipeline.py
+# Démo déterministe avec trace complète (--show-trace)
+python src/reasoning_pipeline.py --query "Peut-on associer Voltarene et Cozaar ?" --no-llm --show-trace
 
-# Ablation complète (LLM seul vs RAG hybride vs RAG + Graphe + Règles, avec cache disque)
+# Évaluation Semaine 5 (4 KPIs sur 12 questions, avec cache disque)
+python src/evaluate_week5.py
+
+# Ablation complète S4 (LLM seul vs RAG hybride vs RAG + Graphe + Règles, avec cache disque)
 python src/evaluate_reasoning_ablation.py
 ```
 
@@ -102,7 +122,7 @@ python src/evaluate_multilingual.py
 
 ---
 
-## 4. Sécurité & Règles cliniques
+## 5. Sécurité & Règles cliniques
 
 - **Zéro hallucination :** refus déterministe hors catalogue / RCP absent (`néfopam`) et avertissement explicite en cas d'ambiguïté multi-DCI (ex. `Cotareg`, `Lotevan`).
 - **Avertissement graphe ouvert :** *« L'absence d'une relation dans le graphe de connaissances Pharmeazor ne signifie jamais une absence de risque clinique. »*

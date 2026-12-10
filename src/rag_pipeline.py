@@ -28,6 +28,8 @@ try:
         norm_latin,
     )
     from src.hybrid_search_v2 import search as hybrid_search
+    from src.ids import resolve_drug_id
+    from src.week5_adapters import build_trace, format_trace_json, format_trace_markdown
 except ImportError:
     from drug_resolver import (
         detect_drugs,
@@ -38,6 +40,8 @@ except ImportError:
         norm_latin,
     )
     from hybrid_search_v2 import search as hybrid_search
+    from ids import resolve_drug_id
+    from week5_adapters import build_trace, format_trace_json, format_trace_markdown
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL_NAME = "openai/gpt-oss-120b"
@@ -225,14 +229,140 @@ def _verify_citations_and_numbers(answer: str, chunks: list[dict]) -> dict:
     }
 
 
-def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
+def _filter_ansm_if_clinical_non_interaction(
+    query: str,
+    chunks: list[dict],
+) -> tuple[list[dict], list[dict]]:
+    """
+    On non-interaction/non-ANSM RAG queries, filter out unreviewed ANSM interaction snippets
+    from the RAG context and return an explicit conflict/blocking record.
+    """
+    src_filter = detect_source_filter(query)
+    q_lat = norm_latin(query)
+    is_interaction_or_ansm = (
+        src_filter == "ansm"
+        or any(w in q_lat for w in ("interaction", "associer", "association", "ansm", "thesaurus"))
+    )
+    if is_interaction_or_ansm:
+        return list(chunks), []
+
+    kept: list[dict] = []
+    blocked_ids: list[str] = []
+    for c in chunks:
+        src = str(c.get("source_name") or c.get("source") or "").strip().lower()
+        cid = str(c.get("chunk_id") or "").strip().lower()
+        if src == "ansm" or cid.startswith("ansm_"):
+            blocked_ids.append(str(c.get("chunk_id") or ""))
+        else:
+            kept.append(c)
+
+    conflicts: list[dict] = []
+    if blocked_ids:
+        conflicts.append({
+            "type": "unreviewed_ansm_rag_blocked",
+            "blocked_count": len(blocked_ids),
+            "blocked_chunk_ids": blocked_ids,
+            "resolution_rule": "Non-interaction clinical RAG query excludes raw ANSM interaction snippets.",
+        })
+    return kept, conflicts
+
+
+def answer_question(
+    query: str,
+    k: int = 5,
+    use_cache: bool = True,
+    include_trace: bool = False,
+    fallback_on_error: bool = False,
+) -> dict:
     lang = _detect_query_language(query)
-    chunks = hybrid_search(query, k=k)
+    detected_drugs = sorted(detect_drugs(query))
+    mentions = [
+        {
+            "surface": d,
+            "canonical_dci": d,
+            "canonical_id": resolve_drug_id(d) or d,
+            "status": "exact",
+            "match_type": "dci_fr",
+        }
+        for d in detected_drugs
+    ]
+    steps: list[dict] = [
+        {
+            "step": "entity_resolution",
+            "order": 1,
+            "status": "success",
+            "summary": f"detected_drugs={detected_drugs}",
+        }
+    ]
+    pipeline_tools: list[dict] = [
+        {"tool": "drug_resolver", "status": "success", "count": len(mentions)}
+    ]
+    errors: list[dict] = []
+    fallbacks: list[dict] = []
+
+    try:
+        raw_chunks = hybrid_search(query, k=k)
+    except Exception as exc:
+        if not fallback_on_error:
+            raise
+        errors.append({"stage": "retrieval", "error_type": type(exc).__name__, "message": str(exc)})
+        fallbacks.append({"stage": "retrieval", "fallback_mode": "deterministic_refusal_fallback", "reason": str(exc)})
+        steps.append({
+            "step": "retrieval",
+            "order": 2,
+            "status": "failed",
+            "summary": f"Échec recherche hybride ({type(exc).__name__}): {exc}",
+        })
+        steps.append({
+            "step": "deterministic_refusal_fallback",
+            "order": 3,
+            "status": "fallback",
+            "summary": "Refus déterministe sécuritaire après échec du retrieval",
+        })
+        pipeline_tools.append({"tool": "hybrid_search_v2", "status": "failed"})
+        pipeline_tools.append({"tool": "deterministic_refusal", "status": "fallback"})
+        res_err = {
+            "query": query,
+            "language": lang,
+            "refused": True,
+            "refusal_reason": "retrieval_failed",
+            "answer": REFUSAL_MESSAGES[lang],
+            "sources": [],
+            "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
+            "cached": False,
+        }
+        if include_trace:
+            res_err["trace"] = build_trace(
+                mentions, [], [], [], steps,
+                conflicts=[],
+                final_answer=res_err["answer"],
+                status="error",
+                errors=errors,
+                fallbacks=fallbacks,
+                pipeline_tools=pipeline_tools,
+                metadata={"pipeline": "rag_pipeline", "query": query, "empty_paths_expected": True},
+            )
+        return res_err
+
+    chunks, conflicts = _filter_ansm_if_clinical_non_interaction(query, raw_chunks)
+    steps.append({
+        "step": "retrieval",
+        "order": 2,
+        "status": "success",
+        "summary": f"{len(chunks)}/{len(raw_chunks)} extraits conservés",
+    })
+    pipeline_tools.append({"tool": "hybrid_search_v2", "status": "success", "count": len(chunks)})
 
     # Pre-generation deterministic guardrail
     refusal_reason = _deterministic_refusal_reason(query, chunks)
     if refusal_reason is not None:
-        return {
+        steps.append({
+            "step": "scope_guardrail",
+            "order": 3,
+            "status": "success",
+            "summary": f"Refus déterministe : {refusal_reason}",
+        })
+        res_ref = {
             "query": query,
             "language": lang,
             "refused": True,
@@ -242,6 +372,25 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
             "verification": {"has_valid_citation": False, "cited_chunk_ids": [], "ungrounded_numbers": []},
             "cached": False,
         }
+        if include_trace:
+            res_ref["trace"] = build_trace(
+                mentions, [], [], [], steps,
+                conflicts=conflicts,
+                final_answer=res_ref["answer"],
+                status="refused",
+                errors=errors,
+                fallbacks=fallbacks,
+                pipeline_tools=pipeline_tools,
+                metadata={
+                    "pipeline": "rag_pipeline",
+                    "query": query,
+                    "retrieval_raw_count": len(raw_chunks),
+                    "empty_documents_expected": True,
+                    "empty_paths_expected": True,
+                    "empty_entities_expected": len(mentions) == 0,
+                },
+            )
+        return res_ref
 
     # Check local cache
     chunk_ids = [str(c.get("chunk_id")) for c in chunks]
@@ -251,11 +400,33 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
 
     cache = _load_cache() if use_cache else {}
     if use_cache and cache_key in cache:
-        cached_entry = cache[cache_key]
-        return {
-            **cached_entry,
-            "cached": True,
-        }
+        cached_entry = dict(cache[cache_key])
+        cached_entry["cached"] = True
+        if include_trace:
+            c_steps = list(steps) + [{
+                "step": "answer_synthesis",
+                "order": 3,
+                "status": "success",
+                "summary": f"Synthèse LLM en cache ({MODEL_NAME})",
+            }]
+            c_tools = list(pipeline_tools) + [{"tool": f"groq_llm:{MODEL_NAME}", "status": "success", "count": 1}]
+            cached_entry["trace"] = build_trace(
+                mentions, chunks, [], [], c_steps,
+                conflicts=conflicts,
+                final_answer=cached_entry.get("answer"),
+                status="refused" if cached_entry.get("refused") else "answered",
+                errors=errors,
+                fallbacks=fallbacks,
+                pipeline_tools=c_tools,
+                metadata={
+                    "pipeline": "rag_pipeline",
+                    "query": query,
+                    "retrieval_raw_count": len(raw_chunks),
+                    "empty_paths_expected": True,
+                    "empty_entities_expected": len(mentions) == 0,
+                },
+            )
+        return cached_entry
 
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
@@ -318,13 +489,71 @@ def answer_question(query: str, k: int = 5, use_cache: bool = True) -> dict:
     }
 
     if use_cache:
-        cache[cache_key] = result
+        cache[cache_key] = dict(result)
         _save_cache(cache)
+
+    if include_trace:
+        steps.append({
+            "step": "answer_synthesis",
+            "order": 3,
+            "status": "success",
+            "summary": f"Synthèse LLM ({MODEL_NAME})",
+        })
+        pipeline_tools.append({"tool": f"groq_llm:{MODEL_NAME}", "status": "success", "count": 1})
+        result["trace"] = build_trace(
+            mentions, chunks, [], [], steps,
+            conflicts=conflicts,
+            final_answer=result["answer"],
+            status="refused" if result["refused"] else "answered",
+            errors=errors,
+            fallbacks=fallbacks,
+            pipeline_tools=pipeline_tools,
+            metadata={
+                "pipeline": "rag_pipeline",
+                "query": query,
+                "retrieval_raw_count": len(raw_chunks),
+                "empty_paths_expected": True,
+                "empty_entities_expected": len(mentions) == 0,
+            },
+        )
 
     return result
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Pipeline RAG Pharmeazor (Semaine 2-5)")
+    ap.add_argument("--query", type=str, default=None, help="Question à exécuter")
+    ap.add_argument("--k", type=int, default=5, help="Nombre de chunks à récupérer")
+    ap.add_argument("--no-cache", action="store_true", help="Désactiver le cache local")
+    ap.add_argument("--show-trace", action="store_true", help="Afficher la trace d'exécution")
+    ap.add_argument(
+        "--trace-format",
+        choices=["markdown", "json", "both"],
+        default="markdown",
+        help="Format d'affichage de la trace",
+    )
+    ap.add_argument("--fallback-on-error", action="store_true", help="Activer le repli en cas d'erreur")
+    args = ap.parse_args(argv)
+
+    if args.query:
+        res = answer_question(
+            args.query,
+            k=args.k,
+            use_cache=not args.no_cache,
+            include_trace=True,
+            fallback_on_error=args.fallback_on_error,
+        )
+        print("REFUSED  :", res["refused"], res["refusal_reason"])
+        print("REPONSE  :\n", res["answer"])
+        if args.show_trace:
+            if args.trace_format in ("markdown", "both"):
+                print("\n" + format_trace_markdown(res))
+            if args.trace_format in ("json", "both"):
+                print("\n" + format_trace_json(res))
+        return 0
+
     test_questions = [
         "Quels sont les effets indésirables les plus fréquents de la ciprofloxacine ?",
         "Quelle est la posologie quotidienne de l'insuline glargine chez l'adulte ?",
@@ -333,6 +562,22 @@ if __name__ == "__main__":
     for q in test_questions:
         print("\n" + "=" * 80)
         print("QUESTION :", q)
-        res = answer_question(q, k=5)
+        res = answer_question(
+            q,
+            k=args.k,
+            use_cache=not args.no_cache,
+            include_trace=True,
+            fallback_on_error=args.fallback_on_error,
+        )
         print("REFUSED  :", res["refused"], res["refusal_reason"])
-        print("RÉPONSE  :\n", res["answer"])
+        print("REPONSE  :\n", res["answer"])
+        if args.show_trace:
+            if args.trace_format in ("markdown", "both"):
+                print("\n" + format_trace_markdown(res))
+            if args.trace_format in ("json", "both"):
+                print("\n" + format_trace_json(res))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

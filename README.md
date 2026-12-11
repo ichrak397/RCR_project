@@ -72,7 +72,7 @@ RCR_project/
 | **Semaines 1–2 : Retrieval & Multilingue** | [`docs/semaine2_evaluation_couverture.md`](docs/semaine2_evaluation_couverture.md) | **100 % Recall@5** sur held-out (`10/10`), **100 % refus** hors corpus (`3/3` & `6/6`), **87.5 %** multilingue FR/EN/AR |
 | **Semaine 3 : Graphe & Résolution** | [`docs/semaine3_extraction_resolution.md`](docs/semaine3_extraction_resolution.md) | **2 417 triples** fusionnés (`0` rejet), **0 % hallucination** P4 (`270/284` validés), **56/56 (100 %)** résolution de noms P5 |
 | **Semaine 4 : Raisonnement & Ablation** | [`docs/semaine4_raisonnement_ablation.md`](docs/semaine4_raisonnement_ablation.md) | **12/12 (100 %)** (`RAG + Graphe + Règles`) vs **6/12 (50 %)** (`RAG hybride`) vs **3/12 (25 %)** (`LLM seul`), **0** hallucination |
-| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) | Citations **118/118 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **0/3** *(en attente merge P4)* |
+| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) | Citations **117/117 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **3/3 (100 %)** *(P1, P3, P4 `loaded`)* |
 | **Audit Nomenclature MIPH** | [`docs/verif_nomenclature_miph.md`](docs/verif_nomenclature_miph.md) | Lots 3 (P4) & 4 (P5) : **388/388 (100 %)** conformes · Calibration sur 30 triplets : **0 faux positif, 0 manqué (30/30)** |
 
 ---
@@ -81,10 +81,10 @@ RCR_project/
 
 Chaque réponse de `reason_and_answer()` respecte le contrat JSON commun (`citations`, `conflicts`, `tools_used`, `trace`) et détecte dynamiquement les modules P1 (`citation_conflict_manager.py`), P3 (`rules_engine.py`, `trace_exporter.py`) et P4 (`tools_clinical.py`).
 
-- **KPI 1 (Validité des citations) :** **118 / 118 (100.0 %)** — 0 citation inventée.
+- **KPI 1 (Validité des citations) :** **117 / 117 (100.0 %)** — 0 citation inventée (vérifié via P1 `citation_conflict_manager.py`).
 - **KPI 2 (Résolution conflits & versions) :** **3 / 3 (100.0 %)** — priorité `version_date` + hiérarchie ANSM stricte.
-- **KPI 3 (Complétude des traces) :** **12 / 12 (100.0 %)** — 6 champs requis vérifiés.
-- **KPI 4 (Appels d'outils réels P4) :** **0 / 3 (0.0 %)** sur `main` tant que `src/tools_clinical.py` (P4) n'est pas mergé (`3 / 3` statuts `unavailable` propres sans faux calcul).
+- **KPI 3 (Complétude des traces) :** **12 / 12 (100.0 %)** — 6 champs requis validés via P3 `trace_exporter.py`.
+- **KPI 4 (Appels d'outils réels P4) :** **3 / 3 (100.0 %)** — `max_daily_dose_checker`, `cockcroft_gault_calculator`, `openfda_drug_label` exécutés via P4 `tools_clinical.py` (`loaded`).
 
 ---
 

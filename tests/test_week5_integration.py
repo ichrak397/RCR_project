@@ -165,53 +165,54 @@ class TestWeek5Integration(unittest.TestCase):
             self.assertEqual(format_trace_markdown(res_p3), "P3_MOCK_MARKDOWN_TRACE")
 
     def test_5_clinical_tools_adapter_and_openfda_timeout_fallback(self):
-        """Test 5: Honest `unavailable` without P4 + deterministic dose/Cockcroft/OpenFDA timeout handling with P4."""
-        # Without P4 merged: honestly returns `unavailable`
-        res_unavail = reason_and_answer(
-            "Calculer Cockcroft-Gault pour un patient de 72 ans, 65 kg, créatinine 145 µmol/L homme sous énalapril.",
-            use_llm=False,
-            graph=self.graph,
-        )
+        """Test 5: Honest `unavailable` without P4 + real P4 tools + OpenFDA timeout fallback."""
+        import src.week5_adapters as w5a
+
+        orig_try_import = w5a._try_import
+
+        # A. Without P4 loaded: honestly returns `unavailable`
+        with patch.object(
+            w5a,
+            "_try_import",
+            side_effect=lambda name: None if name == "src.tools_clinical" else orig_try_import(name),
+        ):
+            res_unavail = reason_and_answer(
+                "Calculer Cockcroft-Gault pour un patient de 72 ans, 65 kg, créatinine 145 µmol/L homme sous énalapril.",
+                use_llm=False,
+                graph=self.graph,
+            )
         self.assertEqual(len(res_unavail["tools_used"]), 1)
         self.assertEqual(res_unavail["tools_used"][0]["tool_name"], "cockcroft_gault")
         self.assertEqual(res_unavail["tools_used"][0]["status"], "unavailable")
 
-        # With mocked P4 `src.tools_clinical`: dose check, Cockcroft-Gault, and OpenFDA network TimeoutError
+        # B. With real P4 `src.tools_clinical`: deterministic dose check & Cockcroft-Gault
+        real_dose = reason_and_answer(
+            "Peut-on prendre Doliprane et Paralgan pour atteindre 5 g/j de paracétamol ?",
+            use_llm=False,
+            graph=self.graph,
+        )
+        self.assertEqual(real_dose["tools_used"][0]["tool_name"], "max_daily_dose_checker")
+        self.assertEqual(real_dose["tools_used"][0]["status"], "warning")
+        self.assertTrue(real_dose["tools_used"][0]["output"]["exceeded"])
+
+        real_cg = reason_and_answer(
+            "Calculer Cockcroft-Gault : 72 ans, 65 kg, créatinine 145 µmol/L homme sous énalapril.",
+            use_llm=False,
+            graph=self.graph,
+        )
+        self.assertEqual(real_cg["tools_used"][0]["tool_name"], "cockcroft_gault_calculator")
+        self.assertEqual(real_cg["tools_used"][0]["status"], "warning")
+        self.assertAlmostEqual(real_cg["tools_used"][0]["output"]["clearance_ml_min"], 37.46, places=1)
+
+        # C. With mocked P4 `src.tools_clinical` OpenFDA network TimeoutError
         fake_p4 = types.ModuleType("src.tools_clinical")
-
-        def mock_check_dose(drugs, mentions, proposed_daily_dose_mg):
-            return {"status": "warning", "exceeded": True, "max_daily_mg": 4000, "proposed_mg": proposed_daily_dose_mg}
-
-        def mock_cockcroft(age, weight_kg, creatinine, creatinine_unit, sex, drugs):
-            cr_mg_dl = creatinine / 88.4 if "umol" in str(creatinine_unit) else creatinine
-            cl = round(((140 - age) * weight_kg * 1.23) / (creatinine if "umol" in str(creatinine_unit) else cr_mg_dl * 88.4), 1)
-            return {"status": "ok", "clearance_ml_min": cl}
 
         def mock_openfda(**kwargs):
             raise TimeoutError("OpenFDA API timeout simulated")
 
-        fake_p4.check_max_daily_dose = mock_check_dose
-        fake_p4.cockcroft_gault = mock_cockcroft
         fake_p4.query_openfda = mock_openfda
 
         with patch.dict(sys.modules, {"src.tools_clinical": fake_p4}):
-            r_dose = reason_and_answer(
-                "Peut-on prendre Doliprane et Paralgan pour atteindre 5 g/j de paracétamol ?",
-                use_llm=False,
-                graph=self.graph,
-            )
-            self.assertEqual(r_dose["tools_used"][0]["tool_name"], "check_max_daily_dose")
-            self.assertEqual(r_dose["tools_used"][0]["status"], "warning")
-            self.assertTrue(r_dose["tools_used"][0]["output"]["exceeded"])
-
-            r_cg = reason_and_answer(
-                "Calculer Cockcroft-Gault : 72 ans, 65 kg, créatinine 145 µmol/L homme sous énalapril.",
-                use_llm=False,
-                graph=self.graph,
-            )
-            self.assertEqual(r_cg["tools_used"][0]["status"], "ok")
-            self.assertAlmostEqual(r_cg["tools_used"][0]["output"]["clearance_ml_min"], 37.5, places=1)
-
             r_fda = reason_and_answer(
                 "Vérifier OpenFDA effective_time et boxed_warning pour valsartan.",
                 use_llm=False,

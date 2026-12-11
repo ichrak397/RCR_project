@@ -4,7 +4,14 @@ Tests P1 — Citation & Conflict Manager (Semaine 5)
 Les données sont fictives (valeurs « A », « B »...) : on teste la logique, pas la pharmacologie.
 """
 import json
-import pytest
+import tempfile
+import unittest
+from pathlib import Path
+
+try:
+    import pytest
+except ImportError:  # Allow unittest discover when pytest is not installed
+    pytest = None
 
 from src.citation_conflict_manager import (
     ChunkRegistry, CitationConflictManager, simulate_2026_update,
@@ -24,12 +31,17 @@ CHUNKS = [
 ]
 
 
-@pytest.fixture
-def mgr(tmp_path):
-    path = tmp_path / "chunks.jsonl"
+def _make_mgr(base_dir: Path):
+    path = base_dir / "chunks.jsonl"
     path.write_text("\n".join(json.dumps(c, ensure_ascii=False) for c in CHUNKS), encoding="utf-8")
-    reg = ChunkRegistry(path, overlay_path=tmp_path / "updates_2026.jsonl")
+    reg = ChunkRegistry(path, overlay_path=base_dir / "updates_2026.jsonl")
     return CitationConflictManager(reg)
+
+
+if pytest is not None:
+    @pytest.fixture
+    def mgr(tmp_path):
+        return _make_mgr(tmp_path)
 
 
 # Cas 1 — citation valide : acceptée et enrichie depuis la base (tier, version_date)
@@ -135,3 +147,39 @@ def test_cas8_mise_a_jour_2026_incrementale(mgr, tmp_path):
     # rechargement : l'overlay est relu, la mise à jour persiste
     reg2 = ChunkRegistry(tmp_path / "chunks.jsonl", overlay_path=tmp_path / "updates_2026.jsonl")
     assert reg2.exists(summary["new_chunk_id"])
+
+
+class TestCitationsConflictsP1(unittest.TestCase):
+    """Runner unittest standard permettant d'exécuter les 8 cas P1 via `unittest discover`."""
+
+    def test_cas1_citation_valide_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas1_citation_valide(_make_mgr(Path(tmp)))
+
+    def test_cas2_chunk_id_invente_bloque_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas2_chunk_id_invente_bloque(_make_mgr(Path(tmp)))
+
+    def test_cas3_extrait_ou_source_falsifies_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas3_extrait_ou_source_falsifies(_make_mgr(Path(tmp)))
+
+    def test_cas4_severite_ansm_gagne_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas4_severite_ansm_gagne(_make_mgr(Path(tmp)))
+
+    def test_cas5_clinique_anpp_gagne_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas5_clinique_anpp_gagne(_make_mgr(Path(tmp)))
+
+    def test_cas6_nomenclature_miph_et_absence_de_conflit_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas6_nomenclature_miph_et_absence_de_conflit(_make_mgr(Path(tmp)))
+
+    def test_cas7_conflit_non_resolu_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas7_conflit_non_resolu(_make_mgr(Path(tmp)))
+
+    def test_cas8_mise_a_jour_2026_incrementale_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test_cas8_mise_a_jour_2026_incrementale(_make_mgr(Path(tmp)), Path(tmp))

@@ -188,9 +188,189 @@ def verify_citations_and_conflicts(
             seen_cids.add(cid)
             candidates.append(c)
 
-    if p1 is not None and hasattr(p1, "verify_citations") and hasattr(p1, "resolve_conflicts"):
-        verified_cits = p1.verify_citations(candidates, corpus_idx, extra_map)
-        conflicts = p1.resolve_conflicts(symbolic_findings, rag_chunks + list(extra_chunks or []), graph=graph)
+    if p1 is not None and hasattr(p1, "ChunkRegistry") and hasattr(p1, "CitationConflictManager"):
+        # Build a scoped ChunkRegistry containing all cited/retrieved drugs + extra_chunks
+        # so P1's validate_citations and is_obsolete execute cleanly without O(N_corpus) scans per call.
+        target_drugs = {
+            _strip_accents_low(str(ch.get("drug") or ""))
+            for ch in (candidates + rag_chunks + list(extra_chunks or []))
+            if ch.get("drug")
+        }
+        scoped_chunks: list[dict] = []
+        scoped_seen: set[str] = set()
+        for cid in seen_cids:
+            ch = corpus_idx.get(cid)
+            if ch is not None and cid not in scoped_seen:
+                scoped_seen.add(cid)
+                scoped_chunks.append(ch)
+        if target_drugs:
+            for cid, ch in corpus_idx.items():
+                if cid in scoped_seen:
+                    continue
+                if _strip_accents_low(str(ch.get("drug") or "")) in target_drugs:
+                    scoped_seen.add(cid)
+                    scoped_chunks.append(ch)
+        for cid, ch in extra_map.items():
+            if cid not in scoped_seen:
+                scoped_seen.add(cid)
+                scoped_chunks.append(ch)
+
+        reg = p1.ChunkRegistry()
+        reg.add_chunks(scoped_chunks)
+        mgr = p1.CitationConflictManager(reg)
+
+        p1_candidates: list[dict] = []
+        for raw in candidates:
+            cid = str(raw.get("chunk_id") or "")
+            base = corpus_idx.get(cid) or extra_map.get(cid) or {}
+            excerpt = str(
+                raw.get("excerpt")
+                or raw.get("citation")
+                or (raw.get("text") or base.get("text") or "")[:280]
+            ).strip()
+            c_item: dict[str, Any] = {"chunk_id": cid, "excerpt": excerpt}
+            if raw.get("source") or raw.get("source_name"):
+                c_item["source"] = raw.get("source") or raw.get("source_name")
+            p1_candidates.append(c_item)
+
+        report = mgr.validate_citations(p1_candidates)
+        verified_cits: list[dict] = []
+        for vc in report.valid:
+            ex = str(vc.get("excerpt") or "")
+            verified_cits.append({
+                "chunk_id": str(vc.get("chunk_id") or ""),
+                "source": str(vc.get("source") or ""),
+                "tier": int(vc.get("tier") or 3),
+                "version_date": str(vc.get("version_date") or ""),
+                "excerpt": ex,
+                "citation": ex,
+            })
+
+        conflicts: list[dict] = []
+
+        # 1. ANSM interaction severity conflicts (using P1 normalize_severity, LEVEL_RANK & resolve_conflict)
+        ansm_findings = [f for f in symbolic_findings if f.get("niveau_ansm")]
+        distinct_levels: list[str] = []
+        p1_claims: list[dict] = []
+        for idx, f in enumerate(ansm_findings):
+            sev = p1.normalize_severity(f.get("niveau_ansm")) or str(f.get("niveau_ansm"))
+            if sev not in distinct_levels:
+                distinct_levels.append(sev)
+            evs = f.get("evidence") or []
+            first_ev = evs[0] if evs else {}
+            p1_claims.append({
+                "chunk_id": first_ev.get("chunk_id") or f"finding_{idx}",
+                "source": first_ev.get("source") or "ANSM",
+                "tier": first_ev.get("tier") or 3,
+                "version_date": first_ev.get("version_date") or "",
+                "value": sev,
+            })
+
+        if len(distinct_levels) >= 2:
+            ranked = sorted(distinct_levels, key=lambda l: p1.LEVEL_RANK.get(l, 99))
+            p1_resolved = mgr.resolve_conflict(
+                p1_claims,
+                domain="interaction_severity",
+                conflict_type="ansm_interaction_level_conflict",
+            )
+            winner_lvl = ranked[0] if all(l in p1.LEVEL_RANK for l in distinct_levels) else None
+            if p1_resolved and isinstance(p1_resolved.get("winner"), dict):
+                w_val = p1.normalize_severity(p1_resolved["winner"].get("value"))
+                if w_val:
+                    winner_lvl = w_val
+            sources_comp = [
+                {
+                    "niveau_ansm": f.get("niveau_ansm"),
+                    "rule": f.get("rule"),
+                    "path": f.get("path", []),
+                    "evidence": [ev.get("chunk_id") for ev in f.get("evidence", [])[:2]],
+                }
+                for f in ansm_findings
+            ]
+            conflicts.append({
+                "type": "ansm_interaction_level_conflict",
+                "sources_compared": sources_comp,
+                "resolution_rule": (
+                    "ansm_strict_hierarchy (contre_indication > association_deconseillee > "
+                    "precaution_emploi > a_prendre_en_compte)"
+                    if winner_lvl else "unresolved_conflict_manual_review"
+                ),
+                "winner": winner_lvl,
+                "p1_resolution": p1_resolved.get("resolution_rule") if p1_resolved else None,
+                "details": (
+                    f"Niveaux ANSM concurrents détectés ({', '.join(ranked)}) — "
+                    f"niveau retenu par hiérarchie stricte : {winner_lvl}; preuves des deux côtés conservées."
+                    if winner_lvl else "Conflit ANSM impossible à trancher automatiquement."
+                ),
+            })
+
+        # 2. Document version conflicts via P1 latest_versions + cross-source date comparison
+        all_doc_chunks = list(extra_chunks or []) + list(rag_chunks or [])
+        _, p1_obsolete = mgr.latest_versions(all_doc_chunks)
+        by_drug_sec: dict[tuple[str, str], list[dict]] = {}
+        for ch in all_doc_chunks:
+            drug_k = _strip_accents_low(str(ch.get("drug") or ""))
+            sec_k = _canonical_section(str(ch.get("section") or ""))
+            if drug_k:
+                by_drug_sec.setdefault((drug_k, sec_k), []).append(ch)
+
+        seen_winner_ids: set[str] = set()
+        for (drug_k, sec_k), group in by_drug_sec.items():
+            by_cid: dict[str, dict] = {}
+            for c in group:
+                cid = str(c.get("chunk_id") or "")
+                if cid and cid not in by_cid:
+                    by_cid[cid] = c
+            unique_chunks = list(by_cid.values())
+            dates = {str(c.get("version_date") or "").strip() for c in unique_chunks if str(c.get("version_date") or "").strip()}
+            if len(dates) >= 2:
+                ordered = sorted(
+                    unique_chunks,
+                    key=lambda c: (
+                        p1.parse_date(c.get("version_date")),
+                        -p1.source_tier(c.get("source_name") or c.get("source"), c.get("tier")),
+                    ),
+                    reverse=True,
+                )
+                winner_c = ordered[0]
+                seen_winner_ids.add(str(winner_c.get("chunk_id") or ""))
+                conflicts.append({
+                    "type": "document_version_conflict",
+                    "sources_compared": [
+                        {
+                            "chunk_id": c.get("chunk_id"),
+                            "source": p1.canonical_source(c.get("source_name") or c.get("source")),
+                            "tier": p1.source_tier(c.get("source_name") or c.get("source"), c.get("tier")),
+                            "version_date": str(c.get("version_date") or ""),
+                            "section": c.get("section"),
+                        }
+                        for c in ordered
+                    ],
+                    "resolution_rule": "latest_version_date_priority (history_preserved)",
+                    "winner": {
+                        "chunk_id": winner_c.get("chunk_id"),
+                        "source": p1.canonical_source(winner_c.get("source_name") or winner_c.get("source")),
+                        "version_date": str(winner_c.get("version_date") or ""),
+                    },
+                    "details": (
+                        f"Plusieurs versions détectées pour ({drug_k} / {sec_k}) : "
+                        f"priorité à `{winner_c.get('chunk_id')}` ({winner_c.get('version_date')}), "
+                        "historique antérieur conservé."
+                    ),
+                })
+
+        for obs in p1_obsolete:
+            cands_rep = obs.get("replacement_candidates") or []
+            old_ch = obs.get("chunk") or {}
+            if cands_rep and str(cands_rep[0].get("chunk_id") or "") not in seen_winner_ids:
+                conflicts.append({
+                    "type": "document_version_conflict",
+                    "sources_compared": [cands_rep[0], mgr._ref(old_ch)],
+                    "resolution_rule": "latest_version_date_priority (P1 latest_versions)",
+                    "winner": cands_rep[0],
+                    "details": f"Version obsolète signalée par P1 pour `{old_ch.get('chunk_id')}`.",
+                })
+
         return verified_cits, conflicts, "loaded (P1)"
 
     # Deterministic adapter fallback: keep ONLY citations whose chunk_id exists in corpus or extra_chunks
@@ -295,18 +475,19 @@ def _parse_clinical_tool_requests(query: str, mentions: list[dict], drug_ids: li
     """Detect whether the query explicitly calls for a P4 clinical tool and extract its inputs."""
     q_low = _strip_accents_low(query)
     requests: list[tuple[str, dict]] = []
+    m_wt = re.search(r"(\d{2,3}(?:[.,]\d+)?)\s*kg\b", q_low)
+    parsed_weight = float(m_wt.group(1).replace(",", ".")) if m_wt else None
 
     # 1. Cockcroft-Gault renal clearance calculator
     if any(k in q_low for k in ("cockcroft", "clairance", "dfg", "creatinine")):
         m_age = re.search(r"(\d{1,3})\s*ans?\b", q_low)
-        m_wt = re.search(r"(\d{2,3}(?:[.,]\d+)?)\s*kg\b", q_low)
         m_cr = re.search(r"(\d+(?:[.,]\d+)?)\s*(umol/l|µmol/l|micromol/l|mg/dl|mg/l)\b", q_low)
         sex = "F" if any(w in q_low.split() for w in ("femme", "patiente", "female", "f")) else "M"
         requests.append((
             "cockcroft_gault",
             {
                 "age": int(m_age.group(1)) if m_age else None,
-                "weight_kg": float(m_wt.group(1).replace(",", ".")) if m_wt else None,
+                "weight_kg": parsed_weight,
                 "creatinine": float(m_cr.group(1).replace(",", ".")) if m_cr else None,
                 "creatinine_unit": m_cr.group(2) if m_cr else None,
                 "sex": sex,
@@ -325,8 +506,9 @@ def _parse_clinical_tool_requests(query: str, mentions: list[dict], drug_ids: li
             "check_max_daily_dose",
             {
                 "drugs": drug_ids,
-                "mentions": [m.get("surface") for m in mentions],
+                "mentions": [m.get("canonical_dci") or m.get("surface") for m in mentions],
                 "proposed_daily_dose_mg": dose_mg,
+                "weight_kg": parsed_weight,
             },
         ))
 
@@ -342,6 +524,58 @@ def _parse_clinical_tool_requests(query: str, mentions: list[dict], drug_ids: li
         ))
 
     return requests
+
+
+def _call_p4_tool(p4: Any, tool_name: str, tool_input: dict) -> dict | Any:
+    """Invoke either the real P4 `src/tools_clinical.py` functions or mock test stubs cleanly."""
+    if tool_name == "cockcroft_gault":
+        if hasattr(p4, "calculate_cockcroft_gault"):
+            cr_val = tool_input.get("creatinine")
+            cr_unit = str(tool_input.get("creatinine_unit") or "umol/l").lower()
+            if cr_val is not None:
+                if "mg/dl" in cr_unit:
+                    cr_val = cr_val * 88.4
+                elif "mg/l" in cr_unit:
+                    cr_val = cr_val * 8.84
+            return p4.calculate_cockcroft_gault(
+                age_years=float(tool_input.get("age") or 0),
+                weight_kg=float(tool_input.get("weight_kg") or 0),
+                creatinine_umol_l=float(cr_val or 0),
+                sex=str(tool_input.get("sex") or "M"),
+            )
+        if hasattr(p4, "cockcroft_gault"):
+            return p4.cockcroft_gault(**tool_input)
+
+    if tool_name == "check_max_daily_dose" and hasattr(p4, "check_max_daily_dose"):
+        fn = p4.check_max_daily_dose
+        try:
+            params = inspect.signature(fn).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if "dci" in params and "daily_dose_mg" in params:
+            mentions_l = [m for m in (tool_input.get("mentions") or []) if m]
+            drugs_l = [d for d in (tool_input.get("drugs") or []) if d]
+            dci = mentions_l[0] if mentions_l else (drugs_l[0].split("_", 2)[-1] if drugs_l else "")
+            return fn(
+                dci=str(dci),
+                daily_dose_mg=float(tool_input.get("proposed_daily_dose_mg") or 0),
+                weight_kg=tool_input.get("weight_kg"),
+            )
+        legacy_in = {k: v for k, v in tool_input.items() if k in params or not params}
+        return fn(**legacy_in)
+
+    if tool_name == "query_openfda":
+        if hasattr(p4, "query_openfda_label"):
+            mentions_l = [m for m in (tool_input.get("mentions") or []) if m]
+            drugs_l = [d for d in (tool_input.get("drugs") or []) if d]
+            drug_name = mentions_l[0] if mentions_l else (drugs_l[0].split("_", 2)[-1] if drugs_l else "")
+            return p4.query_openfda_label(drug_name=str(drug_name))
+        if hasattr(p4, "query_openfda"):
+            return p4.query_openfda(**tool_input)
+
+    if hasattr(p4, "run_tool"):
+        return p4.run_tool(tool_name, tool_input)
+    raise AttributeError(f"Fonction {tool_name} absente de tools_clinical.py")
 
 
 def detect_and_run_clinical_tools(
@@ -377,24 +611,33 @@ def detect_and_run_clinical_tools(
             continue
 
         try:
-            if hasattr(p4, "run_tool"):
-                raw_out = p4.run_tool(tool_name, tool_input)
-            elif hasattr(p4, tool_name):
-                fn = getattr(p4, tool_name)
-                raw_out = fn(**tool_input) if isinstance(tool_input, dict) else fn(tool_input)
-            else:
-                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                tools_used.append({
-                    "tool_name": tool_name,
-                    "input": tool_input,
-                    "output": {"status": "module_unavailable", "detail": f"Fonction {tool_name} absente de tools_clinical.py"},
-                    "status": "unavailable",
-                    "latency_ms": latency_ms,
-                })
-                continue
-
+            raw_out = _call_p4_tool(p4, tool_name, tool_input)
             latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             if isinstance(raw_out, dict):
+                if {"tool_name", "input", "output", "status", "latency_ms"}.issubset(raw_out.keys()):
+                    out_payload = dict(raw_out.get("output") or {})
+                    raw_st = str(raw_out.get("status") or "ok")
+                    prov = str(out_payload.get("provenance") or "").lower()
+                    # Never present a cached response as live; flag offline network misses explicitly.
+                    if prov == "cache":
+                        st = "cache"
+                    elif prov == "live" and raw_st in ("PASS", "ok"):
+                        st = "live"
+                    elif prov == "indisponible" and raw_st == "error":
+                        st = "offline_fallback"
+                        out_payload.setdefault("fallback", "local_corpus_only")
+                    elif raw_st == "PASS":
+                        st = "ok"
+                    else:
+                        st = raw_st
+                    tools_used.append({
+                        "tool_name": str(raw_out.get("tool_name") or tool_name),
+                        "input": raw_out.get("input"),
+                        "output": out_payload,
+                        "status": st,
+                        "latency_ms": float(raw_out.get("latency_ms") if raw_out.get("latency_ms") is not None else latency_ms),
+                    })
+                    continue
                 st = str(raw_out.get("status") or ("cache" if raw_out.get("from_cache") else "ok"))
                 out_payload = raw_out
             else:
@@ -405,6 +648,15 @@ def detect_and_run_clinical_tools(
                 "input": tool_input,
                 "output": out_payload,
                 "status": st,
+                "latency_ms": latency_ms,
+            })
+        except AttributeError as exc:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": {"status": "module_unavailable", "detail": str(exc)},
+                "status": "unavailable",
                 "latency_ms": latency_ms,
             })
         except (TimeoutError, ConnectionError, OSError) as exc:
@@ -431,6 +683,7 @@ def detect_and_run_clinical_tools(
 
 _P3_STATUS_MAP = {
     "success": "success",
+    "pass": "success",
     "failed": "failed",
     "skipped": "skipped",
     "fallback": "fallback",

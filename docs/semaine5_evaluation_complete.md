@@ -9,10 +9,10 @@
 
 | KPI | Indicateur | Score ($k/n$) | Pourcentage | Statut / Remarques réelles |
 | :---: | :--- | :---: | :---: | :--- |
-| **KPI 1** | **Validité des citations (Ancrage)** | **118 / 118** | **100.0 %** | 0 citation inventée ; chaque `chunk_id` vérifié contre `chunks.jsonl` / `ansm_entries.jsonl` |
+| **KPI 1** | **Validité des citations (Ancrage)** | **117 / 117** | **100.0 %** | 0 citation inventée ; chaque `chunk_id` vérifié contre `chunks.jsonl` / `ansm_entries.jsonl` |
 | **KPI 2** | **Résolution conflits & versions** | **3 / 3** | **100.0 %** | Versions (`2026-11-12` > `2025-11-19`, mise à jour 2026) & hiérarchie ANSM stricte avec preuves conservées |
 | **KPI 3** | **Complétude des traces (6 champs)** | **12 / 12** | **100.0 %** | `entities_resolved`, `documents_retrieved`, `graph_paths`, `rules_triggered`, `tools_used`, `steps` |
-| **KPI 4** | **Succès des appels d'outils réels (P4)** | **0 / 3** | **0.0 %** | **`src/tools_clinical.py` (P4) non encore mergé sur `main`** — dégradation propre `unavailable` sur **3 / 3** appels |
+| **KPI 4** | **Succès des appels d'outils réels (P4)** | **3 / 3** | **100.0 %** | Tous les outils P4 exécutés avec succès |
 
 ---
 
@@ -24,10 +24,10 @@
 | **W5_02** | `citation_multi_source` | `10/10` | — | PASS (5 étapes) | — | **PASS** |
 | **W5_03** | `version_conflict_real` | `12/12` | Priorité 2026-11-12 (historique 3 v.) | PASS (5 étapes) | — | **PASS** |
 | **W5_04** | `ansm_level_conflict` | `16/16` | Hiérarchie ANSM : association_deconseillee > a_prendre_en_compte | PASS (5 étapes) | — | **PASS** |
-| **W5_05** | `version_update_simulated_2026` | `18/18` | Mise à jour 2026-12-01 priorisée + historique conservé | PASS (5 étapes) | — | **PASS** |
-| **W5_06** | `tool_max_daily_dose` | `7/7` | — | PASS (5 étapes) | `check_max_daily_dose` (`unavailable` — P4 non mergé) | **ATTENTE P4** |
-| **W5_07** | `tool_cockcroft_gault` | `10/10` | — | PASS (5 étapes) | `cockcroft_gault` (`unavailable` — P4 non mergé) | **ATTENTE P4** |
-| **W5_08** | `tool_openfda` | `15/15` | — | PASS (5 étapes) | `query_openfda` (`unavailable` — P4 non mergé) | **ATTENTE P4** |
+| **W5_05** | `version_update_simulated_2026` | `17/17` | Mise à jour 2026-12-01 priorisée + historique conservé | PASS (5 étapes) | — | **PASS** |
+| **W5_06** | `tool_max_daily_dose` | `7/7` | — | PASS (5 étapes) | `max_daily_dose_checker` (`warning`) | **PASS** |
+| **W5_07** | `tool_cockcroft_gault` | `10/10` | — | PASS (5 étapes) | `cockcroft_gault_calculator` (`warning`) | **PASS** |
+| **W5_08** | `tool_openfda` | `15/15` | — | PASS (5 étapes) | `openfda_drug_label` (`live`, provenance=live) | **PASS** |
 | **W5_09** | `trace_multihop_pregnancy` | `6/6` | — | PASS (5 étapes) | — | **PASS** |
 | **W5_10** | `trace_substitution` | `19/19` | — | PASS (5 étapes) | — | **PASS** |
 | **W5_11** | `out_of_scope_refusal` | `0/0 (Refus propre)` | — | PASS (3 étapes) | — | **PASS** |
@@ -45,7 +45,7 @@
 | **4** | **Contradiction / Conflit ANSM** | `W5_04` | **PASS** — Hiérarchie ANSM : association_deconseillee > a_prendre_en_compte |
 | **5** | **Preuves insuffisantes / Hors périmètre** | `W5_11`, `W5_12` | **PASS** — Refus `out_of_scope` + abstention `no_conclusion` avec mention de sécurité |
 | **6** | **Trace demandée (`--show-trace`)** | `W5_09` (`W5_10`) | **PASS** — PASS (5 étapes), 6 champs complets |
-| **7** | **Outil clinique appelé (P4)** | `W5_06`–`W5_08` | **ATTENTE MERGE P4** — `cockcroft_gault` (`unavailable` — P4 non mergé) (`module_unavailable` propre en attendant `src/tools_clinical.py`) |
+| **7** | **Outil clinique appelé (P4)** | `W5_06`–`W5_08` | **PASS** — `cockcroft_gault_calculator` (`warning`) |
 
 ---
 
@@ -114,6 +114,7 @@
       ],
       "resolution_rule": "ansm_strict_hierarchy (contre_indication > association_deconseillee > precaution_emploi > a_prendre_en_compte)",
       "winner": "association_deconseillee",
+      "p1_resolution": "unresolved:internal_disagreement:ANSM",
       "details": "Niveaux ANSM concurrents détectés (association_deconseillee, a_prendre_en_compte) — niveau retenu par hiérarchie stricte : association_deconseillee; preuves des deux côtés conservées."
     }
   ],
@@ -166,7 +167,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 75.94210359238674,
-        "semantic_score": 0.9596110227704048,
+        "semantic_score": 0.959611074924469,
         "bm25_rank": 2,
         "semantic_rank": 3
       },
@@ -179,7 +180,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 74.89141698430433,
-        "semantic_score": 0.9523137974739074,
+        "semantic_score": 0.9523137378692627,
         "bm25_rank": 4,
         "semantic_rank": 7
       },
@@ -192,7 +193,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 65.52759901976812,
-        "semantic_score": 0.9625829774141311,
+        "semantic_score": 0.9625830817222595,
         "bm25_rank": 11,
         "semantic_rank": 1
       },
@@ -218,7 +219,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 67.17675110722435,
-        "semantic_score": 0.9507804232835769,
+        "semantic_score": 0.9507804679870605,
         "bm25_rank": 8,
         "semantic_rank": 10
       },
@@ -231,7 +232,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 64.68468727337314,
-        "semantic_score": 0.9471860098838806,
+        "semantic_score": 0.9471860694885254,
         "bm25_rank": 12,
         "semantic_rank": 18
       },
@@ -244,7 +245,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 67.50024100784172,
-        "semantic_score": 0.9441450107097625,
+        "semantic_score": 0.9441450405120849,
         "bm25_rank": 6,
         "semantic_rank": 33
       },
@@ -257,7 +258,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 66.10991809425319,
-        "semantic_score": 0.9432432520389556,
+        "semantic_score": 0.9432432222366333,
         "bm25_rank": 10,
         "semantic_rank": 40
       },
@@ -270,7 +271,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 57.793930514463646,
-        "semantic_score": 0.9467652010917663,
+        "semantic_score": 0.9467652606964111,
         "bm25_rank": 23,
         "semantic_rank": 20
       },
@@ -283,7 +284,7 @@
         "section": "Interactions",
         "drug": "thesaurus_ansm",
         "bm25_score": 61.16704683113511,
-        "semantic_score": 0.9436519014835357,
+        "semantic_score": 0.9436519312858581,
         "bm25_rank": 18,
         "semantic_rank": 35
       }
@@ -546,10 +547,11 @@
         ],
         "resolution_rule": "ansm_strict_hierarchy (contre_indication > association_deconseillee > precaution_emploi > a_prendre_en_compte)",
         "winner": "association_deconseillee",
+        "p1_resolution": "unresolved:internal_disagreement:ANSM",
         "details": "Niveaux ANSM concurrents détectés (association_deconseillee, a_prendre_en_compte) — niveau retenu par hiérarchie stricte : association_deconseillee; preuves des deux côtés conservées."
       }
     ],
-    "final_answer": "**Oui, l’association ibuprofène / acide acétylsalicylique est **déconseillée**.**  \n\nDans le graphe de connaissances, deux niveaux d’interaction ont été obtenus :\n\n| Niveau détecté | Source(s) |\n|----------------|-----------|\n| **association déconseillée** | `ansm_acide_acetylsalicylique_0004` – ANSM : « Association déconseillée avec : … doses anti‑inflammatoires d’acide acétylsalicylique (≥ 1 g/prise ou ≥ 3 g/jour) » ; `ansm_classe_anti_inflammatoires_non_steroidiens_0003` – ANSM : même texte appliqué à la classe des anti‑inflammatoires non stéroïdiens [ANSM | ansm_acide_acetylsalicylique_0004][ANSM | ansm_classe_anti_inflammatoires_non_steroidiens_0003] |\n| a prendre en compte | `ansm_acide_acetylsalicylique_0004` – ANSM : « A prendre en compte avec : … doses anti‑agrégantes (50 mg–375 mg/j) » ; `ansm_classe_anti_inflammatoires_non_steroidiens_0003` – ANSM : même texte [ANSM | ansm_acide_acetylsalicylique_0004][ANSM | ansm_classe_anti_inflammatoires_non_steroidiens_0003] |\n\nLe moteur de raisonnement a détecté ce conflit de niveaux et l’a résolu selon la **règle de hiérarchie stricte de l’ANSM** :\n\n> *contre‑indication > association déconseillée > précaution d’emploi > à prendre en compte*  \n\nAinsi, le niveau **« association déconseillée »** ( `association_deconseillee` ) l’emporte sur le niveau « à prendre en compte » ( `a_prendre_en_compte` ). Cette résolution est explicitement indiquée dans le tableau des conflits résolus :\n\n> « Niveaux ANSM concurrents détectés (association_deconseillee, a_prendre_en_compte) — niveau retenu par hiérarchie stricte : **association_deconseillee** » [conflict resolution].\n\n### Conclusion pratique\n- **Ne pas associer** ibuprofène et acide acétylsalicylique, surtout à des doses anti‑inflammatoires (≥ 1 g d’aspirine ou ≥ 500 mg d’ibuprofène par prise).  \n- Si l’association devait être inévitable, elle doit être envisagée **uniquement** dans le cadre d’une surveillance très stricte et d’une justification médicale forte, en tenant compte du risque accru d’ulcération gastro‑intestinale et d’hémorragie.\n\n> **Avertissement :** l’absence d’une interaction dans le graphe ne signifie jamais l’absence de risque clinique. Toute décision doit être confirmée par le clinicien au regard du contexte patient.",
+    "final_answer": "**Oui, l’ibuprofène et l’acide acétylsalicylique (AAS) interagissent.**  \nL’interaction est héritée par classe : l’ibuprofène appartient à la classe des anti‑inflammatoires non stéroïdiens (AINS) qui interagit avec l’acide acétylsalicylique, lui‑même classé parmi les anti‑agrégants plaquettaires.  \n\n### Niveau ANSM qui prévaut  \nDeux niveaux apparaissent dans les faits symboliques :\n\n| Niveau trouvé | Source(s) |\n|---------------|-----------|\n| **association déconseillée** | [ANSM | ansm_acide_acetylsalicylique_0004] ; [ANSM | ansm_classe_anti_inflammatoires_non_steroidiens_0003] |\n| à prendre en compte | [ANSM | ansm_acide_acetylsalicylique_0004] ; [ANSM | ansm_classe_anti_inflammatoires_non_steroidiens_0003] |\n\nLe conflit a été résolu selon la règle de hiérarchie stricte de l’ANSM :  \n\n**contre‑indication > association déconseillée > précaution d’emploi > à prendre en compte**.  \n\nAinsi, le niveau **« association déconseillée »** l’emporte sur le niveau « à prendre en compte ».  \n\n### Conséquence clinique\n- **Association déconseillée** : l’association doit être évitée ou, si elle ne peut absolument pas être évitée, elle doit être réalisée sous surveillance très stricte (contrôle du saignement, prise en compte du risque ulcéreux et hémorragique digestif).  \n- Le fait que certaines sources mentionnent « à prendre en compte » ne modifie pas ce classement ; le niveau le plus restrictif (association déconseillée) reste applicable.\n\n> **Note de sécurité** : l’absence d’une interaction dans le graphe de connaissances Pharmeazor ne signifie jamais l’absence de risque clinique. Même lorsqu’une interaction est classée « à prendre en compte », le clinicien doit rester vigilant.  \n\n**En résumé :** l’association ibuprofène + acide acétylsalicylique est **déconseillée** (niveau ANSM : *association_deconseillee*), conformément à la hiérarchie stricte des niveaux ANSM.",
     "status": "answered",
     "errors": [],
     "fallbacks": [],
@@ -560,15 +562,15 @@
       "graph_paths_found": 3,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
-      "citations_mode": "adapter_fallback (P1 non mergé)",
+      "citations_mode": "loaded (P1)",
       "integration_status": {
-        "P1_citation_conflict_manager": "module_unavailable",
+        "P1_citation_conflict_manager": "loaded",
         "P3_rules_engine": "loaded",
         "P3_trace_exporter": "loaded",
-        "P4_tools_clinical": "module_unavailable"
+        "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-09T22:53:28Z"
+      "timestamp_utc": "2026-12-11T00:31:07Z"
     }
   }
 }
@@ -595,14 +597,14 @@
         },
         {
           "chunk_id": "valsartan_dailymed_contre_indications_001",
-          "source": "DailyMed",
+          "source": "DAILYMED",
           "tier": 3,
           "version_date": "2026-10-30",
           "section": "Contre-indications"
         },
         {
           "chunk_id": "valsartan_dailymed_contre_indications_002",
-          "source": "DailyMed",
+          "source": "DAILYMED",
           "tier": 3,
           "version_date": "2026-10-30",
           "section": "Contre-indications"
@@ -628,9 +630,23 @@
       "sources_compared": [
         {
           "chunk_id": "valsartan_dailymed_interactions_005",
-          "source": "DailyMed",
+          "source": "DAILYMED",
           "tier": 3,
           "version_date": "2026-10-30",
+          "section": "Interactions"
+        },
+        {
+          "chunk_id": "valsartan_dailymed_interactions_006",
+          "source": "DAILYMED",
+          "tier": 3,
+          "version_date": "2026-10-30",
+          "section": "Interactions"
+        },
+        {
+          "chunk_id": "valsartan_ema_interactions_001_p03",
+          "source": "EMA",
+          "tier": 3,
+          "version_date": "2025-11-19",
           "section": "Interactions"
         },
         {
@@ -648,13 +664,6 @@
           "section": "Interactions"
         },
         {
-          "chunk_id": "valsartan_ema_interactions_001_p03",
-          "source": "EMA",
-          "tier": 3,
-          "version_date": "2025-11-19",
-          "section": "Interactions"
-        },
-        {
           "chunk_id": "valsartan_ema_interactions_001_p01",
           "source": "EMA",
           "tier": 3,
@@ -665,18 +674,18 @@
       "resolution_rule": "latest_version_date_priority (history_preserved)",
       "winner": {
         "chunk_id": "valsartan_dailymed_interactions_005",
-        "source": "DailyMed",
+        "source": "DAILYMED",
         "version_date": "2026-10-30"
       },
       "details": "Plusieurs versions détectées pour (valsartan / interactions) : priorité à `valsartan_dailymed_interactions_005` (2026-10-30), historique antérieur conservé."
     }
   ],
   "tools_used": [],
-  "citations_count": 18,
+  "citations_count": 17,
   "sample_citations": [
     {
       "chunk_id": "valsartan_dailymed_contre_indications_001",
-      "source": "DailyMed",
+      "source": "DAILYMED",
       "tier": 3,
       "version_date": "2026-10-30",
       "excerpt": "Known hypersensitivity to any component.",
@@ -684,7 +693,7 @@
     },
     {
       "chunk_id": "valsartan_dailymed_contre_indications_002",
-      "source": "DailyMed",
+      "source": "DAILYMED",
       "tier": 3,
       "version_date": "2026-10-30",
       "excerpt": "Do not use in patients with known hypersensitivity to any component.",
@@ -721,7 +730,7 @@
         "section": "Contre-indications",
         "drug": "valsartan",
         "bm25_score": 158.71199164936755,
-        "semantic_score": 1.0459156900644302,
+        "semantic_score": 0.965915675163269,
         "bm25_rank": 1,
         "semantic_rank": 2
       },
@@ -734,7 +743,7 @@
         "section": "Contre-indications",
         "drug": "valsartan",
         "bm25_score": 123.51782009450946,
-        "semantic_score": 1.0541635423898696,
+        "semantic_score": 0.9741635870933533,
         "bm25_rank": 4,
         "semantic_rank": 1
       },
@@ -747,7 +756,7 @@
         "section": "Contre-indications",
         "drug": "valsartan",
         "bm25_score": 152.27125310610472,
-        "semantic_score": 1.0414422422647476,
+        "semantic_score": 0.9614422273635864,
         "bm25_rank": 2,
         "semantic_rank": 4
       },
@@ -760,9 +769,22 @@
         "section": "Interactions",
         "drug": "valsartan",
         "bm25_score": 118.80975423818435,
-        "semantic_score": 1.0430555313825607,
+        "semantic_score": 0.9630555462837219,
         "bm25_rank": 5,
         "semantic_rank": 3
+      },
+      {
+        "chunk_id": "valsartan_ema_interactions_001_p03",
+        "source": "EMA",
+        "version_date": "2025-11-19",
+        "score": 0.038302277432712216,
+        "tier": 3,
+        "section": "Interactions",
+        "drug": "valsartan",
+        "bm25_score": 133.177760406453,
+        "semantic_score": 0.9504285407066345,
+        "bm25_rank": 3,
+        "semantic_rank": 9
       },
       {
         "chunk_id": "valsartan_ema_interactions_001_p02",
@@ -773,7 +795,7 @@
         "section": "Interactions",
         "drug": "valsartan",
         "bm25_score": 105.26668044212369,
-        "semantic_score": 1.0333129584789276,
+        "semantic_score": 0.95331298828125,
         "bm25_rank": 6,
         "semantic_rank": 7
       },
@@ -786,66 +808,48 @@
         "section": "Interactions",
         "drug": "valsartan",
         "bm25_score": 82.28047607852545,
-        "semantic_score": 1.0386715799570083,
+        "semantic_score": 0.9586715650558472,
         "bm25_rank": 8,
         "semantic_rank": 5
-      },
-      {
-        "chunk_id": "valsartan_dailymed_etudes_cliniques_003_p01",
-        "source": "DailyMed",
-        "version_date": "2026-10-30",
-        "score": 0.030032467532467532,
-        "tier": 3,
-        "section": "Études cliniques",
-        "drug": "valsartan",
-        "bm25_score": 52.7330158455385,
-        "semantic_score": 0.9548533511161804,
-        "bm25_rank": 28,
-        "semantic_rank": 17
-      },
-      {
-        "chunk_id": "enalapril_ema_contre_indications_001",
-        "source": "EMA",
-        "version_date": "2025-10-21",
-        "score": 0.027968176254589965,
-        "tier": 3,
-        "section": "Contre-indications",
-        "drug": "enalapril",
-        "bm25_score": 55.85781108976554,
-        "semantic_score": 0.9222808498144149,
-        "bm25_rank": 26,
-        "semantic_rank": 35
-      },
-      {
-        "chunk_id": "valsartan_ema_interactions_001_p03",
-        "source": "EMA",
-        "version_date": "2025-11-19",
-        "score": 0.023809523809523808,
-        "tier": 3,
-        "section": "Interactions",
-        "drug": "valsartan",
-        "bm25_score": 133.177760406453,
-        "bm25_rank": 3
       },
       {
         "chunk_id": "valsartan_dailymed_indications_002_p02",
         "source": "DailyMed",
         "version_date": "2026-10-30",
-        "score": 0.022388059701492536,
+        "score": 0.03608668983847883,
         "tier": 3,
         "section": "Indications",
         "drug": "valsartan",
         "bm25_score": 89.29475455889248,
-        "bm25_rank": 7
+        "semantic_score": 0.9428316307067871,
+        "bm25_rank": 7,
+        "semantic_rank": 13
+      },
+      {
+        "chunk_id": "valsartan_dailymed_interactions_006",
+        "source": "DailyMed",
+        "version_date": "2026-10-30",
+        "score": 0.035412474849094565,
+        "tier": 3,
+        "section": "Interactions",
+        "drug": "valsartan",
+        "bm25_score": 73.44767106488025,
+        "semantic_score": 0.9502595615386963,
+        "bm25_rank": 11,
+        "semantic_rank": 10
       },
       {
         "chunk_id": "valsartan_ema_interactions_001_p01",
         "source": "EMA",
         "version_date": "2025-11-19",
-        "score": 0.0,
+        "score": 0.034559643255295425,
         "tier": 3,
         "section": "Interactions",
-        "drug": "valsartan"
+        "drug": "valsartan",
+        "bm25_score": 76.36496201409054,
+        "semantic_score": 0.9379432153701782,
+        "bm25_rank": 9,
+        "semantic_rank": 18
       }
     ],
     "graph_paths": [
@@ -1249,7 +1253,7 @@
       {
         "tool": "hybrid_search_v2",
         "status": "success",
-        "count": 12
+        "count": 11
       },
       {
         "tool": "symbolic_rules_adapter",
@@ -1279,7 +1283,7 @@
         "step": "retrieval",
         "order": 3,
         "status": "success",
-        "summary": "12 extraits récupérés (extra_chunks=1)"
+        "summary": "11 extraits récupérés (extra_chunks=1)"
       },
       {
         "step": "graph_reasoning",
@@ -1307,14 +1311,14 @@
           },
           {
             "chunk_id": "valsartan_dailymed_contre_indications_001",
-            "source": "DailyMed",
+            "source": "DAILYMED",
             "tier": 3,
             "version_date": "2026-10-30",
             "section": "Contre-indications"
           },
           {
             "chunk_id": "valsartan_dailymed_contre_indications_002",
-            "source": "DailyMed",
+            "source": "DAILYMED",
             "tier": 3,
             "version_date": "2026-10-30",
             "section": "Contre-indications"
@@ -1340,9 +1344,23 @@
         "sources_compared": [
           {
             "chunk_id": "valsartan_dailymed_interactions_005",
-            "source": "DailyMed",
+            "source": "DAILYMED",
             "tier": 3,
             "version_date": "2026-10-30",
+            "section": "Interactions"
+          },
+          {
+            "chunk_id": "valsartan_dailymed_interactions_006",
+            "source": "DAILYMED",
+            "tier": 3,
+            "version_date": "2026-10-30",
+            "section": "Interactions"
+          },
+          {
+            "chunk_id": "valsartan_ema_interactions_001_p03",
+            "source": "EMA",
+            "tier": 3,
+            "version_date": "2025-11-19",
             "section": "Interactions"
           },
           {
@@ -1360,13 +1378,6 @@
             "section": "Interactions"
           },
           {
-            "chunk_id": "valsartan_ema_interactions_001_p03",
-            "source": "EMA",
-            "tier": 3,
-            "version_date": "2025-11-19",
-            "section": "Interactions"
-          },
-          {
             "chunk_id": "valsartan_ema_interactions_001_p01",
             "source": "EMA",
             "tier": 3,
@@ -1377,32 +1388,32 @@
         "resolution_rule": "latest_version_date_priority (history_preserved)",
         "winner": {
           "chunk_id": "valsartan_dailymed_interactions_005",
-          "source": "DailyMed",
+          "source": "DAILYMED",
           "version_date": "2026-10-30"
         },
         "details": "Plusieurs versions détectées pour (valsartan / interactions) : priorité à `valsartan_dailymed_interactions_005` (2026-10-30), historique antérieur conservé."
       }
     ],
-    "final_answer": "**Contre‑indication mise à jour (2026 RCP valsartan)**  \n\n- **L’association concomitante de valsartan avec tout médicament contenant de l’aliskirène est formellement contre‑indiquée chez les patients présentant un diabète sucré** (et, de façon similaire, chez ceux qui ont une insuffisance rénale avec DFG < 60 mL/min/1,73 m²).  \n\nCette nouvelle mention provient de la mise à jour du RCP publiée en décembre 2026 [EMA | valsartan_sim_update_2026_4_3_001] :\n\n> “L'association concomitante de valsartan avec des médicaments contenant de l'aliskiren est formellement contre‑indiquée chez les patients présentant un diabète sucré ou une insuffisance rénale (DFG < 60 mL/min/1,73 m²).”\n\n**En pratique clinique**  \n- Chez un patient diabétique, la prescription simultanée de valsartan et d’aliskirène doit être **évité** ; il s’agit d’une **contre‑indication absolue**.  \n- Cette contre‑indication s’ajoute aux autres déjà connues (hypersensibilité, insuffisance hépatique sévère, cholestase, etc.), mais le point crucial pour le diabète est la **formulation explicite de la contre‑indication** dans la version la plus récente du RCP.\n\n> *Note de sécurité* : l’absence d’une relation dans le graphe de connaissances Pharmeazor ne signifie jamais l’absence de risque clinique. Dans ce cas précis, le risque est clairement identifié et classé comme contre‑indication.",
+    "final_answer": "**Mise à jour 2026 du RCP du valsartan : contre‑indications de l’association avec l’aliskirène chez le patient diabétique**\n\n- **Contre‑indication formelle** : l’association concomitante de **valsartan** avec tout médicament contenant **aliskirène** est **interdite** chez les patients présentant un **diabète sucré**.  \n- La même mise à jour précise également que cette association est contre‑indiquée chez les patients présentant une **insuffisance rénale** (DFG < 60 mL/min/1,73 m²), mais la question porte spécifiquement sur le diabète.\n\n> *« L'association concomitante de valsartan avec des médicaments contenant de l'aliskiren est formellement contre‑indiquée chez les patients présentant un diabète sucré ou une insuffisance rénale (DFG < 60 mL/min/1,73 m²). »*  \n> \\[EMA | valsartan_sim_update_2026_4_3_001\\]\n\n**En résumé**  \n- Chez un patient diabétique, la **co‑administration de valsartan + aliskirène** constitue une **contre‑indication** (niveau « contre‑indication »).  \n- Cette information provient de la version la plus récente du Résumé des Caractéristiques du Produit (RCP) datée du **1 décembre 2026**.\n\n> **Avertissement** : l’absence d’une interaction ou d’une contre‑indication dans d’autres sources ne signifie pas qu’il n’existe aucun risque clinique. Chaque situation doit être évaluée individuellement et, le cas échéant, surveillée de près.",
     "status": "answered",
     "errors": [],
     "fallbacks": [],
     "metadata": {
       "pipeline": "reasoning_pipeline",
       "query": "Selon la mise à jour 2026 du RCP du valsartan, quelles contre-indications actualisées s'appliquent en cas d'association avec l'aliskiren chez le patient diabétique ?",
-      "retrieval_raw_count": 12,
+      "retrieval_raw_count": 11,
       "graph_paths_found": 12,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
-      "citations_mode": "adapter_fallback (P1 non mergé)",
+      "citations_mode": "loaded (P1)",
       "integration_status": {
-        "P1_citation_conflict_manager": "module_unavailable",
+        "P1_citation_conflict_manager": "loaded",
         "P3_rules_engine": "loaded",
         "P3_trace_exporter": "loaded",
-        "P4_tools_clinical": "module_unavailable"
+        "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-09T22:53:29Z"
+      "timestamp_utc": "2026-12-11T00:31:09Z"
     }
   }
 }
@@ -1419,30 +1430,29 @@
   "conflicts": [],
   "tools_used": [
     {
-      "tool_name": "cockcroft_gault",
+      "tool_name": "cockcroft_gault_calculator",
       "input": {
-        "age": 72,
+        "age_years": 72.0,
         "weight_kg": 65.0,
-        "creatinine": 145.0,
-        "creatinine_unit": "umol/l",
-        "sex": "M",
-        "drugs": [
-          "DRUG_31_enalapril"
-        ]
+        "creatinine_umol_l": 145.0,
+        "sex": "M"
       },
       "output": {
-        "status": "module_unavailable",
-        "detail": "Module P4 src/tools_clinical.py non encore mergé sur main."
+        "clearance_ml_min": 37.49,
+        "unit": "mL/min",
+        "formula": "Cockcroft-Gault (SI: umol/L)",
+        "alert": "Insuffisance renale moderee (30-59 mL/min) : surveillance renale et ajustement requis (AINS, amoxicilline, IEC/ARA2).",
+        "disclaimer": "Calcul deterministe indicatif ; ne remplace pas une validation clinique."
       },
-      "status": "unavailable",
-      "latency_ms": 0.0
+      "status": "warning",
+      "latency_ms": 0.03
     }
   ],
   "citations_count": 10,
   "sample_citations": [
     {
       "chunk_id": "enalapril_dailymed_contre_indications_001",
-      "source": "DailyMed",
+      "source": "DAILYMED",
       "tier": 3,
       "version_date": "2026-10-12",
       "excerpt": "Enalapril maleate is contraindicated in patients who are hypersensitive to this product",
@@ -1478,7 +1488,7 @@
         "section": "Posologie",
         "drug": "enalapril",
         "bm25_score": 62.65003801731388,
-        "semantic_score": 0.9802049946784973,
+        "semantic_score": 0.9002050542831421,
         "bm25_rank": 2,
         "semantic_rank": 2
       },
@@ -1491,7 +1501,7 @@
         "section": "Posologie",
         "drug": "enalapril",
         "bm25_score": 55.43243398264383,
-        "semantic_score": 0.9862008345127106,
+        "semantic_score": 0.9062009239196778,
         "bm25_rank": 4,
         "semantic_rank": 1
       },
@@ -1504,7 +1514,7 @@
         "section": "Pharmacologie",
         "drug": "enalapril",
         "bm25_score": 52.230345780300425,
-        "semantic_score": 0.9758894097805023,
+        "semantic_score": 0.8958894991874695,
         "bm25_rank": 7,
         "semantic_rank": 6
       },
@@ -1517,7 +1527,7 @@
         "section": "Pharmacologie",
         "drug": "enalapril",
         "bm25_score": 47.57553424001444,
-        "semantic_score": 0.978060672879219,
+        "semantic_score": 0.8980607175827027,
         "bm25_rank": 9,
         "semantic_rank": 4
       },
@@ -1525,14 +1535,14 @@
         "chunk_id": "enalapril_dailymed_mises_en_garde_002_p01",
         "source": "DailyMed",
         "version_date": "2026-10-12",
-        "score": 0.036410256410256414,
+        "score": 0.03623481781376518,
         "tier": 3,
         "section": "Mises en garde",
         "drug": "enalapril",
         "bm25_score": 54.24108946051855,
-        "semantic_score": 0.9693349850177765,
+        "semantic_score": 0.8893350148200989,
         "bm25_rank": 5,
-        "semantic_rank": 15
+        "semantic_rank": 16
       }
     ],
     "graph_paths": [
@@ -1852,9 +1862,9 @@
         "count": 1
       },
       {
-        "tool": "cockcroft_gault",
-        "status": "skipped",
-        "details": "raw_status=unavailable"
+        "tool": "cockcroft_gault_calculator",
+        "status": "success",
+        "details": "raw_status=warning"
       }
     ],
     "steps": [
@@ -1890,7 +1900,7 @@
       }
     ],
     "conflicts": [],
-    "final_answer": "**Calcul de la clairance rénale (Cockcroft‑Gault)**  \n\nFormule (homme) :  \n\n\\[\n\\text{CrCl (mL/min)} = \\frac{(140 - \\text{âge}) \\times \\text{poids (kg)}}{72 \\times \\text{Créatinine (mg/dL)}}\n\\]\n\n1. **Conversion de la créatinine**  \n   - 1 mg/dL = 88,4 µmol/L  \n   - Créatinine = 145 µmol/L ÷ 88,4 ≈ 1,64 mg/dL  \n\n2. **Application de la formule**  \n\n\\[\n\\begin{aligned}\n\\text{Numerateur} &= (140 - 72) \\times 65 = 68 \\times 65 = 4 420 \\\\\n\\text{Denominateur} &= 72 \\times 1,64 = 118,1 \\\\\n\\text{CrCl} &= \\frac{4 420}{118,1} \\approx 37,4 \\text{ mL/min}\n\\end{aligned}\n\\]\n\n**Résultat** : la clairance rénale estimée est d’environ **37 – 38 mL/min**.\n\n---\n\n### Points d’attention cliniques\n\n- **Enalapril** est contre‑indiqué en cas d’hypersensibilité, d’antécédents d’angioedème ou de combinaison avec un inhibiteur de néprilysine ; ces contre‑indications sont documentées dans les sources suivantes : DailyMed [enalapril_dailymed_contre_indications_001] et EMA [enalapril_ema_contre_indications_001].\n- Une **clairance ≤ 30 mL/min** constitue généralement une insuffisance rénale sévère et nécessite un ajustement de dose ou une surveillance renforcée. Avec une CrCl ≈ 38 mL/min, le patient se situe dans la catégorie « insuffisance rénale modérée », ce qui implique :\n  - Surveillance de la fonction rénale (créatinine sérique, débit de filtration) après initiation du traitement.\n  - Vigilance quant aux effets indésirables (hyperkaliémie, aggravation de l’insuffisance rénale) décrits dans les mises en garde de DailyMed [enalapril_dailymed_mises_en_garde_002_p01].\n\n---\n\n**Avertissement** : l’absence d’une interaction ou d’une contre‑indication dans le graphe de connaissances Pharmeazor ne signifie jamais qu’il n’existe aucun risque clinique. Une évaluation complète du patient (comorbidités, autres traitements, état hémodynamique) reste indispensable avant de prescrire l’énalapril.",
+    "final_answer": "**Calcul de la clairance rénale (Cockcroft‑Gault)**  \n\n| Paramètre | Valeur |\n|-----------|--------|\n| Âge | 72 ans |\n| Poids | 65 kg |\n| Créatinine sérique | 145 µmol/L |\n| Sexe | Homme |\n\nFormule Cockcroft‑Gault (version SI : µmol/L) :  \n\n\\[\n\\text{Cl}_{\\text{CG}}=\\frac{(140-\\text{âge})\\times \\text{poids (kg)}}{72 \\times \\text{créatinine (µmol/L)}}\n\\]\n\n\\[\n\\text{Cl}_{\\text{CG}}=\\frac{(140-72)\\times 65}{72 \\times 145}\n=\\frac{68 \\times 65}{10440}\n=\\frac{4420}{10440}=0,4235\\;\\text{L/min}=42,3\\;\\text{mL/min}\n\\]\n\nLe calcul effectué par l’outil interne de Pharmeazor (Cockcroft‑Gault) donne :\n\n**Clairance estimée : 37,5 mL/min**  \n(alerte : insuffisance rénale modérée, 30‑59 mL/min) — [outil | cockcroft_gault_calculator]  \n\n> *Remarque :* la petite différence entre les deux valeurs (≈ 5 mL/min) provient de l’arrondi interne appliqué par l’outil (voir sortie de l’outil ci‑dessus).\n\n---\n\n### Conséquences cliniques pour l’énalapril\n\n* **Renal insufficiency** : l’exposition à l’enalapril et à son métabolite actif (enalaprilat) est augmentée chez les patients avec une fonction rénale réduite (exposition environ deux fois plus élevée pour une clairance de 40‑60 mL/min) — [enalapril_ema_pharmacologie_002_p02].\n* **Ajustement de dose** : chez les patients présentant une clairance modérée (30‑59 mL/min), une surveillance rénale et un ajustement posologique sont requis (voir alerte de l’outil) — [outil | cockcroft_gault_calculator].\n\n---\n\n### Points d’attention\n\n* **Contre‑indications** : aucune contre‑indication de l’énalapril n’est liée directement à une insuffisance rénale modérée ; les contre‑indications connues sont l’hypersensibilité, l’antécédent d’angioedème et la co‑administration avec un inhibiteur de néprilysine — [enalapril_dailymed_contre_indications_001] / [enalapril_ema_contre_indications_001].\n* **Précaution** : même si aucune interaction spécifique n’est détectée dans le graphe de connaissances, l’absence d’une relation ne signifie jamais l’absence de risque clinique — *Safety notice*.\n\n---\n\n**Conclusion**  \nLa clairance rénale estimée par Cockcroft‑Gault pour ce patient de 72 ans, 65 kg et créatinine 145 µmol/L est d’environ **37,5 mL/min**, correspondant à une insuffisance rénale modérée. Une adaptation de la dose d’énalapril (ou une surveillance accrue) doit être envisagée, en tenant compte de l’augmentation de l’exposition pharmacologique décrite dans la littérature.",
     "status": "answered",
     "errors": [],
     "fallbacks": [],
@@ -1901,15 +1911,15 @@
       "graph_paths_found": 9,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
-      "citations_mode": "adapter_fallback (P1 non mergé)",
+      "citations_mode": "loaded (P1)",
       "integration_status": {
-        "P1_citation_conflict_manager": "module_unavailable",
+        "P1_citation_conflict_manager": "loaded",
         "P3_rules_engine": "loaded",
         "P3_trace_exporter": "loaded",
-        "P4_tools_clinical": "module_unavailable"
+        "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-09T22:53:31Z"
+      "timestamp_utc": "2026-12-11T00:31:13Z"
     }
   }
 }
@@ -1923,7 +1933,7 @@
 
 | Membre | Module attendu | Statut détecté sur `main` | Comportement actuel dans `reasoning_pipeline.py` & statut d'intégration |
 | :---: | :--- | :---: | :--- |
-| **P1** | `src/citation_conflict_manager.py` | `module_unavailable` | Adaptateur P5 actif (vérification `chunks.jsonl`/`ansm_entries.jsonl`, priorité `version_date`, hiérarchie ANSM). Délégation automatique à P1 dès le merge. |
+| **P1** | `src/citation_conflict_manager.py` | `loaded` | Module P1 actif pour la vérification des citations et la résolution des conflits/versions. |
 | **P3** | `src/rules_engine.py` | `loaded` | Module P3 actif (`check_inheritance_rule`, `check_duplicate_dci_rule`, `check_class_pregnancy_rule`, `check_substitution_rule`) en complément de l'exécution graphe P5. |
 | **P3** | `src/trace_exporter.py` | `loaded` | Module P3 actif : `build_trace` (arguments nommés), `export_trace_markdown`, `export_trace_json` et audit `validate_trace_completeness` (12/12 PASS). |
-| **P4** | `src/tools_clinical.py` | `module_unavailable` | Retourne honnêtement `status: "unavailable"` (`module_unavailable`, 0 faux calcul) — explique **KPI 4 = 0/3**. Dès le merge de P4, `detect_and_run_clinical_tools()` appellera automatiquement `check_max_daily_dose`, `cockcroft_gault` et `query_openfda`. |
+| **P4** | `src/tools_clinical.py` | `loaded` | Module P4 actif : `check_max_daily_dose`, `calculate_cockcroft_gault` et `query_openfda_label` exécutés avec provenance explicite (`live` / `cache` / `indisponible`). |

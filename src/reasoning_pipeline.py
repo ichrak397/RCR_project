@@ -888,8 +888,15 @@ def _synthesize_with_llm(
         ],
         "safety_notice": SAFETY_NOTICE,
     }
+    cache_payload_ctx = {
+        **payload_ctx,
+        "tools_used": [
+            {k: v for k, v in t.items() if k != "latency_ms"} if isinstance(t, dict) else t
+            for t in (tools_used or [])
+        ],
+    }
     cache_key = hashlib.sha256(
-        json.dumps({"model": MODEL_NAME, "query": query.strip(), "ctx": payload_ctx}, sort_keys=True).encode("utf-8")
+        json.dumps({"model": MODEL_NAME, "query": query.strip(), "ctx": cache_payload_ctx}, sort_keys=True).encode("utf-8")
     ).hexdigest()
 
     cache = _load_cache() if use_cache else {}

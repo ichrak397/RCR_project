@@ -36,7 +36,13 @@ REQUIRED_TRACE_KEYS = (
     "steps",
 )
 
-REAL_TOOL_OK_STATUSES = {"live", "cache", "ok", "warning", "offline_fallback"}
+REAL_TOOL_OK_STATUSES = {"PASS", "live", "cache", "ok", "warning", "offline_fallback"}
+
+TOOL_ALIASES = {
+    "check_max_daily_dose": {"check_max_daily_dose", "max_daily_dose_checker"},
+    "cockcroft_gault": {"cockcroft_gault", "cockcroft_gault_calculator"},
+    "query_openfda": {"query_openfda", "openfda_drug_label"},
+}
 
 IGNORE_BRACKET_TOKENS = {
     "regle_heritage_classe",
@@ -50,6 +56,12 @@ IGNORE_BRACKET_TOKENS = {
     "association_deconseillee",
     "contre_indication",
     "a_prendre_en_compte",
+    "max_daily_dose_checker",
+    "cockcroft_gault_calculator",
+    "openfda_drug_label",
+    "check_max_daily_dose",
+    "cockcroft_gault",
+    "query_openfda",
 }
 
 
@@ -215,15 +227,20 @@ def _check_tool(item: dict, res: dict) -> tuple[bool | None, str]:
     if not exp_tool:
         return None, "—"
 
+    exp_names = TOOL_ALIASES.get(exp_tool, {exp_tool})
     tools = res.get("tools_used", [])
-    matched = [t for t in tools if t.get("tool_name") == exp_tool]
+    matched = [t for t in tools if t.get("tool_name") in exp_names]
     if not matched:
         return False, f"{exp_tool}: non déclenché"
 
-    st = str(matched[0].get("status") or "")
+    m0 = matched[0]
+    actual_name = m0.get("tool_name") or exp_tool
+    st = str(m0.get("status") or "")
+    prov = (m0.get("output") or {}).get("provenance") if isinstance(m0.get("output"), dict) else None
+    prov_sfx = f", provenance={prov}" if prov else ""
     if st in REAL_TOOL_OK_STATUSES:
-        return True, f"`{exp_tool}` (`{st}`)"
-    return False, f"`{exp_tool}` (`{st}` — P4 non mergé)"
+        return True, f"`{actual_name}` (`{st}`{prov_sfx})"
+    return False, f"`{actual_name}` (`{st}`{prov_sfx})"
 
 
 def run_week5_evaluation(
@@ -398,7 +415,7 @@ def _write_week5_report(summary: dict, rows: list[dict], samples: dict[str, dict
         f"| **4** | **Contradiction / Conflit ANSM** | `W5_04` | **{'PASS' if r_cf['conf_ok'] else 'FAIL'}** — {r_cf['conf_label']} |",
         f"| **5** | **Preuves insuffisantes / Hors périmètre** | `W5_11`, `W5_12` | **{'PASS' if (r_ab1['global_ok'] and r_ab2['global_ok']) else 'FAIL'}** — Refus `out_of_scope` + abstention `no_conclusion` avec mention de sécurité |",
         f"| **6** | **Trace demandée (`--show-trace`)** | `W5_09` (`W5_10`) | **{'PASS' if r_tr['tr_ok'] else 'FAIL'}** — {r_tr['tr_label']}, 6 champs complets |",
-        f"| **7** | **Outil clinique appelé (P4)** | `W5_06`–`W5_08` | **{'PASS' if k4['ok'] == k4['total'] else 'ATTENTE MERGE P4'}** — {r_tl['tool_label']} (`module_unavailable` propre en attendant `src/tools_clinical.py`) |",
+        f"| **7** | **Outil clinique appelé (P4)** | `W5_06`–`W5_08` | **{'PASS' if k4['ok'] == k4['total'] else ('PARTIEL' if p4_merged else 'ATTENTE MERGE P4')}** — {r_tl['tool_label']} |",
         "",
         "---",
         "",
@@ -448,9 +465,9 @@ def _write_week5_report(summary: dict, rows: list[dict], samples: dict[str, dict
         else "Trace à 6 champs + `--show-trace` générés par `week5_adapters.py`. Export Markdown délégué à P3 dès le merge."
     )
     p4_desc = (
-        "Module P4 actif : `check_max_daily_dose`, `cockcroft_gault` et `query_openfda` exécutés avec provenance."
+        "Module P4 actif : `check_max_daily_dose`, `calculate_cockcroft_gault` et `query_openfda_label` exécutés avec provenance explicite (`live` / `cache` / `indisponible`)."
         if integ.get("P4_tools_clinical") == "loaded"
-        else f"Retourne honnêtement `status: \"unavailable\"` (`module_unavailable`, 0 faux calcul) — explique **KPI 4 = {k4['ok']}/{k4['total']}**. Dès le merge de P4, `detect_and_run_clinical_tools()` appellera automatiquement `check_max_daily_dose`, `cockcroft_gault` et `query_openfda`."
+        else f"Retourne honnêtement `status: \"unavailable\"` (`module_unavailable`, 0 faux calcul) — explique **KPI 4 = {k4['ok']}/{k4['total']}**. Dès le merge de P4, `detect_and_run_clinical_tools()` appellera automatiquement `check_max_daily_dose`, `calculate_cockcroft_gault` et `query_openfda_label`."
     )
 
     lines.extend([

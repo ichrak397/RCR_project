@@ -1,145 +1,227 @@
-# Pharmeazor — Système Neuro-Symbolique d'Information Pharmaceutique (RCR)
+# Pharmeazor — Assistant neuro-symbolique d'information pharmaceutique
 
-Assistant d'aide à la recherche et au raisonnement clinique sur les médicaments commercialisés ou enregistrés en **Algérie** (**40 DCI**, **13 600 chunks** multi-sources avec hiérarchie de preuves `Tier 1 > 2 > 3 > 4` et traçabilité stricte des citations).
+Projet 2 du module RCR · M1-IA · Université Constantine 2 — Abdelhamid Mehri
+
+Assistant d'aide à la recherche et au raisonnement documentaire sur **40 DCI** de pratique courante (antalgiques/AINS, antibiotiques, antihypertenseurs) enregistrées ou commercialisées en **Algérie**. Il s'appuie sur **13 695 chunks** multi-sources avec hiérarchie de preuves (`Tier 1 > 2 > 3 > 4`), un graphe de connaissances, des règles symboliques et une traçabilité stricte des citations.
+
+> **Le système ne prescrit pas et ne diagnostique pas.** Il aide à retrouver et à contrôler une information ; la décision reste celle du professionnel de santé. Toute information affichée cite sa source, et « aucune interaction trouvée » n'est jamais présenté comme « sans risque ».
 
 ---
 
-## 1. Architecture du projet
+## 1. Fonctionnalités
 
-```text
-RCR_project/
-├── README.md                              # Documentation principale et accès rapide aux rapports
-├── app.py                                 # Interface Streamlit finale (5 vues, 5 modes, thème Clair/Sombre)
-├── NOTE_COUVERTURE.md                     # Couverture & traçabilité détaillée des 40 médicaments
-├── validate_triples.py                    # Validateur global des triplets du graphe
-├── baseline_llm.py                        # Script baseline Semaine 1 (LLM seul)
-│
-├── data/                                  # Corpus, index vectoriels, graphe & jeu d'évaluation
-│   ├── entities.csv                       # Catalogue officiel des 40 DCI (FR/EN, marques, ATC, classes)
-│   ├── chunks.jsonl                       # Corpus unifié et validé (13 600 chunks ANPP/MIPH/DailyMed/ANSM/EMA)
-│   ├── embeddings.npy                     # Embeddings normalisés (intfloat/multilingual-e5-small)
-│   ├── eval_reasoning_hard.json           # Benchmark difficile (12 questions : multi-sauts, pièges, abstentions)
-│   ├── eval_week5.json                    # Benchmark Semaine 5 (12 questions : citations, conflits, outils, traces)
-│   └── graph/                             # Triplets JSONL validés (ANSM, LLM, MIPH Nomenclature) & graphe exporté
-│
-├── src/                                   # Code source actif (Retrieval, Graphe, Raisonnement, Audits)
-│   ├── drug_resolver.py                   # Résolution multi-format (FR/EN/AR, marques, ATC, fautes, ambiguïtés)
-│   ├── bm25_v4.py                         # Recherche lexicale BM25Okapi avec expansion FR/EN/AR & anti-drift
-│   ├── similarity_search.py               # Recherche sémantique cosinus exacte + reranking métadonnées
-│   ├── hybrid_search_v2.py                # Fusion Hybride RRF (BM25 + Sémantique)
-│   ├── rag_pipeline.py                    # Pipeline RAG avec garde-fous déterministes pré-LLM
-│   ├── graph_engine.py                    # Moteur de graphe NetworkX (validation, déduplication, traversées 2–3 sauts)
-│   ├── ids.py                             # Générateur canonique d'identifiants (DRUG_, BRAND_, CLS_, triple_id)
-│   ├── llm_extract.py                     # Runner d'extraction LLM (openai/gpt-oss-120b, Groq) + vérification verbatim
-│   ├── reasoning_pipeline.py              # Pipeline neuro-symbolique complet (Contrat JSON Semaine 5 + --show-trace)
-│   ├── week5_adapters.py                  # Adaptateurs dynamiques P1 (citations/conflits), P3 (trace), P4 (outils)
-│   ├── evaluate_heldout.py                # Évaluation Retrieval hors réglage (10 questions) & refus hors corpus
-│   ├── evaluate_multilingual.py           # Évaluation multilingue FR / EN / AR (30 questions)
-│   ├── evaluate_name_resolution.py        # Benchmark résolution & normalisation des noms (56 cas)
-│   ├── evaluate_reasoning_ablation.py     # Ablation 3 systèmes (LLM seul vs RAG hybride vs RAG+Graphe+Règles)
-│   ├── evaluate_week5.py                  # Évaluation Semaine 5 (4 KPIs sur 12 questions)
-│   ├── verify_nomenclature_p5.py          # Audit MIPH (lot 25 % P5) & calibration sur 30 triplets aléatoires
-│   └── ...                                # Scripts d'ingestion, nettoyage, chunking & indexation (Semaines 1–3)
-│
-├── tests/                                 # Suites de tests & benchmarks CSV (89 tests PASS)
-│   ├── test_week5_integration.py          # 8 tests d'intégration Semaine 5 (contrat JSON, conflits, outils, trace)
-│   ├── test_cahier_des_charges_checklist.py # 11 tests checklist cahier des charges & format prompt
-│   ├── test_conversational_and_classes.py # 6 tests classes thérapeutiques, salutations & refus empathiques
-│   ├── test_reasoning_w4.py               # 8 tests d'intégration Semaine 4 (multi-sauts, règles, abstention, refus)
-│   ├── test_name_resolver.py              # 7 tests unitaires de résolution de noms (Semaine 3)
-│   ├── test_citations_conflicts.py        # Tests P1 (ancrage citations, versions, conflits ANSM)
-│   ├── test_tools_clinical.py             # Tests P4 (Cockcroft-Gault, dose max, OpenFDA)
-│   ├── test_trace_*.py                    # Tests P3 (complétude, cohérence, erreurs & fallbacks)
-│   ├── benchmark_heldout_10.csv           # Jeu aveugle FR -> EN (10 questions + 3 hors corpus)
-│   └── benchmark_multilingual_30.csv      # Jeu multilingue FR / EN / AR (30 questions)
-│
-└── docs/                                  # Spécifications & rapports d'évaluation consolidés (S1 → S5)
-    ├── ontology.md                        # Référence d'ontologie (types, prédicats, format de preuve)
-    ├── chunk_format.md                    # Schéma des chunks et hiérarchie Tier 1–4
-    ├── mission.md                         # Règles de sécurité clinique et périmètre
-    ├── official_coverage.md               # Couverture ANPP / MIPH générée par make_official_records.py
-    ├── terms_log.md                       # Provenance légale et conditions d'utilisation des sources
-    ├── semaine2_evaluation_couverture.md  # Rapports Semaines 1–2 (Baseline, Held-out 100%, Multilingue FR/EN/AR)
-    ├── semaine3_extraction_resolution.md  # Rapports Semaine 3 (Graphe 2 417 triples, Anti-hallucination P4, Noms 56/56)
-    ├── semaine4_raisonnement_ablation.md  # Rapports Semaine 4 (Tests neuro-symboliques & Ablation 12/12 vs 6/12 vs 3/12)
-    ├── semaine5_evaluation_complete.md    # Rapport Semaine 5 (4 KPIs, 7 tests communs, exemples JSON & état P1/P3/P4)
-    ├── semaine5_eval_outils_p4.md         # Évaluation dédiée des outils cliniques P4 (Semaine 5)
-    ├── semaine5_traces_exemples.md        # Exemples de traces P3 et schémas d'audit
-    ├── semaine5_tests_generalisation_et_stress.md # Stress-test & généralisation sur 15 questions inédites
-    └── verif_nomenclature_miph.md         # Audits croisés Nomenclature MIPH (Lot 3 P4 + Lot 4 P5 & Calibration 30/30)
+- **Collecte et provenance** : sources officielles (ANPP, nomenclature MIPH), étrangères (DailyMed, EMA, Thésaurus ANSM) et portails algériens (Pharm'Net, dzair-pharma), avec source, date de collecte, langue et niveau d'autorité.
+- **Normalisation des noms** : DCI fr/en, noms commerciaux, codes ATC, arabe, fautes de frappe, cas ambigus signalés (`src/drug_resolver.py`).
+- **Recherche** : BM25 (`bm25_v4.py`), sémantique (`similarity_search.py`, `multilingual-e5-small`) et hybride RRF (`hybrid_search_v2.py`).
+- **Graphe de connaissances** NetworkX : traversées de 2 à 3 sauts, niveau ANSM toujours conservé.
+- **Règles symboliques** : héritage de classe, doublon de DCI, classe/grossesse, substitution.
+- **Réponses avec preuves** : citations vérifiées (`chunk_id`), gestion des versions et des conflits entre sources, refus hors périmètre, abstention quand les sources ne suffisent pas.
+- **Outils cliniques** : Cockcroft–Gault, vérificateur de dose quotidienne maximale, OpenFDA Drug Label.
+- **Trace explicable** (`--show-trace`) : entités résolues, documents, chemins du graphe, règles, outils, conflits.
+- **Interface Streamlit** : 5 vues, 5 modes, thème clair/sombre, exports JSON/Markdown.
+
+---
+
+## 2. Installation
+
+Prérequis : Python 3.13 (version utilisée pendant le développement) et Git.
+
+```bash
+git clone <URL_DU_DEPOT>
+cd RCR_project
+
+python -m venv venv
+# Windows : venv\Scripts\activate      Linux/macOS : source venv/bin/activate
+
+pip install -r requirements.txt
 ```
 
+### Configuration de la clé API
+
+Le modèle génératif commun est `openai/gpt-oss-120b`, via l'API Groq (plan gratuit). Chaque personne utilise sa propre clé.
+
+```bash
+cp .env.example .env        # Windows : copy .env.example .env
+# puis renseigner GROQ_API_KEY dans .env
+```
+
+Le fichier `.env` n'est jamais versionné. Le mode `--no-llm` et les évaluations déterministes fonctionnent sans clé.
+
+### Reconstruction de l'index vectoriel
+
+La base `data/chroma_db/` n'est pas versionnée : elle doit être reconstruite après le clone. Les embeddings (`data/embeddings.npy`, `data/embeddings_ids.json`) doivent contenir autant de lignes que `data/chunks.jsonl` (13 695).
+
+```bash
+# 1) Embeddings (seulement si le nombre de lignes diffère de chunks.jsonl ; cache incrémental)
+python src/generate_embeddings.py
+
+# 2) Index ChromaDB (collection pharmeazor_chunks)
+python src/vector_db.py
+```
+
+Si `vector_db.py` signale `Size mismatch`, relancer l'étape 1.
+
 ---
 
-## 2. Table des matières des rapports (Évaluations & Preuves)
+## 3. Utilisation
 
-| Thème / Semaine | Rapport consolidé | Résultats clés |
-| :--- | :--- | :--- |
-| **Ontologie & Architecture** | [`docs/ontology.md`](docs/ontology.md) · [`docs/chunk_format.md`](docs/chunk_format.md) | 8 prédicats, preuves obligatoires (`chunk_id`, `citation`), conservation du niveau ANSM |
-| **Couverture du corpus** | [`NOTE_COUVERTURE.md`](NOTE_COUVERTURE.md) · [`docs/official_coverage.md`](docs/official_coverage.md) | **13 600 chunks** · 40 DCI (`14` ANPP Tier 1, `25` DailyMed/EMA Tier 3, `1` MIPH seule) |
-| **Semaines 1–2 : Retrieval & Multilingue** | [`docs/semaine2_evaluation_couverture.md`](docs/semaine2_evaluation_couverture.md) | **100 % Recall@5** sur held-out (`10/10`), **100 % refus** hors corpus (`3/3` & `6/6`), **87.5 %** multilingue FR/EN/AR |
-| **Semaine 3 : Graphe & Résolution** | [`docs/semaine3_extraction_resolution.md`](docs/semaine3_extraction_resolution.md) | **2 417 triples** fusionnés (`0` rejet), **0 % hallucination** P4 (`270/284` validés), **56/56 (100 %)** résolution de noms P5 |
-| **Semaine 4 : Raisonnement & Ablation** | [`docs/semaine4_raisonnement_ablation.md`](docs/semaine4_raisonnement_ablation.md) | **12/12 (100 %)** (`RAG + Graphe + Règles`) vs **6/12 (50 %)** (`RAG hybride`) vs **3/12 (25 %)** (`LLM seul`), **0** hallucination |
-| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) · [`docs/semaine5_eval_outils_p4.md`](docs/semaine5_eval_outils_p4.md) | Citations **117/117 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **3/3 (100 %)** *(P1, P3, P4 `loaded`)* · **89/89 tests PASS** |
-| **Semaine 5 : Généralisation & Stress-Test** | [`docs/semaine5_tests_generalisation_et_stress.md`](docs/semaine5_tests_generalisation_et_stress.md) | **15 questions inédites** hors cache (`9/15` PASS stricts, `10/15` cliniquement sûrs, `6` limites documentées honnêtement) |
-| **Audit Nomenclature MIPH** | [`docs/verif_nomenclature_miph.md`](docs/verif_nomenclature_miph.md) | Lots 3 (P4) & 4 (P5) : **388/388 (100 %)** conformes · Calibration sur 30 triplets : **0 faux positif, 0 manqué (30/30)** |
+### Interface Streamlit
 
----
-
-## 3. Semaine 5 — Intégration, Contrat JSON & 4 KPIs
-
-Chaque réponse de `reason_and_answer()` respecte le contrat JSON commun (`citations`, `conflicts`, `tools_used`, `trace`) et détecte dynamiquement les modules P1 (`citation_conflict_manager.py`), P3 (`rules_engine.py`, `trace_exporter.py`) et P4 (`tools_clinical.py`).
-
-- **KPI 1 (Validité des citations) :** **117 / 117 (100.0 %)** — 0 citation inventée (vérifié via P1 `citation_conflict_manager.py`).
-- **KPI 2 (Résolution conflits & versions) :** **3 / 3 (100.0 %)** — priorité `version_date` + hiérarchie ANSM stricte.
-- **KPI 3 (Complétude des traces) :** **12 / 12 (100.0 %)** — 6 champs requis validés via P3 `trace_exporter.py`.
-- **KPI 4 (Appels d'outils réels P4) :** **3 / 3 (100.0 %)** — `max_daily_dose_checker`, `cockcroft_gault_calculator`, `openfda_drug_label` exécutés via P4 `tools_clinical.py` (`loaded`).
-
----
-
-## 4. Commandes clés
-
-### Interface utilisateur Streamlit (`app.py`)
-Interface complète à **5 vues** (`Accueil`, `Assistant`, `Comparaison`, `Évaluation`, `Sources`), **5 modes** (`LLM seul`, `BM25`, `Embeddings`, `RAG Hybride`, `Neuro-Symbolique`), bascule thème **Clair / Sombre**, affichage des métadonnées (`Version`, `Collecté`, `Tier`), graphe Graphviz et exports **JSON / Markdown** :
 ```bash
 streamlit run app.py
 ```
 
-### Suite de tests de non-régression (89 / 89 PASS)
-```bash
-python -m unittest discover -s tests -v
-```
+- **5 vues** : Accueil, Assistant, Comparaison, Évaluation, Sources.
+- **5 modes** : LLM seul, BM25, Embeddings, RAG hybride, Neuro-symbolique.
+- Métadonnées affichées (version, date de collecte, tier), graphe du raisonnement, exports JSON et Markdown.
 
-### Pipeline neuro-symbolique, traces & évaluations S4 / S5
+### Pipeline en ligne de commande
+
 ```bash
-# Démo déterministe avec trace complète (--show-trace)
+# Démo déterministe avec trace complète
 python src/reasoning_pipeline.py --query "Peut-on associer Voltarene et Cozaar ?" --no-llm --show-trace
-
-# Évaluation Semaine 5 (4 KPIs sur 12 questions, avec cache disque)
-python src/evaluate_week5.py
-
-# Ablation complète S4 (LLM seul vs RAG hybride vs RAG + Graphe + Règles, avec cache disque)
-python src/evaluate_reasoning_ablation.py
-```
-
-### Audits & Benchmarks reproductibles
-```bash
-# Audit MIPH (4e quart 25 % + calibration 30 triplets seed=42)
-python src/verify_nomenclature_p5.py --sample-audit 30 --seed 42
-
-# Résolution & normalisation des noms (56 cas)
-python src/evaluate_name_resolution.py
-
-# Benchmarks Retrieval & Multilingue (hors réglage + FR/EN/AR)
-python src/evaluate_heldout.py
-python src/evaluate_multilingual.py
 ```
 
 ---
 
-## 5. Sécurité & Règles cliniques
+## 4. Tests et évaluations
 
-- **Zéro hallucination :** refus déterministe hors catalogue / RCP absent (`néfopam`) et avertissement explicite en cas d'ambiguïté multi-DCI (ex. `Cotareg`, `Lotevan`).
-- **Avertissement graphe ouvert :** *« L'absence d'une relation dans le graphe de connaissances Pharmeazor ne signifie jamais une absence de risque clinique. »*
-- **Limites connues :** couverture clinique limitée aux 40 DCI (`14` ANPP Tier 1, `25` EMA/DailyMed Tier 3, `1` MIPH seule `néfopam`) ; les requêtes mixtes contenant une DCI valide dans une question hors spectre ou de prescription déguisée nécessitent la synthèse LLM ou un raffinement de garde-fou.
-- **Confidentialité :** les clés API (`.env`), la base locale (`data/chroma_db/`) et les caches LLM (`data/llm_*.json`) sont exclus de Git via `.gitignore`.
+```bash
+# Suite complète de non-régression
+python -m unittest discover -s tests -v
+```
+
+Résultat de référence : **89 tests PASS**. Certains tests (retrieval) interrogent ChromaDB : exécuter d'abord `python src/vector_db.py`. Avec `pytest`, une collection absente fait échouer des tests d'environnement.
+
+```bash
+python src/evaluate_week5.py              # 4 KPI sur 12 questions
+python src/evaluate_reasoning_ablation.py # LLM seul vs RAG hybride vs RAG + graphe + règles
+python src/evaluate_heldout.py            # retrieval hors réglage (10 questions + refus hors corpus)
+python src/evaluate_multilingual.py       # FR / EN / AR (30 questions)
+python src/evaluate_name_resolution.py    # résolution des noms (56 cas)
+python src/verify_nomenclature_p5.py --sample-audit 30 --seed 42   # audit MIPH
+```
+
+Les appels LLM sont mis en cache (`data/llm_*.json`, non versionnés) ; les évaluations officielles sont calculées en mode déterministe.
+
+---
+
+## 5. Résultats principaux
+
+| Thème | Résultat | Rapport |
+|---|---|---|
+| Corpus | 13 695 chunks, 40 DCI : 14 RCP ANPP (Tier 1), 25 DailyMed/EMA (Tier 3), 1 nomenclature MIPH seule (néfopam) | `NOTE_COUVERTURE.md`, `docs/official_coverage.md` |
+| Retrieval hybride, 25 questions | Recall@5 = 92 % (23/25), MRR = 0,6647 | `docs/semaine2_evaluation_couverture.md` |
+| Hors réglage, 10 questions | Recall@5 = 10/10 pour BM25, sémantique et hybride ; 3/3 refus hors corpus | idem |
+| Multilingue FR/EN/AR | Recall@5 = 87,5 % (24 questions) ; refus hors corpus 6/6 | idem |
+| Résolution de noms | 56/56 | `docs/semaine3_extraction_resolution.md` |
+| Extraction LLM vs gold (40 triplets) | Rappel 57,5 %, précision 21,1 %, F1 30,87 % | idem |
+| Anti-hallucination | 270/284 triplets validés ; audit manuel 26/30 corrects, 0 hallucination | idem |
+| Graphe final | 1 620 nœuds, 2 293 relations, 2 417 preuves, 0 nœud isolé, 4 conflits conservés | idem |
+| Ablation, 12 questions | LLM seul 3/12 · RAG hybride 6/12 · RAG + graphe + règles 12/12 | `docs/semaine4_raisonnement_ablation.md` |
+| KPI Semaine 5 | Citations 117/117 · Conflits/versions 3/3 · Traces 12/12 · Outils 3/3 | `docs/semaine5_evaluation_complete.md` |
+| Stress-test, 15 questions inédites | 9/15 PASS stricts, 10/15 cliniquement sûres | `docs/semaine5_tests_generalisation_et_stress.md` |
+| Audit nomenclature MIPH | Lots P4 et P5 audités ; calibration de l'audit sur 30 triplets | `docs/verif_nomenclature_miph.md` |
+
+Les 100 % de l'ablation et des KPI portent sur des jeux de 12 questions préparés par l'équipe ; le stress-test sur questions inédites donne 60 %. Le détail semaine par semaine est dans [`docs/journal.md`](docs/journal.md).
+
+---
+
+## 6. Architecture du dépôt
+
+```text
+RCR_project/
+├── README.md
+├── app.py                         # Interface Streamlit
+├── NOTE_COUVERTURE.md             # Couverture et traçabilité des 40 médicaments
+├── validate_triples.py            # Validateur des triplets du graphe
+├── baseline_llm.py                # Baseline Semaine 1 (LLM seul)
+├── requirements.txt               # Dépendances
+├── .env.example                   # Modèle de configuration (sans clé)
+│
+├── data/
+│   ├── entities.csv               # 40 DCI (fr/en, marques, ATC, classes)
+│   ├── chunks.jsonl               # Corpus unifié (13 695 chunks)
+│   ├── embeddings.npy             # Embeddings multilingual-e5-small, normalisés
+│   ├── embeddings_ids.json        # chunk_id dans l'ordre des embeddings
+│   ├── eval_reasoning_hard.json   # 12 questions : multi-sauts, pièges, abstention
+│   ├── eval_week5.json            # 12 questions : citations, conflits, outils, traces
+│   └── graph/                     # Triplets JSONL validés (ANSM, LLM, nomenclature)
+│
+├── src/
+│   ├── drug_resolver.py           # Résolution des noms
+│   ├── bm25_v4.py                 # Recherche lexicale
+│   ├── similarity_search.py       # Recherche sémantique + reranking
+│   ├── hybrid_search_v2.py        # Fusion RRF
+│   ├── vector_db.py               # Indexation ChromaDB
+│   ├── generate_embeddings.py     # Calcul des embeddings
+│   ├── rag_pipeline.py            # RAG avec garde-fous avant le LLM
+│   ├── graph_engine.py            # Moteur de graphe (validation, traversées 2–3 sauts)
+│   ├── rules_engine.py            # Règles symboliques
+│   ├── reasoning_pipeline.py      # Pipeline neuro-symbolique (contrat JSON, --show-trace)
+│   ├── citation_conflict_manager.py  # Citations, versions, conflits
+│   ├── trace_exporter.py          # Trace JSON / Markdown et audit de complétude
+│   ├── tools_clinical.py          # Cockcroft–Gault, dose maximale, OpenFDA
+│   ├── week5_adapters.py          # Adaptateurs des modules de la Semaine 5
+│   ├── llm_extract.py             # Extraction LLM (Groq) + vérification verbatim
+│   ├── extract_nomenclature.py    # Extraction CONTIENT / EQUIVALENT_DE (MIPH)
+│   ├── evaluate_*.py              # Évaluations (held-out, multilingue, noms, ablation, S5)
+│   └── ...                        # Collecte, nettoyage, chunking, audits (Semaines 1–4)
+│
+├── tests/                         # Tests unitaires, d'intégration, benchmarks CSV
+│   ├── test_graph_engine.py
+│   ├── test_name_resolver.py
+│   ├── test_reasoning_w4.py
+│   ├── test_week5_integration.py
+│   ├── test_citations_conflicts.py
+│   ├── test_tools_clinical.py
+│   ├── test_trace_*.py
+│   └── benchmark_*.csv · questions.csv · gold_triples.csv
+│
+└── docs/
+    ├── journal.md                 # Journal de projet S1 → S5
+    ├── mission.md · ontology.md · chunk_format.md
+    ├── official_coverage.md · terms_log.md · Provenance.csv
+    ├── semaine2_evaluation_couverture.md
+    ├── semaine3_extraction_resolution.md
+    ├── semaine4_raisonnement_ablation.md
+    ├── semaine5_evaluation_complete.md · semaine5_eval_outils_p4.md
+    ├── semaine5_traces_exemples.md · semaine5_tests_generalisation_et_stress.md
+    └── verif_nomenclature_miph.md
+```
+
+---
+
+## 7. Sources et conformité
+
+| Tier | Type | Exemples |
+|---|---|---|
+| 1 | RCP et notices officiels | ANPP (Algérie) |
+| 2 | Nomenclature officielle | Ministère de l'Industrie pharmaceutique (MIPH) |
+| 3 | Références institutionnelles étrangères | Thésaurus ANSM, DailyMed, EMA |
+| 4 | Portails professionnels algériens | Pharm'Net, dzair-pharma |
+
+En cas de contradiction, la source de rang supérieur l'emporte et le conflit est signalé. Les sources étrangères sont un complément, jamais un substitut. Chaque enregistrement garde sa source, sa date de version et sa date de collecte. Les conditions d'utilisation consultées sont consignées dans `docs/terms_log.md` ; les données de démonstration d'interactions de Pharm'Net ne sont pas utilisées.
+
+---
+
+## 8. Sécurité et limites
+
+- **Pas de recommandation clinique** : refus des demandes de prescription, de diagnostic et de conseil personnalisé.
+- **Absence de relation ≠ absence de risque** : *« L'absence d'une relation dans le graphe de connaissances Pharmeazor ne signifie jamais une absence de risque clinique. »*
+- **Abstention** : médicament hors catalogue, RCP absent (néfopam) ou ambiguïté de DCI (ex. Cotareg, Lotevan) : le système le signale au lieu de deviner.
+- **Limites connues** :
+  - catalogue limité à 40 DCI ;
+  - précision de l'extraction LLM faible (21,1 %), d'où le filtre de citation exacte ;
+  - requêtes mixtes (DCI connue dans une demande de prescription déguisée, substance hors catalogue, requêtes administratives MIPH) parfois mal gérées ;
+  - récupération plus faible en arabe (75 % sur 8 questions) ;
+  - exhaustivité des interactions ANSM non vérifiée par rapport au PDF officiel ;
+  - les outils cliniques sont des aides techniques, pas une validation clinique.
+- **Données** : textes publics uniquement, aucune donnée de patient réel ; les ordonnances de test sont fictives.
+- **Secrets** : `.env`, `data/chroma_db/`, caches LLM et `data/openfda_cache.json` sont exclus de Git.
+
+---
+
+## 9. Équipe
+
+Équipe de 5 en S1–S3, de 4 (P1(benmounah), P3(ramdani), P4(hadj chabane), P5(benmissi)) à partir de S4. Le détail des contributions et l'historique figurent dans `docs/journal.md` et dans l'historique Git (une branche par membre, fusion par pull request).

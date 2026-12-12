@@ -15,11 +15,15 @@ venv/
 .vscode/
 .idea/
 
+# Backup files
+*.bak
+
 # OS
 .DS_Store
 Thumbs.db
 *.bak.env
 
+data/vectordb/
 data/chroma_db/
 data/llm_cache.json
 data/llm_reasoning_cache.json
@@ -30,3 +34,4 @@ data/llm_extract_cache.json
 data/graph/llm_extract_cache.json
 data/llm_seul_cache.json
 data/openfda_cache.json
+

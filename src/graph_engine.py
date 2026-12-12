@@ -558,7 +558,6 @@ def interaction_levels(G: nx.MultiDiGraph, a: str, b: str) -> list[str]:
     levels = {d["niveau"] for d in G[u][v].values() if d["predicate"] == "INTERAGIT_AVEC"}
     return sorted(levels, key=LEVEL_RANK.get)
 
-
 # --------------------------------------------------------------------------
 # 4b. Traversees multi-etapes (Semaine 4 - P4)
 # Contrat de sortie JSON unifie : {"rule": ..., "path": ..., "conclusion": ...}

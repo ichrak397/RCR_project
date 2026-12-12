@@ -51,7 +51,9 @@ ALGERIAN_BRAND_FALLBACK: dict[str, str] = {
 
 def _norm(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text.strip().lower())
-    return "".join(c for c in nfkd if not unicodedata.combining(c))
+    cleaned = "".join(c for c in nfkd if not unicodedata.combining(c))
+    # NFKD turns MICRO SIGN (\u00b5) into GREEK SMALL LETTER MU (\u03bc); normalize both to 'u' for umol/L matching.
+    return cleaned.replace("\u00b5", "u").replace("\u03bc", "u")
 
 
 def resolve_algerian_brand_to_dci(brand_or_dci: str) -> dict[str, str | None]:
@@ -435,24 +437,30 @@ def route_and_execute_tools(question: str, context: dict[str, Any] | None = None
 
     # 3. Verification notice externe OpenFDA (avec support des marques algeriennes MIPH)
     if "openfda_drug" in ctx or any(
-        kw in q_low for kw in ("openfda", "fda", "boxed warning", "notice americaine", "notice internationale")
+        kw in q_low
+        for kw in (
+            "openfda",
+            "fda",
+            "boxed warning",
+            "boxed_warning",
+            "effective_time",
+            "notice americaine",
+            "notice internationale",
+        )
     ):
         target = ctx.get("openfda_drug")
         if not target:
-            for cand in (
-                "acepral",
-                "clofenal",
-                "aspegic",
-                "doliprane",
-                "ibuprofene",
-                "ibuprofen",
-                "paracetamol",
-                "diclofenac",
-                "amoxicilline",
-            ):
+            candidates = (
+                tuple(ALGERIAN_BRAND_FALLBACK.keys())
+                + tuple(FR_TO_EN_DCI.keys())
+                + tuple(FR_TO_EN_DCI.values())
+            )
+            for cand in dict.fromkeys(candidates):
                 if cand in q_low:
                     target = cand
                     break
+        if not target:
+            target = ctx.get("dci")
         if target:
             tools_used.append(query_openfda_label(drug_name=target))
 

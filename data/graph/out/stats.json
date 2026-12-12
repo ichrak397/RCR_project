@@ -1,0 +1,74 @@
+{
+  "noeuds": 1620,
+  "aretes": 2293,
+  "noeuds_par_type": {
+    "Substance": 40,
+    "Classe": 43,
+    "Indication": 280,
+    "ContreIndication": 172,
+    "Medicament": 1085
+  },
+  "aretes_par_relation": {
+    "MEMBRE_DE": 119,
+    "TRAITE": 366,
+    "CONTRE_INDIQUE_DANS": 223,
+    "INTERAGIT_AVEC": 34,
+    "CONTIENT": 1173,
+    "EQUIVALENT_DE": 378
+  },
+  "interactions_par_niveau": {
+    "a_prendre_en_compte": 9,
+    "association_deconseillee": 5,
+    "precaution_emploi": 20
+  },
+  "aretes_par_tier_max": {
+    "3": 728,
+    "1": 14,
+    "2": 1551
+  },
+  "preuves_total": 2417,
+  "noeuds_isoles": 0,
+  "conflits_de_niveau": 4,
+  "interaction_conflicts": [
+    {
+      "pair": [
+        "CLS_antagonistes_des_canaux_calciques",
+        "CLS_inhibiteurs_puissants_du_cyp3a4"
+      ],
+      "niveaux": [
+        "association_deconseillee",
+        "precaution_emploi"
+      ]
+    },
+    {
+      "pair": [
+        "CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii",
+        "CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes"
+      ],
+      "niveaux": [
+        "association_deconseillee",
+        "precaution_emploi"
+      ]
+    },
+    {
+      "pair": [
+        "CLS_anti_inflammatoires_non_steroidiens",
+        "DRUG_06_acide_acetylsalicylique"
+      ],
+      "niveaux": [
+        "association_deconseillee",
+        "a_prendre_en_compte"
+      ]
+    },
+    {
+      "pair": [
+        "CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes",
+        "CLS_inhibiteurs_de_l_enzyme_de_conversion"
+      ],
+      "niveaux": [
+        "association_deconseillee",
+        "precaution_emploi"
+      ]
+    }
+  ]
+}

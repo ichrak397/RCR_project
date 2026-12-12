@@ -10,11 +10,12 @@ Evaluates P5 name normalization and resolution across >= 45 test inputs:
 - Ambiguous inputs (multi-DCI Algerian brands & close drug names)
 - Out-of-catalogue medicines
 
-Generates docs/evaluation_name_resolution.md.
+Generates/updates docs/semaine3_extraction_resolution.md (section NAME_RES).
 """
 
 from __future__ import annotations
 
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from src.drug_resolver import resolve_entity_name
 
-REPORT_PATH = ROOT / "docs" / "evaluation_name_resolution.md"
+REPORT_PATH = ROOT / "docs" / "semaine3_extraction_resolution.md"
 
 # (input_text, category, expected_status, expected_dci_or_None)
 TEST_CASES: list[tuple[str, str, str, str | None]] = [
@@ -153,7 +154,22 @@ def main() -> int:
         )
     lines.append("")
 
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    section_text = "\n".join(lines).strip()
+    start_tag, end_tag = "<!-- SECTION:NAME_RES_START -->", "<!-- SECTION:NAME_RES_END -->"
+    if REPORT_PATH.exists():
+        existing = REPORT_PATH.read_text(encoding="utf-8")
+        if start_tag in existing and end_tag in existing:
+            updated = re.sub(
+                re.escape(start_tag) + r".*?" + re.escape(end_tag),
+                lambda _: f"{start_tag}\n{section_text}\n{end_tag}",
+                existing,
+                flags=re.S,
+            )
+            REPORT_PATH.write_text(updated, encoding="utf-8")
+            print(f"Rapport mis à jour : {REPORT_PATH}")
+            return 0 if passed == total else 1
+    REPORT_PATH.write_text(f"{start_tag}\n{section_text}\n{end_tag}\n", encoding="utf-8")
     print(f"Rapport écrit : {REPORT_PATH}")
     return 0 if passed == total else 1
 

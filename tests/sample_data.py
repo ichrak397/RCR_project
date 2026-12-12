@@ -73,7 +73,6 @@ CHUNKS = {
     },
 }
 
-
 def mk(subject, predicate, obj, chunk_id, citation, *, source="ANSM", tier=3,
        version_date="2025-06-01", niveau="", **extra):
     """Triplet au format commun : 8 champs dans l'ordre, puis niveau."""

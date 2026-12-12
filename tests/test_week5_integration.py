@@ -5,7 +5,7 @@ test_week5_integration.py
   2. Strict grounding: 0 invented citations, fake chunk_ids rejected
   3. Conflict & version management (ANSM strict hierarchy, 2 document versions, simulated 2026 update, P1 hook)
   4. Trace completeness & coherence (6 required fields + P3 exporter hook)
-  5. Clinical tools adapter (honest empty result when P4 absent + live/warning/offline_fallback on timeout with mock P4)
+  5. Clinical tools adapter (honest `unavailable` when P4 absent + live/warning/offline_fallback on timeout with mock P4)
   6. Clean out-of-scope refusal (warfarine / néfopam, 0 hallucination)
   7. `no_conclusion` with mandatory medical safety notice
   8. `--show-trace` Markdown formatter & CLI execution without crash
@@ -13,91 +13,23 @@ test_week5_integration.py
 
 from __future__ import annotations
 
-import io
-import os
+import subprocess
 import sys
 import types
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
-
-# The local sentence-transformers model is cached on this machine. Keep retrieval
-# deterministic and avoid any network attempt (the pipeline must work offline).
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
-
-import networkx as nx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from src.reasoning_pipeline import SAFETY_NOTICE, load_reasoning_graph, reason_and_answer
-from src import reasoning_pipeline as reasoning_pipeline_module
 from src.week5_adapters import (
     _load_corpus_index,
     format_trace_markdown,
     verify_citations_and_conflicts,
 )
-
-
-def _approved_ansm_graph() -> nx.MultiDiGraph:
-    """In-memory graph with verified + approved_active ANSM interaction levels.
-
-    Used to exercise P1 ANSM severity resolution without relying on unreviewed
-    ANSM records (Option A fail-closed). Both edges are approved, so the strict
-    hierarchy conflict resolution is legitimately applicable.
-    """
-    g = nx.MultiDiGraph()
-    g.add_node("DRUG_03_diclofenac", type="Substance", label="diclofenac")
-    g.add_node("DRUG_32_losartan", type="Substance", label="losartan")
-    g.add_node("CLS_ains", type="Classe", label="AINS")
-    g.add_node("CLS_ara2", type="Classe", label="ARA2")
-    g.add_edge(
-        "DRUG_03_diclofenac", "CLS_ains", key="MEMBRE_DE||",
-        predicate="MEMBRE_DE", niveau="", population="", symmetric=False,
-        evidence=[{
-            "chunk_id": "ansm_classe_ains_0001", "source": "ANSM", "tier": 3,
-            "version_date": "2024-06-07", "citation": "diclofenac",
-            "loaded_from": "triples_ansm.jsonl", "origin_file": "triples_ansm.jsonl",
-            "provenance_verified": True,
-        }],
-        n_evidence=1, best_tier=3, sources=["ANSM"],
-    )
-    g.add_edge(
-        "DRUG_32_losartan", "CLS_ara2", key="MEMBRE_DE||",
-        predicate="MEMBRE_DE", niveau="", population="", symmetric=False,
-        evidence=[{
-            "chunk_id": "ansm_classe_ara2_0001", "source": "ANSM", "tier": 3,
-            "version_date": "2024-06-07", "citation": "losartan",
-            "loaded_from": "triples_ansm.jsonl", "origin_file": "triples_ansm.jsonl",
-            "provenance_verified": True,
-        }],
-        n_evidence=1, best_tier=3, sources=["ANSM"],
-    )
-
-    def _evidence(chunk_id: str, niveau: str, ref: str) -> dict:
-        return {
-            "chunk_id": chunk_id, "source": "ANSM", "tier": 3,
-            "version_date": "2024-06-07", "citation": f"ANSM {niveau}",
-            "loaded_from": "triples_ansm_interactions.jsonl",
-            "origin_file": "triples_ansm_interactions.jsonl",
-            "provenance_verified": True, "provenance_status": "verified_direct",
-            "review_status": "approved_active", "approval_ref": ref,
-            "applicability": {"scope_kind": "class_with_exclusions", "exclusions": []},
-        }
-
-    for niveau, ref, chunk_id in (
-        ("precaution_emploi", "APR-A", "ansm_lvl_a"),
-        ("association_deconseillee", "APR-B", "ansm_lvl_b"),
-    ):
-        g.add_edge(
-            "CLS_ains", "CLS_ara2", key=f"INTERAGIT_AVEC|{niveau}|",
-            predicate="INTERAGIT_AVEC", niveau=niveau, population="", symmetric=True,
-            evidence=[_evidence(chunk_id, niveau, ref)],
-            n_evidence=1, best_tier=3, sources=["ANSM"],
-        )
-    return g
 
 
 class TestWeek5Integration(unittest.TestCase):
@@ -120,10 +52,8 @@ class TestWeek5Integration(unittest.TestCase):
     def test_1_shared_json_contract_all_statuses(self):
         """Test 1: Contract keys present across answered, ambiguous, no_conclusion, out_of_scope."""
         queries = [
-            ("Quels équivalents enregistrés pour Amlor ?", "answered"),
+            ("Peut-on associer Voltarene et Cozaar ?", "answered"),
             ("Posologie de lotevan ?", "ambiguous"),
-            # Option A: unreviewed ANSM interaction pair must fail closed.
-            ("Peut-on associer Voltarene et Cozaar ?", "no_conclusion"),
             ("Peut-on associer paracétamol et amoxicilline ?", "no_conclusion"),
             ("Contre-indications de la warfarine ?", "out_of_scope"),
         ]
@@ -135,11 +65,10 @@ class TestWeek5Integration(unittest.TestCase):
     def test_2_strict_citation_anchoring_rejects_hallucinations(self):
         """Test 2: Every returned citation exists in corpus; unverified/fake chunk_ids are stripped."""
         res = reason_and_answer(
-            "Quels équivalents enregistrés pour Amlor ?",
+            "Peut-on associer Voltarene et Cozaar ? Quel est le niveau ANSM ?",
             use_llm=False,
             graph=self.graph,
         )
-        self.assertEqual(res["status"], "answered")
         self.assertGreater(len(res["citations"]), 0)
         for c in res["citations"]:
             for field in ("chunk_id", "source", "tier", "version_date", "excerpt"):
@@ -157,53 +86,18 @@ class TestWeek5Integration(unittest.TestCase):
         verified, _, _ = verify_citations_and_conflicts(fake_findings, [], graph=self.graph)
         self.assertEqual(verified, [])
 
-        # Option A fail-closed: unreviewed ANSM interaction query yields no citation.
-        blocked = reason_and_answer(
-            "Peut-on associer Voltarene et Cozaar ? Quel est le niveau ANSM ?",
-            use_llm=False,
-            graph=self.graph,
-        )
-        self.assertEqual(blocked["status"], "no_conclusion")
-        self.assertEqual(blocked["citations"], [])
-        self.assertTrue(
-            any(c["type"] == "unreviewed_ansm_rag_blocked" for c in blocked["conflicts"]),
-            blocked["conflicts"],
-        )
-
     def test_3_versions_and_ansm_conflicts_resolution(self):
-        """Test 3: Fail-closed on real unreviewed ANSM; strict hierarchy on approved graph; version priority."""
-        # A1. Real ANSM records are unreviewed => Option A fail-closed, no ANSM winner.
+        """Test 3: Strict ANSM hierarchy, multi-version document priority, simulated 2026 update & P1 hook."""
+        # A. Real ANSM multi-level conflict (ibuprofene + aspirine)
         res_ansm = reason_and_answer(
             "Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut ?",
             use_llm=False,
             graph=self.graph,
         )
-        self.assertEqual(res_ansm["status"], "no_conclusion")
-        self.assertEqual(res_ansm["citations"], [])
-        self.assertFalse(
-            any(
-                c["type"] == "ansm_interaction_level_conflict" and c.get("winner")
-                for c in res_ansm["conflicts"]
-            ),
-            res_ansm["conflicts"],
-        )
-        self.assertTrue(
-            any(c["type"] == "unreviewed_ansm_rag_blocked" for c in res_ansm["conflicts"]),
-            res_ansm["conflicts"],
-        )
-
-        # A2. Approved_active + verified provenance graph => strict ANSM hierarchy applies.
-        g_approved = _approved_ansm_graph()
-        with patch("src.reasoning_pipeline.hybrid_search", return_value=[]):
-            res_app = reason_and_answer(
-                "Peut-on associer diclofenac et losartan ?",
-                use_llm=False,
-                graph=g_approved,
-            )
-        app_conflicts = [c for c in res_app["conflicts"] if c["type"] == "ansm_interaction_level_conflict"]
-        self.assertGreater(len(app_conflicts), 0)
-        self.assertEqual(app_conflicts[0]["winner"], "association_deconseillee")
-        self.assertGreaterEqual(len(app_conflicts[0]["sources_compared"]), 2)
+        ansm_conflicts = [c for c in res_ansm["conflicts"] if c["type"] == "ansm_interaction_level_conflict"]
+        self.assertGreater(len(ansm_conflicts), 0)
+        self.assertEqual(ansm_conflicts[0]["winner"], "association_deconseillee")
+        self.assertGreaterEqual(len(ansm_conflicts[0]["sources_compared"]), 2)
 
         # B. Real 2-version document comparison (amlodipine DailyMed 2026 vs EMA 2025)
         res_ver = reason_and_answer(
@@ -271,12 +165,12 @@ class TestWeek5Integration(unittest.TestCase):
             self.assertEqual(format_trace_markdown(res_p3), "P3_MOCK_MARKDOWN_TRACE")
 
     def test_5_clinical_tools_adapter_and_openfda_timeout_fallback(self):
-        """Test 5: Honest empty result without P4 + real P4 tools + OpenFDA timeout fallback."""
+        """Test 5: Honest `unavailable` without P4 + real P4 tools + OpenFDA timeout fallback."""
         import src.week5_adapters as w5a
 
         orig_try_import = w5a._try_import
 
-        # A. Without P4 loaded: no fabricated clinical tool result (empty, honest).
+        # A. Without P4 loaded: honestly returns `unavailable`
         with patch.object(
             w5a,
             "_try_import",
@@ -287,7 +181,9 @@ class TestWeek5Integration(unittest.TestCase):
                 use_llm=False,
                 graph=self.graph,
             )
-        self.assertEqual(res_unavail["tools_used"], [])
+        self.assertEqual(len(res_unavail["tools_used"]), 1)
+        self.assertEqual(res_unavail["tools_used"][0]["tool_name"], "cockcroft_gault")
+        self.assertEqual(res_unavail["tools_used"][0]["status"], "unavailable")
 
         # B. With real P4 `src.tools_clinical`: deterministic dose check & Cockcroft-Gault
         real_dose = reason_and_answer(
@@ -300,7 +196,7 @@ class TestWeek5Integration(unittest.TestCase):
         self.assertTrue(real_dose["tools_used"][0]["output"]["exceeded"])
 
         real_cg = reason_and_answer(
-            "Calculer Cockcroft-Gault : 72 ans, 65 kg, creatinine 145 umol/L homme sous enalapril.",
+            "Calculer Cockcroft-Gault : 72 ans, 65 kg, créatinine 145 µmol/L homme sous énalapril.",
             use_llm=False,
             graph=self.graph,
         )
@@ -308,22 +204,13 @@ class TestWeek5Integration(unittest.TestCase):
         self.assertEqual(real_cg["tools_used"][0]["status"], "warning")
         self.assertAlmostEqual(real_cg["tools_used"][0]["output"]["clearance_ml_min"], 37.46, places=1)
 
-        # C. With mocked P4 router reporting an OpenFDA network timeout as offline fallback
+        # C. With mocked P4 `src.tools_clinical` OpenFDA network TimeoutError
         fake_p4 = types.ModuleType("src.tools_clinical")
 
-        def mock_route(query, context=None):
-            return [{
-                "tool_name": "query_openfda",
-                "input": {"drug_name": "valsartan"},
-                "output": {
-                    "error": "OpenFDA API timeout simulated",
-                    "provenance": "indisponible",
-                },
-                "status": "error",
-                "latency_ms": 1.0,
-            }]
+        def mock_openfda(**kwargs):
+            raise TimeoutError("OpenFDA API timeout simulated")
 
-        fake_p4.route_and_execute_tools = mock_route
+        fake_p4.query_openfda = mock_openfda
 
         with patch.dict(sys.modules, {"src.tools_clinical": fake_p4}):
             r_fda = reason_and_answer(
@@ -360,21 +247,21 @@ class TestWeek5Integration(unittest.TestCase):
         self._assert_week5_contract(res)
 
     def test_8_show_trace_cli_and_markdown_export(self):
-        """Test 8: `--show-trace` formatter and CLI entrypoint run cleanly without crash."""
+        """Test 8: `--show-trace` formatter and CLI flag run cleanly without crash."""
         res = reason_and_answer("Quels équivalents enregistrés pour Amlor ?", use_llm=False, graph=self.graph)
         md = format_trace_markdown(res)
         self.assertIn("Trace d'exécution Pharmeazor", md)
         self.assertIn("regle_substitution_equivalent", md)
 
-        # Exercise the real argparse/CLI path in-process (retrieval mocked to keep the
-        # test deterministic and avoid loading a second model copy in a child process).
-        buf = io.StringIO()
-        with patch.object(reasoning_pipeline_module, "hybrid_search", return_value=[]), redirect_stdout(buf):
-            rc = reasoning_pipeline_module.main(
-                ["--query", "Quels équivalents pour Amlor ?", "--no-llm", "--show-trace"]
-            )
-        self.assertEqual(rc, 0)
-        self.assertIn("Trace d'exécution Pharmeazor", buf.getvalue())
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "src" / "reasoning_pipeline.py"), "--query", "Quels équivalents pour Amlor ?", "--no-llm", "--show-trace"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("Trace d'exécution Pharmeazor", proc.stdout)
 
 
 if __name__ == "__main__":

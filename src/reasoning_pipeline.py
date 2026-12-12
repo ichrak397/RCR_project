@@ -1091,13 +1091,20 @@ def _synthesize_with_llm(
         ],
         "safety_notice": SAFETY_NOTICE,
     }
+    cache_payload_ctx = {
+        **payload_ctx,
+        "tools_used": [
+            {k: v for k, v in t.items() if k != "latency_ms"} if isinstance(t, dict) else t
+            for t in (tools_used or [])
+        ],
+    }
     prompt_hash = hashlib.sha256(REASONING_SYSTEM_PROMPT.encode("utf-8")).hexdigest()[:16]
     cache_key = hashlib.sha256(
         json.dumps(
             {
                 "model": MODEL_NAME,
                 "query": query.strip(),
-                "ctx": payload_ctx,
+                "ctx": cache_payload_ctx,
                 "policy_fp": policy_fingerprint(),
                 "prompt_fp": prompt_hash,
             },
@@ -1987,6 +1994,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fallback-on-error", action="store_true", help="Activer le repli sûr en cas d'erreur de graphe, récupération ou LLM")
     ap.add_argument("--show-trace", action="store_true", help="Afficher la trace d'exécution réelle")
     ap.add_argument("--trace-format", choices=["markdown", "json", "both"], default="markdown", help="Format d'affichage de la trace")
+    ap.add_argument("--json", action="store_true", help="Sortie brute JSON complète du résultat")
     args = ap.parse_args(effective_argv)
 
     out = reason_and_answer(
@@ -1996,17 +2004,20 @@ def main(argv: list[str] | None = None) -> int:
         use_cache=not args.no_cache,
         dose_mg_per_day=args.dose_mg_per_day,
         clinical_context_codes=args.clinical_context,
-        include_trace=args.show_trace,
+        include_trace=args.show_trace or args.json,
         fallback_on_error=args.fallback_on_error,
     )
-    print("STATUS:", out["status"], "| DRUGS:", out["resolved_drugs"])
-    print("FINDINGS:", len(out["symbolic_findings"]))
-    print("ANSWER:\n" + str(out["answer"]))
-    if args.show_trace and "trace" in out:
-        if args.trace_format in ("markdown", "both"):
-            print("\n" + export_trace_markdown(out["trace"]))
-        if args.trace_format in ("json", "both"):
-            print("\n" + export_trace_json(out["trace"]))
+    if args.json:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    else:
+        print("STATUS:", out["status"], "| DRUGS:", out["resolved_drugs"])
+        print("FINDINGS:", len(out["symbolic_findings"]))
+        print("ANSWER:\n" + str(out["answer"]))
+        if args.show_trace and "trace" in out:
+            if args.trace_format in ("markdown", "both"):
+                print("\n" + export_trace_markdown(out["trace"]))
+            if args.trace_format in ("json", "both"):
+                print("\n" + export_trace_json(out["trace"]))
     return 0
 
 

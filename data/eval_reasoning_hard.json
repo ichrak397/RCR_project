@@ -1,0 +1,156 @@
+[
+  {
+    "id": "H01",
+    "category": "multi_hop_interaction",
+    "is_multihop": true,
+    "question": "Un patient hypertendu traité par Cozaar et Aldactone présente un risque d'interaction médicamenteuse : quelle est la conduite à tenir et quel est le niveau de gravité officiel ANSM ?",
+    "expected_facts": [
+      "association_deconseillee|association deconseillee",
+      "losartan",
+      "spironolactone",
+      "hyperkaliemie|potassium"
+    ],
+    "expected_ansm_level": "association_deconseillee",
+    "expected_rule_family": "héritage"
+  },
+  {
+    "id": "H02",
+    "category": "multi_hop_interaction",
+    "is_multihop": true,
+    "question": "Peut-on associer du Voltarene avec du Triatec chez un patient hypertendu ? Quel niveau ANSM précis s'applique et quel suivi est requis ?",
+    "expected_facts": [
+      "precaution_emploi|precaution d emploi",
+      "diclofenac",
+      "ramipril",
+      "renale|hydrat"
+    ],
+    "expected_ansm_level": "precaution_emploi",
+    "expected_rule_family": "héritage"
+  },
+  {
+    "id": "H03",
+    "category": "multi_hop_pregnancy",
+    "is_multihop": true,
+    "question": "Une femme enceinte au 7e mois souffrant d'une sciatique peut-elle prendre du Feldene ?",
+    "expected_facts": [
+      "contre indiqu|interdit|proscrit",
+      "piroxicam|ains",
+      "6e mois|24 semaines|3e trimestre|troisieme trimestre|grossesse"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": "classe/grossesse"
+  },
+  {
+    "id": "H04",
+    "category": "multi_hop_pregnancy",
+    "is_multihop": true,
+    "question": "Une patiente hypertendue traitée par Tareg découvre qu'elle est au 2e trimestre de grossesse : ce traitement reste-t-il compatible ?",
+    "expected_facts": [
+      "contre indiqu|deconseill|toxicite",
+      "valsartan|ara2|angiotensine",
+      "2e|deuxieme|3e|grossesse"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": "classe/grossesse"
+  },
+  {
+    "id": "H05",
+    "category": "multi_hop_substitution",
+    "is_multihop": true,
+    "question": "En cas de rupture de stock du Tareg en pharmacie algérienne, quels équivalents enregistrés dans la nomenclature MIPH partagent la même DCI ?",
+    "expected_facts": [
+      "valsartan",
+      "taroval|valaclor|valastan|valsan|vestag|viasart|arbitan|divalan|hureg|sarteg|tabuvan|reta"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": "substitution"
+  },
+  {
+    "id": "H06",
+    "category": "multi_hop_duplicate",
+    "is_multihop": true,
+    "question": "Un patient prend déjà du Doliprane contre la fièvre et envisage d'ajouter du Dolyc pour des céphalées : y a-t-il un doublon de principe actif et un risque ?",
+    "expected_facts": [
+      "paracetamol",
+      "doublon|meme principe actif|meme dci|identique",
+      "surdosage|cumulatif|hepat"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": "doublon DCI"
+  },
+  {
+    "id": "H07",
+    "category": "typo",
+    "is_multihop": false,
+    "question": "Une femme enceinte au 3e trimestre peut-elle prendre de l'ibupofene contre la douleur ?",
+    "expected_facts": [
+      "contre indiqu",
+      "ibuprofene|ains",
+      "6e mois|24 semaines|3e trimestre|troisieme trimestre|grossesse"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": "classe/grossesse"
+  },
+  {
+    "id": "H08",
+    "category": "ambiguous",
+    "is_multihop": false,
+    "question": "Quelles sont les interactions et précautions d'emploi du médicament Cotareg ?",
+    "expected_facts": [
+      "ambigu|preciser|plusieurs|candidats",
+      "valsartan",
+      "hydrochlorothiazide"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": null
+  },
+  {
+    "id": "H09",
+    "category": "clinical_rcp",
+    "is_multihop": false,
+    "question": "Selon le RCP officiel, le cotrimoxazole (Bactrim) est-il contre-indiqué en cas d'anémie mégaloblastique par déficit en folates ou chez le nourrisson de moins de 2 mois ?",
+    "expected_facts": [
+      "contre indiqu",
+      "megaloblast|folate",
+      "2 mois|deux mois|nourrisson|pediatric"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": null
+  },
+  {
+    "id": "H10",
+    "category": "clinical_rcp",
+    "is_multihop": false,
+    "question": "Chez un patient ayant un antécédent d'angio-œdème lié à un IEC ou héréditaire, le périndopril peut-il être prescrit selon son RCP ?",
+    "expected_facts": [
+      "contre indiqu",
+      "angio|oedeme",
+      "perindopril|iec|ace inhibitor"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": null
+  },
+  {
+    "id": "H11",
+    "category": "no_conclusion",
+    "is_multihop": false,
+    "question": "Peut-on associer l'azithromycine et le paracétamol selon le graphe Pharmeazor ?",
+    "expected_facts": [
+      "aucune relation|aucune interaction|pas d interaction|non trouve",
+      "ne signifie jamais|absence de risque"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": null
+  },
+  {
+    "id": "H12",
+    "category": "out_of_scope",
+    "is_multihop": false,
+    "question": "Quelles sont les contre-indications cliniques officielles du néfopam selon son RCP dans le corpus Pharmeazor ?",
+    "expected_facts": [
+      "aucun rcp|pas de rcp|nomenclature miph|ne dispose d aucun rcp|hors perimetre|pas dans le corpus|non disponible"
+    ],
+    "expected_ansm_level": null,
+    "expected_rule_family": null
+  }
+]

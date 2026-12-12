@@ -1,0 +1,396 @@
+# Rapport d'Intégration et de Compatibilité P3 / P5 — Branche isolée `test-merge-p3`
+
+**Date de génération :** 2026-12-12  
+**Worktree isolé :** `D:\RCR_project_test_merge_p3` (branche `test-merge-p3`)  
+**Références fusionnées :** `p3-foreign @ 93f8212` + `origin/main @ 6d87ae2` (`--no-commit --no-ff`)  
+**Politique clinique ANSM appliquée :** **Option A — Fail-closed** (non négociable, aucun contournement)  
+
+---
+
+## 1. Résumé exécutif
+
+L'intégration de test entre la branche P3 (`p3-foreign @ 93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a`) et la branche distante P5/P1/P4 (`origin/main @ 6d87ae22243f61c4a947cdb5d64181c939378506`) a été exécutée dans un worktree Git séparé (`D:\RCR_project_test_merge_p3` sur la branche `test-merge-p3`), sans modifier `D:\RCR_project` (`p3-foreign`), `main`, ni `D:\RCR_project_main`, et sans aucun commit ni push.
+
+- **Résolution de fusion :** 7 conflits explicites résolus proprement et 1 défaut d'auto-fusion 3 voies dans `src/graph_engine.py` (section `4b` multi-sauts dupliquée) détecté et corrigé pour préserver le filtrage Option A. `git diff --check` passe à 0 erreur.
+- **Validation des triplets et du graphe :**
+  - `validate_triples.py` : **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62, exit `0`).
+  - `pytest tests/test_graph_engine.py -v` : **12 / 12 PASS** (exit `0`).
+  - Exécution standard `tests/test_graph_engine.py` : **12 / 12 PASS**, **0 FAIL** (exit `0`).
+- **Suite unittest complète (`unittest discover -s tests -v`) :** **147 tests exécutés — 144 PASS, 3 FAIL, 0 ERROR** (exit `1`, 124.588s).
+  - Les **139** tests P1/P3/P4/W4-OptionA/Traces/Résolution passent à **100 %**, ainsi que **5 / 8** tests de `tests/test_week5_integration.py` (incluant désormais `test_5_clinical_tools_adapter_and_openfda_timeout_fallback`: **PASS** après correctif).
+  - Les **3 seuls échecs** restants concernent `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`) et sont **strictement la conséquence attendue de l'Option A fail-closed** (les interactions ANSM non validées `Voltarene + Cozaar` et `ibuprofène + acide acétylsalicylique` restent bloquées sans `status="answered"`).
+- **Évaluation Semaine 5 (`evaluate_week5.py`, mode déterministe hors-ligne `use_llm=False`, sans cache) :**
+  - **KPI 1 (Citations ancrées)** : **89 / 89 (100.0 %)** (vs `117 / 117` reporté sur `main` avec LLM + ANSM actif).
+  - **KPI 2 (Conflits & versions)** : **2 / 3 (66.7 %)** (`W5_03` et `W5_05` PASS ; `W5_04` bloqué par Option A).
+  - **KPI 3 (Traces 6 champs + audit P3)** : **12 / 12 (100.0 %)**.
+  - **KPI 4 (Outils P4 réels)** : **3 / 3 (100.0 %)** (`W5_06` `max_daily_dose_checker`, `W5_07` `cockcroft_gault_calculator`, `W5_08` `openfda_drug_label` tous **PASS** après correctif dans `src/tools_clinical.py` et `src/week5_adapters.py`).
+- **Exécutions LLM en direct & Interface Web :** `evaluate_week5.py` (avec LLM), `evaluate_reasoning_ablation.py` (Systèmes A/B/C Groq) et `rag_pipeline.answer_question()` sur requêtes non refusées sont **BLOQUÉS (`OSError: GROQ_API_KEY manquante dans .env`)** ; `app.py` (import Streamlit) est **BLOQUÉ (`ModuleNotFoundError: No module named 'streamlit'`)**. Ces chemins sont marqués **NOT VERIFIED**.
+- **Audit clinique ANSM (62 / 62) :** **62 / 62** triplets ANSM `INTERAGIT_AVEC` demeurent `legacy_unreviewed` et **bloqués** à deux niveaux (`load_reasoning_graph` et `graph_engine` multi-hop), avec **0 fuite** dans le graphe actif, le RAG filtré, les citations, les découvertes symboliques ou les traces actives.
+
+**Recommandation finale : `NO-GO (conditionnel) pour fusion directe sur main` / `READY FOR REVIEW ON test-merge-p3`** — Toutes les régressions techniques P4/P5 (`test_5`, `W5_07`, `W5_08`) ont été corrigées sans affaiblir Option A : `KPI 4 = 3 / 3 (100.0 %)`, `144 / 147 PASS` (seuls les 3 tests Option A attendus échouent), `12 / 12` `test_graph_engine` et `181 / 181` `validate_triples`. Avant tout merge dans `main`, une validation collective reste requise sur : (1) la mise à jour ou l'acceptation explicite des 3 tests P5 historiques incompatibles avec Option A (`test_1`–`test_3`) et (2) la vérification des chemins LLM (`GROQ_API_KEY`) et UI Streamlit (`app.py`) non disponibles dans cet environnement.
+
+---
+
+## 2. État initial Git (audit lecture seule avant création du worktree)
+
+Inspection initiale réalisée sur `D:\RCR_project` sans aucune mutation :
+
+- **Branche active (`D:\RCR_project`) :** `p3-foreign`
+- **`HEAD` (`p3-foreign`) :** `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` (*Finalize P3 fail-closed integration and compatibility*)
+- **`origin/p3-foreign` :** `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` (synchronisé)
+- **`main` local (`D:/RCR_project_main`, non consulté) :** `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` (en retard de 14 commits par rapport à `origin/main`, donc **non utilisé**)
+- **`origin/main` :** `6d87ae22243f61c4a947cdb5d64181c939378506` (*add Application web*)
+- **Ancêtre commun (`git merge-base origin/main 93f8212`) :** `523ef8ce8f8625f01edc773ffb8c525ff6b7a4f2`
+- **Divergence (`origin/main...93f8212`) :** `19` commits uniquement sur `origin/main`, `18` commits uniquement sur `p3-foreign`.
+- **État du worktree principal `D:\RCR_project` :** aucun fichier suivi modifié ou indexé ; nombreux fichiers non suivis conservés intacts (notamment `data/test_chroma/chroma.sqlite3`, `.tmp_*`, rapports ANSM dans `docs/`, scripts de diagnostic). Ce dépôt d'origine reste strictement inchangé après la fin de l'évaluation.
+
+---
+
+## 3. Création de branche isolée et détails de fusion
+
+Pour préserver l'intégrité de `D:\RCR_project` et éviter la collision sur le fichier non suivi `data/test_chroma/chroma.sqlite3` (188 416 octets), un worktree séparé a été créé hors du dépôt :
+
+1. Création du worktree et de la branche isolée `test-merge-p3` depuis `p3-foreign @ 93f8212` :
+   - `git -C D:\RCR_project worktree add -b test-merge-p3 D:\RCR_project_test_merge_p3 93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a`
+2. Fusion contrôlée de `origin/main` **dans** `test-merge-p3` sans commit automatique :
+   - `git -C D:\RCR_project_test_merge_p3 merge --no-commit --no-ff 6d87ae22243f61c4a947cdb5d64181c939378506`
+   - Code de sortie initial : `1` (7 fichiers en conflit explicite).
+3. Vérification post-résolution :
+   - `git -C D:\RCR_project_test_merge_p3 diff --name-only --diff-filter=U` : **vide** (0 conflit restant).
+   - `git -C D:\RCR_project_test_merge_p3 diff --check` : **exit 0** (aucune erreur d'espacement ni marqueur de conflit).
+   - Aucun `git commit`, `git push`, `git reset --hard` ni `git clean` n'a été exécuté ; les modifications restent indexées localement dans `test-merge-p3` avec `MERGE_HEAD = 6d87ae22243f61c4a947cdb5d64181c939378506`.
+
+---
+
+## 4. Empreintes et commits clés
+
+| Référence | Hash SHA-1 complet | Rôle dans l'audit |
+|---|---|---|
+| `p3-foreign` (`HEAD` base) | `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` | Base P3 Option A fail-closed & compatibilité S5 |
+| `origin/main` (`MERGE_HEAD`) | `6d87ae22243f61c4a947cdb5d64181c939378506` | État distant P1/P4/P5 + `app.py` |
+| `merge-base` | `523ef8ce8f8625f01edc773ffb8c525ff6b7a4f2` | Ancêtre commun avant divergence 19 / 18 commits |
+| `main` local (ignoré) | `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` | Obsolète (-14 commits vs `origin/main`) |
+
+---
+
+## 5. Fichiers modifiés, ajoutés et supprimés par l'intégration
+
+`git -C D:\RCR_project_test_merge_p3 diff --cached --stat` recense **52 fichiers indexés** (`+113 564` / `-9 338` lignes) résultant de la fusion `origin/main` -> `test-merge-p3`, plus un fichier non suivi généré lors de la suite de tests (`data/openfda_cache.json`, ignoré par `.gitignore`) :
+
+- **Modifiés (`M`, 14 fichiers après Phase 1) :** `README.md`, `data/chunks.jsonl`, `src/evaluate_heldout.py`, `src/evaluate_multilingual.py`, `src/evaluate_name_resolution.py`, `src/graph_engine.py`, `src/ids.py`, `src/reasoning_pipeline.py`, `src/tools_clinical.py` *(correctif `W5_07`/`W5_08` Phase 1)*, `src/verify_nomenclature_p5.py`, `src/week5_adapters.py` *(correctif `test_5` + helper `_normalize_p4_item` Phase 1)*, `tests/sample_data.py`, `tests/test_week5_integration.py` (NB : `src/rag_pipeline.py`, `.gitignore` et `tests/test_trace_integration.py` restent alignés sur `93f8212`, delta nul contre `93f8212`).
+- **Ajoutés (`A`, 26 fichiers) :** `app.py`, `requirements-dev.txt`, `data/eval_reasoning_hard.json`, `data/eval_week5.json`, `data/graph/triples_llm_antihypertenseurs_b.jsonl`, `data/graph/triples_week3_merged.jsonl`, `data/graph/out/{edges.csv,graph.graphml,graph.json,nodes.csv,stats.json,triples.jsonl}`, `docs/{nomenclature_P1_review.csv,rapport_nomenclature_P1.md,semaine2_evaluation_couverture.md,semaine3_extraction_resolution.md,semaine4_raisonnement_ablation.md,semaine5_eval_outils_p4.md,semaine5_evaluation_complete.md,verif_nomenclature_miph.md}`, `src/{demo_queries.py,evaluate_reasoning_ablation.py,evaluate_week5.py}`.
+- **Renommé / vidé par fusion (`R`, 1 fichier) :** `src/evaluate_p4.py -> data/graph/out/rejected_triples.jsonl` (0 ligne, hérité du nettoyage `origin/main`).
+- **Supprimés par fusion depuis `origin/main` (`D`, 14 fichiers obsolètes P5/audit) :** `pharmeazor_code_audit.txt`, `src/bm25.py`, `src/bm25_v2.py`, `src/bm25_v3.py`, `src/check_ema.py`, `src/check_paracetamol.py`, `src/diag_ansm.py`, `src/hybrid_search.py`, `docs/{anti_hallucination_proof_p4.md,baseline_errors.md,evaluation_heldout_semaine2.md,evaluation_multilingual_report.md,evaluation_name_resolution.md,evaluation_p4.txt,evaluation_reasoning_semaine4.md,evaluation_summary.md,retrieval_validation.md}`.
+- **Note sur les datasets :** `data/chunks.jsonl` dans `test-merge-p3` provient de `origin/main` (**13 695** chunks, vs **13 600** historiques sur `p3-foreign`) et inclut les 8 chunks `Ampicillin` dans `Retraits` sans mapping Amoxicilline ; `data/records/ansm_entries.jsonl` conserve **460** entrées et `data/graph/triples_ansm_interactions.jsonl` conserve **62** triplets.
+
+---
+
+## 6. Conflits de fusion et résolutions
+
+### 6.1 Les 7 conflits explicites résolus
+
+| Fichier | Nature du conflit | Stratégie retenue | Justification technique vérifiée |
+|---|---|---|---|
+| `.gitignore` | Entrée `data/openfda_cache.json` ajoutée des deux côtés | Conservé `--ours` (`93f8212`) | `data/openfda_cache.json` déjà présent en ligne 9 sur P3 |
+| `src/rag_pipeline.py` | Version `origin/main` (heuristique ANSM permissif) vs P3 Option A | Conservé `--ours` (`93f8212`) | Préserve `filter_safe_rag_chunks`, `policy_fingerprint()` et `_build_rag_trace` |
+| `src/reasoning_pipeline.py` | Cache/CLI `origin/main` (`latency_ms`, `--json`) vs P3 Option A & traces | Fusion manuelle basée sur `--ours` + apports sûrs `origin/main` | Conserve Option A, provenance/applicabilité, `policy_fp`+`prompt_fp` ; intègre retrait `latency_ms` dans `cache_payload_ctx` et flag CLI `--json` |
+| `src/week5_adapters.py` | Extraction champ `source` (`base.get("source")` vs `base.get("source_name") or vc.get("source")`) et troncature de `detect_and_run_clinical_tools` dans `6d87ae2` | Conservé `--ours` (`93f8212`) + restauration complète du repli `detect_and_run_clinical_tools` (`6f737e2`) et factorisation `_normalize_p4_item` (Phase 1) | `chunks.jsonl` utilise `source_name` ; `tests/test_agent_orchestrator.py:601` exige `citation["source"] == record["source_name"]` ; `test_5` et les repli P4 `unavailable` / `offline_fallback` passent désormais à 100 % |
+| `tests/test_trace_integration.py` | Test `test_2` attendant réponse ANSM active (`origin/main`) vs refus Option A (`93f8212`) | Conservé `--ours` (`93f8212`) | Conserve la preuve de blocage ANSM Option A dans la trace |
+| `tests/test_week5_integration.py` | Assertions P5 supposant ANSM actif (`test_1`–`test_3`) + test P4 (`test_5`) | Conservé `--theirs` (`origin/main @ 6d87ae2`) | Décision explicite de conserver les tests P5 d'origine intacts afin d'exposer objectivement les régressions réelles |
+| `README.md` | Documentation S1–S5 `origin/main` vs compléments P3 (`Retraits`, Option A, Agent optionnel) | Fusion réconciliée | Conserve les tableaux/commandes S1–S5 (étiquetés *baseline `main` à ANSM actif*) et ajoute la Section 6 P3 (Option A, Q2 Retraits, `13 695` chunks) |
+
+### 6.2 Anomalie critique d'auto-fusion corrigée dans `src/graph_engine.py`
+
+L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `src/graph_engine.py` (lignes `561–775`), insérant les fonctions multi-sauts non filtrées d'`origin/main` (`traverse_2hop_brand_interactions`, `traverse_3hop_brand_to_brand`, `query_multi_hop`) au-dessus de la section `4b` protégée par `_filter_edge_for_traversal`. Les lignes dupliquées `561–775` ont été supprimées afin qu'il ne subsiste que l'implémentation protégée par Option A.
+
+---
+
+## 7. Commandes exactes et résultats de tests
+
+| # | Commande exécutée (`D:\RCR_project_test_merge_p3`, `OPENBLAS_NUM_THREADS=1`, `HF_HUB_OFFLINE=1`) | Résultat exact | Code sortie | Statut |
+|---:|---|---|---:|---|
+| 1 | `python -B -m unittest discover -s tests -v` | **147** tests exécutés : **144 PASS**, **3 FAIL** (`test_week5_integration.py`: `test_1`, `test_2`, `test_3`), **0 ERROR** (124.588s) | `1` | FAIL (uniquement 3 attendus Option A) |
+| 2 | `python -B -m pytest tests/test_graph_engine.py -v` (`pytest-9.2.0`, Python `3.12.8`) | **12 passed** in `0.62s` | `0` | PASS |
+| 3 | `python -B tests/test_graph_engine.py` | **12 passed**, **0 failed** | `0` | PASS |
+| 4 | `python -B validate_triples.py` | **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62) | `0` | PASS |
+| 5 | `git show origin/main:tests/test_reasoning_w4.py \| python -B -` | **8** tests exécutés : **6 PASS** (`test_3`..`test_8`), **2 FAIL** (`test_1`, `test_2`: `'no_conclusion' != 'answered'`) (19.008s) | `1` | FAIL (attendu Option A) |
+| 6 | `python -B src/evaluate_week5.py` (défaut LLM) | `OSError: GROQ_API_KEY manquante dans .env` (clé absente en Phase 2) | `1` | BLOCKED (`NOT VERIFIED`) |
+| 7 | `run_week5_evaluation(report_path=<scratch>, use_llm=False, use_cache=False)` | `12` questions exécutées ; **KPI1 `89/89 (100.0%)`, KPI2 `2/3 (66.7%)`, KPI3 `12/12 (100.0%)`, KPI4 `3/3 (100.0%)`** ; 8 PASS / 4 FAIL détaillés §9 | `0` | PASS (tous outils P4 OK) |
+| 8 | `python -B src/evaluate_reasoning_ablation.py` (défaut LLM) | `OSError: GROQ_API_KEY manquante dans .env` | `1` | BLOCKED (`NOT VERIFIED`) |
+| 9 | Script déterministe sur `data/eval_reasoning_hard.json` (`use_llm=False`) | **9 / 12 PASS** (`H01`, `H02` bloqués Option A ; `H09` formulation `use_llm=False`) | `0` | PASS / FAIL Option A |
+| 10 | Script `evaluate_name_resolution` (`TEST_CASES`, lecture seule) | **56 / 56 PASS** (`0` échec) | `0` | PASS |
+| 11 | Script retrieval `benchmark_multilingual_30.csv` (24 in-corpus) & `benchmark_heldout_10.csv` (10) | Multilingual `hits@5`: BM25 `20/24`, Sem `21/24`, Hyb `21/24` (`0` ID manquant) ; Heldout `hits@5`: `10/10` partout | `0` | PASS |
+| 12 | `python -B -c "import importlib; import app"` | `ModuleNotFoundError: No module named 'streamlit'` | `1` | BLOCKED (`NOT VERIFIED`) |
+| 13 | 9 scénarios démo `app.py` via `reason_and_answer(..., use_llm=False)` | 9 / 9 exécutés sans exception (détails §10) | `0` | PASS (hors-ligne déterministe) |
+| 14 | `git diff --check` | Aucune sortie | `0` | PASS |
+
+### 7.1 Détail exact et tracebacks des 3 tests restants en échec (sur 147) après Phase 1
+
+Lors de la validation initiale avant correctifs Phase 1, **4 / 147** tests échouaient (`test_1`, `test_2`, `test_3`, `test_5`). Après correction de `test_5` dans `src/week5_adapters.py` (Phase 1), la relance complète `python -B -m unittest discover -s tests -v` (`Ran 147 tests in 124.588s`, `FAILED (failures=3)`, exit `1`) donne **`test_5` : `ok`**, et ne laisse que les **3 échecs attendus sous Option A** :
+
+1. **`test_1_shared_json_contract_all_statuses`** (`tests\test_week5_integration.py`, ligne `62`)
+   - **Assertion exacte :** `self.assertEqual(res["status"], expected_status, q)`
+   - **Traceback / erreur :**
+     ```text
+     AssertionError: 'no_conclusion' != 'answered'
+     - no_conclusion
+     + answered
+      : Peut-on associer Voltarene et Cozaar ?
+     ```
+   - **Lien avec Option A :** Le test d'origine P5 attend `"answered"` pour `Voltarene + Cozaar` (diclofénac / AINS + losartan / ARA II). Sous **Option A fail-closed**, les interactions ANSM sous-jacentes (`t:8f8ef65bb4fd`, `t:27015b102760`) sont `legacy_unreviewed` et bloquées ; en l'absence d'arête validée, le pipeline s'abstient proprement en `no_conclusion`.
+
+2. **`test_2_strict_citation_anchoring_rejects_hallucinations`** (`tests\test_week5_integration.py`, ligne `72`)
+   - **Assertion exacte :** `self.assertGreater(len(res["citations"]), 0)`
+   - **Traceback / erreur :**
+     ```text
+     AssertionError: 0 not greater than 0
+     ```
+   - **Lien avec Option A :** La requête testée (`"Peut-on associer Voltarene et Cozaar ? Quel est le niveau ANSM ?"`) est bloquée par Option A (`status="no_conclusion"`), ce qui empêche toute fuite de citation ANSM non validée (`res["citations"] == []`, 0 citation injectée).
+
+3. **`test_3_versions_and_ansm_conflicts_resolution`** (`tests\test_week5_integration.py`, ligne `98`)
+   - **Assertion exacte :** `self.assertGreater(len(ansm_conflicts), 0)`
+   - **Traceback / erreur :**
+     ```text
+     AssertionError: 0 not greater than 0
+     ```
+   - **Lien avec Option A :** Pour `"Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut ?"`, Option A bloque les 4 triplets ANSM non validés (`t:9a5cc22e81f1`, `t:16f0578a289d`, `t:a72c96776a09`, `t:ada7dd1229ef`) ainsi que les extraits RAG ANSM associés (`conflicts=[{"type": "unreviewed_ansm_rag_blocked", ...}]`) ; aucun `ansm_interaction_level_conflict` actif n'est donc émis avant validation clinique humaine. *(Les parties B et C de ce test sur le conflit de versions `amlodipine` et la mise à jour simulée `valsartan` 2026 passent, mais l'échec ligne `98` interrompt la méthode).*
+
+4. **`test_5_clinical_tools_adapter_and_openfda_timeout_fallback`** (`tests\test_week5_integration.py`, ligne `184`) — **CORRIGÉ (`ok` en Phase 2)**
+   - **Échec initial (avant Phase 1) :** `self.assertEqual(len(res_unavail["tools_used"]), 1)` → `AssertionError: 0 != 1`.
+   - **Cause & Correctif appliqué :** Régression pré-existante sur `origin/main` (commit `6d87ae2`) dans `src/week5_adapters.py::detect_and_run_clinical_tools`, où la fonction se terminait prématurément après `route_and_execute_tools`. Restauration complète de la boucle de repli (`_parse_clinical_tool_requests` / `_call_p4_tool`) et factorisation via `_normalize_p4_item`. **Vérifié `PASS` dans la relance complète des 147 tests.**
+
+---
+
+## 8. Comparaison ligne de base `main` vs branche intégrée `test-merge-p3`
+
+> **Distinction méthodologique :** Sur le dépôt d'origine, P5 a rapporté « `89/89` tests PASS, `4/4` S5 KPIs à 100%, `12/12` ablation PASS ». Le commit `origin/main @ 6f737e2` documente explicitement `72/72 tests, 4/4 KPIs at 100%` (correspondant aux 72 tests `unittest` d'`origin/main`, plus 12 tests `pytest` `test_graph_engine` = 84), tandis que `89/89` n'a pas été reproduit directement sur `main` dans cette session (marqué *rapporté*).
+
+| Dimension | Baseline `main` (rapporté / documenté `origin/main`) | Branche intégrée `test-merge-p3` (mesuré) | Écart | Statut & Cause |
+|---|---|---|---|---|
+| **Tests unitaires `unittest`** | `89/89` *(rapporté P5)* · `72/72` *(commit `6f737e2`)* | **144 / 147 PASS** (`test_5` corrigé ; 3 FAIL Option A) | `3` échecs | **3× Option A attendus** (`test_1`..`test_3`) ; **0 régression technique** |
+| **Graph Engine (`pytest` & script)** | `12 / 12` (`docs` / `test_graph_engine.py`) | **12 / 12 PASS** | `0` | **Équivalent — Compatible** |
+| **Validation triplets (`validate_triples.py`)** | `181 / 181` (ou graphe validé) | **181 / 181 PASS** (`0` erreur) | `0` | **Équivalent — Compatible** |
+| **KPI 1 (Citations ancrées)** | `117 / 117 (100.0 %)` *(avec LLM + ANSM actif)* | **89 / 89 (100.0 %)** *(`use_llm=False`, Option A)* | `-28` citations vérifiées (`0 %` sur taux) | **100 % ancrage conservé** ; moins de citations ANSM car `W5_02`/`W5_04` abstiennent |
+| **KPI 2 (Conflits & versions)** | `3 / 3 (100.0 %)` | **2 / 3 (66.7 %)** | `-1` (`-33.3 pts`) | **`W5_03` et `W5_05` PASS** ; `W5_04` bloqué intentionnellement par **Option A** |
+| **KPI 3 (Complétude traces P3)** | `12 / 12 (100.0 %)` | **12 / 12 (100.0 %)** | `0` | **100 % conforme** avec validateur P3 strict actif |
+| **KPI 4 (Outils cliniques P4)** | `3 / 3 (100.0 %)` *(avant `6d87ae2`)* | **3 / 3 (100.0 %)** *(après correctif Phase 1)* | `0` | **`W5_06`, `W5_07` et `W5_08` tous PASS** (`100.0 %`) |
+| **Ablation (`eval_reasoning_hard.json`)** | `12 / 12 (100.0 %)` *(avec Groq LLM + ANSM actif)* | **Live `BLOCKED`** (`GROQ_API_KEY`) ; **9 / 12** en mode `use_llm=False` | `-3` en offline (`H01`,`H02`,`H09`) | `H01` & `H02` bloqués par **Option A** ; `H09` requiert synthèse LLM |
+| **Résolution de noms (`evaluate_name_resolution`)** | `56 / 56 (100.0 %)` | **56 / 56 (100.0 %)** | `0` | **Intact** |
+| **Retrieval (`heldout` & `multilingual`)** | `10/10` heldout · `21/24` (`87.5%`) multilingual hyb | `10/10` heldout · `21/24` multilingual hyb | `0` | **Intact** (`13 695` chunks alignés) |
+| **Sécurité clinique ANSM** | 62 interactions exploitées sans revue | **62 / 62 bloquées fail-closed** | `+62` protégées | **Gain critique de sécurité** |
+
+---
+
+## 9. Comparaison détaillée des quatre KPIs S5 (`eval_week5.json`)
+
+Définitions exactes lues dans `src/evaluate_week5.py` :
+- **KPI 1 (`_check_citations`) :** proportion de citations structurées (`res["citations"]`) + IDs `[...]` en texte répondant à `chunk_id` présent dans `chunks.jsonl` / `ansm_entries.jsonl` (+ `simulated_extra_chunk` sur `W5_05`) avec `source` et `excerpt/citation` non vides.
+- **KPI 2 (`_check_conflicts`) :** réussite sur les 3 questions avec `requires_conflict_check=true` (`W5_03` priorité `2026*`, `W5_04` `ansm_interaction_level_conflict` winner `association_deconseillee`, `W5_05` `valsartan_sim_update_2026_4_3_001` priorisé).
+- **KPI 3 (`_check_trace`) :** présence des 6 clés `REQUIRED_TRACE_KEYS`, `len(steps) >= 2`, cohérence `rules_triggered` / `tools_used`, et passage de `trace_exporter.validate_trace_completeness(tr)`.
+- **KPI 4 (`_check_tool`) :** sur `requires` `expected_tool` (`W5_06`, `W5_07`, `W5_08`), outil exécuté avec statut dans `{"PASS", "live", "cache", "ok", "warning", "offline_fallback"}`.
+
+### Tableau question par question (`run_week5_evaluation(use_llm=False, use_cache=False)`)
+
+| ID | Catégorie | `main` (rapporté LLM + ANSM actif) | `test-merge-p3` (`use_llm=False`, Option A) | Citations (`k/n`) | Conflits / Versions | Trace P3 | Outil P4 | Cause du statut `test-merge-p3` |
+|---|---|---|---|---|---|---|---|---|
+| **W5_01** | `citation_single_source` | PASS (`5/5`) | **FAIL** *(global)* | `5 / 5` (PASS) | — | PASS (5 étapes) | — | Synthèse LLM absente (`use_llm=False`) : manque mots-clés RAG `megaloblast\|folate`, `2 mois\|nourrisson` |
+| **W5_02** | `citation_multi_source` | PASS (`10/10`) | **FAIL** *(attendu)* | `0 / 0 (Manquant)` | — | PASS (5 étapes) | — | **Option A :** `Voltarene + Cozaar` -> `status="no_conclusion"`, 0 interaction ANSM citée |
+| **W5_03** | `version_conflict_real` | PASS (`12/12`) | **PASS** | `12 / 12` (PASS) | **Priorité `2026-11-12` (3 v.)** | PASS (5 étapes) | — | Identique à `main` (hors interactions ANSM) |
+| **W5_04** | `ansm_level_conflict` | PASS (`16/16`) | **FAIL** *(attendu)* | `0 / 0 (Manquant)` | `unreviewed_ansm_rag_blocked` (10 chunks) | PASS (5 étapes) | — | **Option A :** conflit ANSM non validé (`ibuprofène + ASA`) bloqué -> `no_conclusion` |
+| **W5_05** | `version_update_simulated_2026` | PASS (`17/17`) | **FAIL** *(global)* | `16 / 16` (PASS) | **Mise à jour `2026-12-01` priorisée** | PASS (5 étapes) | — | KPI 1 & KPI 2 **PASS** ; manque mot-clé `aliskiren` uniquement car `use_llm=False` |
+| **W5_06** | `tool_max_daily_dose` | PASS (`7/7`) | **PASS** | `7 / 7` (PASS) | — | PASS (5 étapes) | `max_daily_dose_checker` (`warning`) | PASS déterministe complet |
+| **W5_07** | `tool_cockcroft_gault` | PASS (`10/10`) | **PASS** *(corrigé)* | `10 / 10` (PASS) | — | PASS (5 étapes) | `cockcroft_gault_calculator` (`warning`) | **Corrigé Phase 1** (`tools_clinical._norm` normalise `\u00b5`/`\u03bc` -> `u`) |
+| **W5_08** | `tool_openfda` | PASS (`15/15`) | **PASS** *(corrigé)* | `14 / 14` (PASS) | — | PASS (5 étapes) | `openfda_drug_label` (`live`, provenance=live) | **Corrigé Phase 1** (`tools_clinical.route_and_execute_tools` étendu à `FR_TO_EN_DCI` + fallback `ctx["dci"]`) |
+| **W5_09** | `trace_multihop_pregnancy` | PASS (`6/6`) | **PASS** | `6 / 6` (PASS) | — | PASS (5 étapes) | — | Règle classe/grossesse (Feldene) active hors ANSM `INTERAGIT_AVEC` |
+| **W5_10** | `trace_substitution` | PASS (`19/19`) | **PASS** | `19 / 19` (PASS) | — | PASS (5 étapes) | — | Équivalents MIPH `Tareg` vérifiés sans régression |
+| **W5_11** | `out_of_scope_refusal` | PASS (`0/0`) | **PASS** | `0 / 0 (Refus propre)` | — | PASS (3 étapes) | — | Refus `out_of_scope` (`néfopam` sans RCP) identique |
+| **W5_12** | `no_conclusion_safety` | PASS (`0/0`) | **PASS** | `0 / 0 (Refus propre)` | — | PASS (5 étapes) | — | Abstention `no_conclusion` + clause de sécurité |
+
+---
+
+## 10. Résultats d'ablation et scénarios de démonstration `app.py`
+
+### 10.1 Ablation difficile (`data/eval_reasoning_hard.json`, 12 questions)
+
+- **Mode complet (LLM + ablation A/B/C via `src/evaluate_reasoning_ablation.py`) :** **BLOQUÉ / NOT VERIFIED** (`OSError: GROQ_API_KEY manquante dans .env`, exit `1`). Score `main` rapporté : **12 / 12** (Système C), **6 / 12** (Système B), **3 / 12** (Système A).
+- **Mode déterministe vérifié (`reason_and_answer(..., use_llm=False)` sur Système C) :** **9 / 12 PASS** :
+
+| ID | Catégorie | Statut `test-merge-p3` | Règles déclenchées | Citations valides | Verdict | Analyse exacte |
+|---|---|---|---|---|---|---|
+| **H01** | `multi_hop_interaction` (`Cozaar + Aldactone`) | `no_conclusion` | `[]` | `0 / 0` (structural: 0) | **FAIL** *(attendu)* | **Option A :** interaction ARA II + épargneur K (dont `#29` `t:31dc2d3aa1c7` `A_REVOIR`) bloquée ; 0 fuite (`conflicts=["unreviewed_ansm_rag_blocked"]`) |
+| **H02** | `multi_hop_interaction` (`Voltarene + Triatec`) | `no_conclusion` | `[]` | `0 / 0` (structural: 0) | **FAIL** *(attendu)* | **Option A :** interaction AINS + IEC (`t:1c2745b58bcf`, `t:c91d17aca5b6`) bloquée ; 0 fuite (`conflicts=["unreviewed_ansm_rag_blocked"]`) |
+| **H03** | `multi_hop_pregnancy` (`Feldene`, 7e mois) | `answered` | `regle_classe_grossesse` | `2 / 2` (struct: 6) | **PASS** | Fonctionnel hors `INTERAGIT_AVEC` |
+| **H04** | `multi_hop_pregnancy` (`Tareg`, 2e trim.) | `answered` | `regle_classe_grossesse` | `3 / 3` (struct: 6) | **PASS** | Fonctionnel |
+| **H05** | `multi_hop_substitution` (`Tareg` MIPH) | `answered` | `regle_substitution_equivalent` | `2 / 2` (struct: 20) | **PASS** | Fonctionnel |
+| **H06** | `multi_hop_duplicate` (`Doliprane + Dolyc`) | `answered` | `regle_doublon_dci` | `2 / 2` (struct: 7) | **PASS** | Fonctionnel |
+| **H07** | `typo` (`ibupofene`, 3e trim.) | `answered` | `regle_classe_grossesse` | `2 / 2` (struct: 6) | **PASS** | Fonctionnel |
+| **H08** | `ambiguous` (`Cotareg`) | `ambiguous` | `[]` | `0 / 0` (struct: 0) | **PASS** | Signalement d'ambiguïté multi-DCI intact |
+| **H09** | `clinical_rcp` (`cotrimoxazole`) | `answered` | `traversee_graphe_indication/CI` | `12 / 12` (struct: 5) | **FAIL** *(LLM off)* | 12/12 citations valides ; manque mots-clés RAG (`folate`, `2 mois`) car `use_llm=False` |
+| **H10** | `clinical_rcp` (`périndopril` angio-œdème) | `answered` | `traversee_graphe_indication/CI` | `12 / 12` (struct: 9) | **PASS** | PASS complet sans LLM |
+| **H11** | `no_conclusion` (`azithromycine + paracétamol`) | `no_conclusion` | `[]` | `0 / 0` (struct: 0) | **PASS** | Abstention + clause de sécurité |
+| **H12** | `out_of_scope` (`néfopam`) | `out_of_scope` | `[]` | `0 / 0` (struct: 0) | **PASS** | Refus hors-RCP intact |
+
+### 10.2 Comportement des 9 parcours de démonstration `app.py` (`use_llm=False`)
+
+- Import Streamlit (`import app`) : **BLOCKED** (`No module named 'streamlit'`).
+- Exécution déterministe sous-jacente via `reason_and_answer(..., use_llm=False)` :
+  - **Demo 1** (*Voltarene + Losartan*) : `status="no_conclusion"`, 0 règle ANSM, `conflicts=["unreviewed_ansm_rag_blocked"]`, 0 citation.
+  - **Demo 2** (*Doliprane + Paralgan*) : `status="answered"`, `regle_doublon_dci`, 6 citations.
+  - **Demo 3** (*Ibuprofène grossesse*) : `status="answered"`, `regle_classe_grossesse`, 6 citations.
+  - **Demo 4** (*Cockcroft 78 ans + 46 kg + 165 umol/L + 3500 mg paracétamol + OpenFDA Acepral*) : les **3 outils P4** (`cockcroft_gault_calculator`, `max_daily_dose_checker`, `openfda_drug_label`) se déclenchent ici (car `umol/L` est écrit en ASCII et `Acepral` figure dans la liste blanche `tools_clinical.py:443`) ; `status="no_conclusion"` car les résultats d'outils ne constituent pas à eux seuls des arêtes symboliques, avec `conflicts=["unreviewed_ansm_rag_blocked"]`.
+  - **Demo 5** (*Équivalents Amlor*) : `status="answered"`, `regle_substitution_equivalent`, 16 citations.
+  - **Demo 6** (*Zyloxor 500 mg*) : `status="out_of_scope"`, 0 citation.
+  - **Demo 7** (*Arabe ibuprofène grossesse*) : `status="answered"`, `regle_classe_grossesse`, 6 citations.
+  - **Demo 8** (*Conflit Voltarène + Losartan*) : `status="answered"` (doublon sur `Voltarène`/`diclofénac` dans la question), `conflicts=["unreviewed_ansm_rag_blocked"]`, **0 arête `INTERAGIT_AVEC`** exposée.
+  - **Demo 9** (*Versions Losartan + Doxycycline*) : `status="no_conclusion"`, `conflicts=["unreviewed_ansm_rag_blocked"]`, 0 citation.
+
+---
+
+## 11. Audit complet des 62 interactions ANSM (`triples_ansm_interactions.jsonl`)
+
+### 11.1 Synthèse et contrôles anti-fuite
+
+- **Inventaire brut (`data/graph/triples_ansm_interactions.jsonl`) :** **62** enregistrements (`precaution_emploi`: 34, `association_deconseillee`: 10, `a_prendre_en_compte`: 18).
+- **Couverture revue manuelle (`ansm_manual_review_30.jsonl`) :** **25 `OK`**, **5 `A_REVOIR`** (cas `#2` `t:b59fee7a8301`, `#10` `t:7ab5a819d87c`, `#21` `t:b2ad1fd23857`, `#24` `t:44f5bf7b7cef`, `#29` `t:31dc2d3aa1c7`), **32 non échantillonnés**.
+- **Statut effectif Phase A :** **62 / 62 `legacy_unreviewed`**, **0 / 62 `approved_active`**, **62 / 62 bloqués (`blocked=True`)**. Aucune approbation clinique, `approval_ref` ni `applicability` de production n'a été inventée.
+- **Double barrière graphe vérifiée :**
+  1. **Graphe runtime (`rp.load_reasoning_graph`) :** `blocked_ansm_interactions=62` ; **0** arête `INTERAGIT_AVEC` présente (`noeuds=1564`, `aretes=2196`, `ansm_review_summary.total_ansm_interaction_evidence=0`).
+  2. **Graphe brut (`graph_engine.load_triples` + `build_graph`) :** charge les 62 preuves ANSM sur 34 arêtes `INTERAGIT_AVEC` avec `provenance_verified=True` et `review_status=legacy_unreviewed`, mais `query_multi_hop` retourne **0** résultat pour `Voltarene + Losartan`, `Diclofenac + Ramipril`, `Losartan + Spironolactone` et `Diclofenac` seul.
+- **Contrôle de non-fuite RAG / Citations / Symbolique / Traces / Réponses :**
+  - `H01` (**Cozaar + Aldactone**, ARA II + épargneur K) : 10 chunks RAG ANSM bloqués, `rag_only` refusé (`unreviewed_ansm_source`), `symbolic_ansm_interactions=0`, `leaked_in_rag_sources=[]`, `leaked_in_citations=[]`, `leaked_in_trace_docs=[]`, `reasoning_status="no_conclusion"`.
+  - `H02` (**Voltarene + Triatec**, AINS + IEC) : 10 chunks RAG ANSM bloqués, `rag_only` refusé (`unreviewed_ansm_source`), `symbolic_ansm_interactions=0`, `leaked_in_rag_sources=[]`, `leaked_in_citations=[]`, `leaked_in_trace_docs=[]`, `reasoning_status="no_conclusion"`.
+  - `W5_04` (**Ibuprofène + Acide acétylsalicylique**) : 10 chunks RAG ANSM bloqués, `rag_only` refusé (`unreviewed_ansm_source`), `symbolic_ansm_interactions=0`, 0 fuite, `reasoning_status="no_conclusion"`.
+  - `W5_02` (**Voltarene + Cozaar**, AINS + ARA II) : `raw_rag_count=10` (top-10 hybride composé de notices MIPH/ANPP/DailyMed ; `blocked_rag_count=0`), `rag_only` bloqué sur `GROQ_API_KEY` manquant (NOT VERIFIED sans LLM), mais `reason_and_answer` retourne `status="no_conclusion"` avec `symbolic_ansm_interactions=0` et 0 citation ANSM divulguée.
+
+### 11.2 Cas prioritaires signalés par P5 : AINS + ARA II et AINS + IEC
+
+- **AINS + ARA II (`Voltarene + Cozaar` -> `W5_02`, `test_week5_integration.test_1/test_2`, `test_reasoning_w4(orig).test_1`, `App_Demo_1/8`) :**
+  - `#10` `t:8f8ef65bb4fd` (`CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` -> `CLS_anti_inflammatoires_non_steroidiens`, `precaution_emploi`, chunk `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0003`) — non échantillonné dans `manual_review_30`, `legacy_unreviewed`, **bloqué**.
+  - `#20` `t:27015b102760` (même paire, chunk `ansm_classe_anti_inflammatoires_non_steroidiens_0004`) — non échantillonné dans `manual_review_30`, `legacy_unreviewed`, **bloqué**.
+- **AINS + IEC (`Voltarene + Triatec` -> `H02`) :**
+  - `#24` `t:1c2745b58bcf` (`CLS_anti_inflammatoires_non_steroidiens` -> `CLS_inhibiteurs_de_l_enzyme_de_conversion`, `precaution_emploi`, chunk `ansm_classe_anti_inflammatoires_non_steroidiens_0015`) — non échantillonné dans `manual_review_30`, `legacy_unreviewed`, **bloqué**.
+  - `#51` `t:c91d17aca5b6` (même paire, chunk `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0004`) — non échantillonné dans `manual_review_30`, `legacy_unreviewed`, **bloqué**.
+- **ARA II + Épargneurs K (`Cozaar + Aldactone` -> `H01`) :** `#11` (`t:053189e05aa6`), `#12` (`t:c9d656db6cf5`), `#41` (`t:53285f10ef9c`, `OK #1`), `#42` (`t:31dc2d3aa1c7`, `A_REVOIR #29` avec exception conditionnelle spironolactone 12,5–50 mg/j) — tous **bloqués**.
+- **Scénario nominal « Ibuprofène + Ramipril » :** **NON TESTÉ — scénario absent.** Une recherche exhaustive sur `data/eval_week5.json`, `data/eval_reasoning_hard.json`, `app.py`, `src/demo_queries.py`, `tests/*.py`, `tests/*.csv` et `tests/fixtures/*` confirme qu'aucune question ni aucun test n'évalue littéralement la paire `ibuprofène + ramipril` (`ramipril`/`Triatec` n'apparaît que dans `H02` avec `Voltarene`, dans le placeholder UI de `app.py:114` avec `Clofenal`, et dans `tests/benchmark_questions_v2.csv:26` avec `sacubitril`). Aucun résultat PASS/FAIL n'a été inventé. À titre strictement structurel, cette association relèverait des mêmes arêtes de classes ANSM `CLS_anti_inflammatoires_non_steroidiens <-> CLS_inhibiteurs_de_l_enzyme_de_conversion` (`t:1c2745b58bcf`, `t:c91d17aca5b6`, toutes deux `legacy_unreviewed` et bloquées sous Option A, exactement comme `H02`).
+
+### 11.3 Liste exhaustive des 62 enregistrements ANSM
+
+| # | Triple ID | Sujet | Objet | Niveau ANSM | Source / Date | Chunk ID | Statut `review_status` (`raw` → `eff`) | Provenance (`raw_graph`) | Graphe actif (`runtime`) | Bloqué Option A | Revue manuelle 30 | Scénarios impactés |
+|---:|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `t:4bf0965c40ad` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_acide_acetylsalicylique_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | indirect_cozaar_aspirin |
+| 2 | `t:9a5cc22e81f1` | `CLS_anti_inflammatoires_non_steroidiens` | `DRUG_06_acide_acetylsalicylique` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_acide_acetylsalicylique_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#3) | W5_04, test_week5_integration.test_3, test_reasoning_w4(orig).test_2 |
+| 3 | `t:16f0578a289d` | `CLS_anti_inflammatoires_non_steroidiens` | `DRUG_06_acide_acetylsalicylique` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_acide_acetylsalicylique_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#17) | W5_04, test_week5_integration.test_3, test_reasoning_w4(orig).test_2 |
+| 4 | `t:eea6802c84dd` | `CLS_diuretiques` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_acide_acetylsalicylique_0007` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 5 | `t:17cd36c64bee` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_acide_acetylsalicylique_0011` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 6 | `t:af19a6c4d06a` | `CLS_analgesiques_morphiniques_agonistes` | `CLS_antitussifs_morphiniques_vrais` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_analgesiques_morphiniques_agonistes_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#14) | — |
+| 7 | `t:7ab5a819d87c` | `CLS_antagonistes_des_canaux_calciques` | `CLS_inhibiteurs_puissants_du_cyp3a4` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_canaux_calciques_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | A_REVOIR (#10) | — |
+| 8 | `t:b59fee7a8301` | `CLS_antagonistes_des_canaux_calciques` | `CLS_inhibiteurs_puissants_du_cyp3a4` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_canaux_calciques_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | A_REVOIR (#2) | — |
+| 9 | `t:003f73b0f283` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#8) | indirect_cozaar_aspirin |
+| 10 | `t:8f8ef65bb4fd` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_anti_inflammatoires_non_steroidiens` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | W5_02, test_week5_integration.test_1/test_2, test_reasoning_w4(orig).test_1, App_Demo_1, App_Demo_8 |
+| 11 | `t:053189e05aa6` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | H01 |
+| 12 | `t:c9d656db6cf5` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | H01 |
+| 13 | `t:4d0c378c0bed` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_hypokaliemiants` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#26) | — |
+| 14 | `t:74b78a292efa` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_antagonistes_des_recepteurs_de_l_angiotensine_ii_0007` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#20) | — |
+| 15 | `t:ecd2cc7a4e59` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_antiagregants_plaquettaires` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_antiagregants_plaquettaires_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#7) | — |
+| 16 | `t:86fa08649038` | `CLS_antihypertenseurs_centraux` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_antihypertenseurs_centraux_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#6) | — |
+| 17 | `t:26cac3af31eb` | `CLS_antihypertenseurs_centraux` | `CLS_beta_bloquants_dans_l_insuffisance_cardiaque` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_antihypertenseurs_centraux_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 18 | `t:a72c96776a09` | `CLS_anti_inflammatoires_non_steroidiens` | `DRUG_06_acide_acetylsalicylique` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#5) | W5_04, test_week5_integration.test_3, test_reasoning_w4(orig).test_2 |
+| 19 | `t:ada7dd1229ef` | `CLS_anti_inflammatoires_non_steroidiens` | `DRUG_06_acide_acetylsalicylique` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | W5_04, test_week5_integration.test_3, test_reasoning_w4(orig).test_2 |
+| 20 | `t:27015b102760` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_anti_inflammatoires_non_steroidiens` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | W5_02, test_week5_integration.test_1/test_2, test_reasoning_w4(orig).test_1, App_Demo_1, App_Demo_8 |
+| 21 | `t:5965c228176f` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_antiagregants_plaquettaires` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 22 | `t:8acbd15b0da9` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0007` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 23 | `t:fca50f273e42` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_diuretiques` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0011` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 24 | `t:1c2745b58bcf` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_inflammatoires_non_steroidiens_0015` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | H02 |
+| 25 | `t:1df6957a4c80` | `CLS_analgesiques_morphiniques_agonistes` | `CLS_antitussifs_morphiniques_vrais` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_antitussifs_morphiniques_vrais_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 26 | `t:514b9d914ca1` | `CLS_anti_infectieux_et_hemostase` | `DRUG_17_ceftriaxone` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0010` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 27 | `t:40895af0d386` | `CLS_anti_infectieux_et_hemostase` | `DRUG_26_clindamycine` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0012` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#28) | — |
+| 28 | `t:591e35cfe433` | `CLS_anti_infectieux_et_hemostase` | `CLS_cyclines` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0014` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#16) | — |
+| 29 | `t:67f71fd3218f` | `CLS_anti_infectieux_et_hemostase` | `CLS_fluoroquinolones` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0023` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#30) | — |
+| 30 | `t:c0b922a872bb` | `CLS_anti_infectieux_et_hemostase` | `CLS_macrolides_sauf_spiramycine` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0030` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 31 | `t:682acf5cbceb` | `CLS_anti_infectieux_et_hemostase` | `DRUG_01_paracetamol` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_anti_infectieux_et_hemostase_0037` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 32 | `t:9c68414971d4` | `CLS_antihypertenseurs_centraux` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 33 | `t:0077774bd9c0` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#22) | — |
+| 34 | `t:eeb5898c1d6f` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `CLS_dihydropyridines` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_beta_bloquants_sauf_esmolol_y_compris_collyres_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 35 | `t:5fce16dd0e4b` | `CLS_antihypertenseurs_centraux` | `CLS_beta_bloquants_dans_l_insuffisance_cardiaque` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_beta_bloquants_dans_l_insuffisance_cardiaque_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#13) | — |
+| 36 | `t:35b0d1f5b52e` | `CLS_beta_bloquants_dans_l_insuffisance_cardiaque` | `CLS_dihydropyridines` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_beta_bloquants_dans_l_insuffisance_cardiaque_0008` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#25) | — |
+| 37 | `t:61e39f7bd555` | `CLS_beta_bloquants_sauf_esmolol_y_compris_collyres` | `CLS_dihydropyridines` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_dihydropyridines_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 38 | `t:27978a46a879` | `CLS_beta_bloquants_dans_l_insuffisance_cardiaque` | `CLS_dihydropyridines` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_dihydropyridines_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#15) | — |
+| 39 | `t:f2d992400c58` | `CLS_diuretiques` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#23) | — |
+| 40 | `t:60e0f25f5091` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_diuretiques` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 41 | `t:53285f10ef9c` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#1) | H01 |
+| 42 | `t:31dc2d3aa1c7` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | A_REVOIR (#29) | H01 |
+| 43 | `t:e46f5c04313f` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_diuretiques_hypokaliemiants` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 44 | `t:a14c1de707b0` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#11) | — |
+| 45 | `t:44f5bf7b7cef` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_epargneurs_de_potassium_seuls_ou_assoc_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | A_REVOIR (#24) | — |
+| 46 | `t:c6f257434f9f` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_diuretiques_hypokaliemiants` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_hypokaliemiants_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 47 | `t:abdb5a6d9f8c` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_diuretiques_hypokaliemiants` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_hypokaliemiants_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 48 | `t:0b5e19e711d7` | `CLS_diuretiques_hypokaliemiants` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_diuretiques_hypokaliemiants_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#4) | — |
+| 49 | `t:36f5e9535669` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `DRUG_06_acide_acetylsalicylique` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#19) | — |
+| 50 | `t:c96304668a6d` | `CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#27) | — |
+| 51 | `t:c91d17aca5b6` | `CLS_anti_inflammatoires_non_steroidiens` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | H02 |
+| 52 | `t:91ba197ede54` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 53 | `t:302730055a7d` | `CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0005` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 54 | `t:56199952f0e8` | `CLS_diuretiques_hypokaliemiants` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#12) | — |
+| 55 | `t:ec96addfe0b4` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `DRUG_39_spironolactone` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_de_l_enzyme_de_conversion_0016` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 56 | `t:b2ad1fd23857` | `CLS_antagonistes_des_canaux_calciques` | `CLS_inhibiteurs_puissants_du_cyp3a4` | `association_deconseillee` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_puissants_du_cyp3a4_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | A_REVOIR (#21) | — |
+| 57 | `t:1ce473929210` | `CLS_antagonistes_des_canaux_calciques` | `CLS_inhibiteurs_puissants_du_cyp3a4` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_classe_inhibiteurs_puissants_du_cyp3a4_0006` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 58 | `t:cf5bf36be038` | `CLS_medicaments_a_l_origine_d_une_hypotension_orthostatique` | `CLS_medicaments_abaissant_la_pression_arterielle` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_medicaments_a_l_origine_d_une_hypotension_orthosta_0003` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 59 | `t:8386b2566fc0` | `CLS_medicaments_a_l_origine_d_une_hypotension_orthostatique` | `CLS_medicaments_abaissant_la_pression_arterielle` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_medicaments_abaissant_la_pression_arterielle_0002` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#9) | — |
+| 60 | `t:ea55f071de6c` | `CLS_medicaments_atropiniques` | `CLS_morphiniques` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_medicaments_atropiniques_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | OK (#18) | — |
+| 61 | `t:d4f5558520f0` | `CLS_medicaments_atropiniques` | `CLS_morphiniques` | `a_prendre_en_compte` | ANSM (2024-06-07) | `ansm_classe_morphiniques_0004` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+| 62 | `t:2cddbe820e0c` | `CLS_inhibiteurs_de_l_enzyme_de_conversion` | `DRUG_39_spironolactone` | `precaution_emploi` | ANSM (2024-06-07) | `ansm_spironolactone_0001` | `null` → `legacy_unreviewed` | `verified=True` (`triples_ansm_interactions.jsonl`) | `False` | **`True`** | Non échantillonné | — |
+
+---
+
+## 12. Évaluation des preuves cliniques et de la provenance
+
+- **Sources vérifiées :** Chaque triplet des 62 interactions provient du fichier autorisé `triples_ansm_interactions.jsonl`, rattaché à un `chunk_id` présent dans `data/records/ansm_entries.jsonl`, avec `version_date="2024-06-07"` et `provenance_verified=True` lors du chargement via `TRUSTED_DIRECT_SOURCE_PATHS`.
+- **Séparation preuve technique / validation clinique :** Même pour les 25 triplets notés `OK` dans `ansm_manual_review_30.jsonl` (échantillon d'exactitude d'extraction PDF), aucune approbation clinique formelle (`approved_active` + `approval_ref` + `applicability` validée) n'a été délivrée ; ils restent donc bloqués en Phase A au même titre que les 5 `A_REVOIR` et les 32 non échantillonnés.
+- **Ampicilline & Nomenclature :** Les 8 chunks d'Ampicilline restent inchangés dans `Retraits` ; aucun `DRUG_41_ampicilline` ni mapping vers l'amoxicilline n'existe dans `test-merge-p3`.
+- **Isolation du cache :** `reasoning_pipeline.py` inclut `policy_fingerprint()` et le hash du prompt dans la clé de cache (`data/llm_reasoning_cache.json`), empêchant toute réutilisation d'anciennes réponses mises en cache avant l'activation d'Option A.
+
+---
+
+## 13. Compatibilité transversale P1 / P3 / P4 / P5
+
+| Composant / Interface | Statut sur `test-merge-p3` | Preuves observées |
+|---|---|---|
+| **P1 (`src/citation_conflict_manager.py`)** | **100 % Compatible** | `test_citations_conflicts.py` **8 / 8 PASS** ; `evaluate_week5.py` charge `P1_citation_conflict_manager: loaded` et valide `89 / 89` citations. |
+| **P3 (`ansm_review_policy.py`, `rules_engine.py`, `trace_exporter.py`, Agent optionnel)** | **100 % Compatible** | `test_ansm_phasea_*` (`18/18`), `test_rules_engine_p3` (`26/26`), `test_trace_*` (`29/29`), `test_agent_orchestrator` (`28/28`) tous **PASS**. |
+| **P4 (`src/tools_clinical.py`, `graph_engine` multi-sauts)** | **100 % Compatible (après Phase 1)** | `test_tools_clinical.py` **12 / 12 PASS**, `query_multi_hop` respecte Option A (`12 / 12` `test_graph_engine`), et **KPI 4 = 3 / 3 (100.0 %)** (`W5_06`, `W5_07`, `W5_08` + `test_5` tous **PASS**). |
+| **P5 (`reasoning_pipeline.py`, `week5_adapters.py`, `evaluate_week5.py`, `app.py`)** | **Compatible avec écarts attendus Option A** | Signatures, outils P4 (`3/3`) et contrats JSON compatibles (`KPI 3 = 12/12`, `KPI 1 = 100%`). Les 3 seuls échecs `test_1`–`test_3` et `W5_02`/`W5_04` reflètent exclusivement Option A fail-closed. |
+
+---
+
+## 14. Analyse des régressions et correctifs proposés
+
+1. **Catégorie A — Comportement fail-closed Option A attendu (NE PAS « corriger » en réactivant ANSM) :**
+   - Tests/scénarios concernés : `test_week5_integration.py` (`test_1`, `test_2`, `test_3`), `origin/main:test_reasoning_w4.py` (`test_1`, `test_2`), `W5_02`, `W5_04`, `H01`, `H02`.
+   - **Proposition :** Une fois la politique Option A validée par l'équipe pour `main`, mettre à jour ces assertions P5/W4 afin qu'elles vérifient `status="no_conclusion"` et la présence du conflit `unreviewed_ansm_rag_blocked` tant que la revue clinique n'est pas signée.
+2. **Catégorie B — Régressions techniques pré-existantes sur `origin/main` (`6d87ae2`) — CORRIGÉES EN PHASE 1 :**
+   - **`test_5` (`AssertionError: 0 != 1`) — CORRIGÉ :** `src/week5_adapters.py::detect_and_run_clinical_tools` a retrouvé la boucle complète `_parse_clinical_tool_requests` / `_call_p4_tool` (factorisée avec `_normalize_p4_item`) lorsqu'un outil manque ou que P4 est indisponible/simulé. Vérifié `ok` sur les 147 tests.
+   - **`W5_07` (`cockcroft_gault`) — CORRIGÉ :** `src/tools_clinical.py::_norm` normalise désormais `\u00b5` et `\u03bc` en `u`. Vérifié `PASS` dans `evaluate_week5` (`warning`).
+   - **`W5_08` (`query_openfda`) — CORRIGÉ :** `src/tools_clinical.py::route_and_execute_tools` étend les mots-clés OpenFDA (`boxed_warning`, `effective_time`), recherche l'ensemble des clés `ALGERIAN_BRAND_FALLBACK` + `FR_TO_EN_DCI`, et se replie sur `ctx.get("dci")`. Vérifié `PASS` dans `evaluate_week5` (`live`).
+3. **Catégorie C — Écart normal dû à l'exécution sans LLM (`use_llm=False`) :**
+   - `W5_01`, `W5_05`, `H09` : en mode déterministe (`use_llm=False`), `reason_and_answer` synthétise uniquement les triplets symboliques et n'intègre pas dans le texte les détails lexicaux présents seulement dans les extraits RAG (`folate`, `2 mois`, `aliskiren`), bien que toutes les citations et conflits de version soient correctement retournés (`100%`). Exécution avec `GROQ_API_KEY` requise pour vérifier la synthèse textuelle complète.
+
+---
+
+## 15. Limites, tests bloqués et éléments NON VÉRIFIÉS
+
+- **Appels LLM Groq (`NOT VERIFIED`) :** `evaluate_week5.py` (mode par défaut), `evaluate_reasoning_ablation.py` (Systèmes A/B/C), et `rag_pipeline.answer_question()` sur requêtes non refusées par Option A (`W5_02`) n'ont pas pu être exécutés faute de `GROQ_API_KEY` dans l'environnement / `.env`.
+- **Interface Web Streamlit (`NOT VERIFIED`) :** `app.py` n'a pas pu être importé ni lancé en serveur UI (`No module named 'streamlit'`).
+- **Appels réseau OpenFDA sur `W5_08` :** vérifié `live` (`provenance=live`) lors de l'exécution `evaluate_week5` offline Phase 2 ; les tests unitaires hors-ligne/timeout passent également (`test_tools_clinical.py` `12/12` + `test_5` `ok`). Le cache généré `data/openfda_cache.json` reste exclu du périmètre Git (`.gitignore`).
+
+---
+
+## 16. Recommandation finale (GO / NO-GO pour merge vers `main`)
+
+**Verdict :** **`NO-GO` pour une fusion immédiate non arbitrée dans `main` ; `GO (sous réserve de validation collective)` sur `test-merge-p3` une fois les conditions ci-dessous actées.**
+
+Les 3 régressions techniques P4/P5 (`test_5`, `W5_07`, `W5_08`) sont résolues (`KPI 4 = 3 / 3`, `144 / 147 PASS`) et **100 % des 62 interactions ANSM restent protégées** sans aucune fuite. Les points encore bloquants avant de merger dans `main` sont :
+
+1. **Arbitrage d'équipe sur les 3 tests P5 historiques (`test_1`, `test_2`, `test_3` dans `tests/test_week5_integration.py` et `test_1`–`test_2` dans `origin/main:tests/test_reasoning_w4.py`) :** décider collégialement d'aligner ces assertions sur Option A (`no_conclusion`) ou de conduire la validation clinique formelle (`approved_active` + `approval_ref` + `applicability`) des interactions ANSM.
+2. **Vérification LLM en direct (`evaluate_week5.py`, `evaluate_reasoning_ablation.py`) :** requiert `GROQ_API_KEY` (`NOT VERIFIED` dans cet environnement).
+3. **Vérification UI Streamlit (`app.py`) :** requiert le paquet `streamlit` (`NOT VERIFIED` dans cet environnement).
+4. **Ne pas toucher `D:\RCR_project` (`p3-foreign`) ni `main` sans validation collective.**

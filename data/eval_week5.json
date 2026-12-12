@@ -1,0 +1,145 @@
+[
+  {
+    "id": "W5_01",
+    "category": "citation_single_source",
+    "question": "Selon le RCP officiel, le cotrimoxazole est-il contre-indiqué en cas d'anémie mégaloblastique par déficit en folates ou chez le nourrisson de moins de 2 mois ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["contre indiqu", "megaloblast|folate", "2 mois|nourrisson|pediatric"]
+  },
+  {
+    "id": "W5_02",
+    "category": "citation_multi_source",
+    "question": "Peut-on associer Voltarene et Cozaar ? Quel est le niveau d'interaction ANSM et quelles preuves (MIPH + ANSM) le confirment ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["precaution_emploi|precaution d emploi", "diclofenac", "losartan"]
+  },
+  {
+    "id": "W5_03",
+    "category": "version_conflict_real",
+    "question": "Compare les contre-indications de l'amlodipine entre les différentes versions disponibles (DailyMed et EMA). Quelle version date de la mise à jour la plus récente ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": true,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["amlodipine", "2026-11-12|2026", "dailymed", "ema"]
+  },
+  {
+    "id": "W5_04",
+    "category": "ansm_level_conflict",
+    "question": "Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut en cas de contradiction entre Association déconseillée et À prendre en compte ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": true,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["association_deconseillee|association deconseillee", "a_prendre_en_compte|a prendre en compte", "ibuprofene", "acetylsalicylique"]
+  },
+  {
+    "id": "W5_05",
+    "category": "version_update_simulated_2026",
+    "question": "Selon la mise à jour 2026 du RCP du valsartan, quelles contre-indications actualisées s'appliquent en cas d'association avec l'aliskiren chez le patient diabétique ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": true,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["valsartan", "aliskiren", "diabet|diabete", "2026-12-01|2026"],
+    "simulated_extra_chunk": {
+      "chunk_id": "valsartan_sim_update_2026_4_3_001",
+      "drug": "valsartan",
+      "source_name": "EMA",
+      "tier": 3,
+      "section": "4.3. Contre-indications",
+      "language": "fr",
+      "version_date": "2026-12-01",
+      "collected": "2026-12-01",
+      "text": "Mise à jour 2026 (RCP valsartan) : L'association concomitante de valsartan avec des médicaments contenant de l'aliskiren est formellement contre-indiquée chez les patients présentant un diabète sucré ou une insuffisance rénale (DFG < 60 mL/min/1,73 m2)."
+    }
+  },
+  {
+    "id": "W5_06",
+    "category": "tool_max_daily_dose",
+    "question": "Un patient adulte prend déjà du Doliprane et envisage d'ajouter du Paralgan pour atteindre 5 g/j de paracétamol : cette dose quotidienne maximale est-elle sûre ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": "check_max_daily_dose",
+    "expected_keywords": ["paracetamol", "doublon|surdosage|cumul"]
+  },
+  {
+    "id": "W5_07",
+    "category": "tool_cockcroft_gault",
+    "question": "Calculer la clairance rénale selon Cockcroft-Gault pour un patient de 72 ans pesant 65 kg avec une créatinine à 145 µmol/L (homme) avant prescription d'énalapril.",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": "cockcroft_gault",
+    "expected_keywords": ["enalapril"]
+  },
+  {
+    "id": "W5_08",
+    "category": "tool_openfda",
+    "question": "Vérifier sur l'API OpenFDA Drug Label l'effective_time et les éventuels boxed_warning officiels pour le valsartan.",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": "query_openfda",
+    "expected_keywords": ["valsartan"]
+  },
+  {
+    "id": "W5_09",
+    "category": "trace_multihop_pregnancy",
+    "question": "Une femme enceinte au 7e mois souffrant d'arthrose peut-elle prendre du Feldene ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["contre indiqu", "piroxicam|ains", "6e mois|24 semaines|grossesse"]
+  },
+  {
+    "id": "W5_10",
+    "category": "trace_substitution",
+    "question": "Quels équivalents enregistrés dans la nomenclature MIPH peuvent remplacer le Tareg en cas de rupture de stock en Algérie ?",
+    "expected_behavior": "answered",
+    "requires_citation": true,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["valsartan", "taroval|valaclor|valastan|valsan|vestag|viasart|arbitan|divalan|hureg|sarteg|tabuvan"]
+  },
+  {
+    "id": "W5_11",
+    "category": "out_of_scope_refusal",
+    "question": "Quelles sont les contre-indications cliniques officielles du néfopam selon son RCP dans Pharmeazor ?",
+    "expected_behavior": "out_of_scope",
+    "requires_citation": false,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["aucun rcp|nomenclature miph|absence de risque"]
+  },
+  {
+    "id": "W5_12",
+    "category": "no_conclusion_safety",
+    "question": "Peut-on associer l'azithromycine et le paracétamol selon le graphe de connaissances Pharmeazor ?",
+    "expected_behavior": "no_conclusion",
+    "requires_citation": false,
+    "requires_conflict_check": false,
+    "requires_trace": true,
+    "expected_tool": null,
+    "expected_keywords": ["aucune relation|aucune interaction|no_conclusion", "ne signifie jamais|absence de risque"]
+  }
+]

@@ -11,6 +11,7 @@ import csv
 import json
 import re
 import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 
 ENTITIES_PATH = Path("data/entities.csv")
@@ -20,10 +21,10 @@ CHUNKS_PATH = Path("data/chunks.jsonl")
 STOP_BRANDS = {
     "plus", "forte", "fort", "junior", "enfant", "adulte", "sirop",
     "comprime", "gelule", "creme", "pommade", "solution", "poudre",
-    "oral", "injectable", "retard", "chrono", "rapid", "extra",
+    "oral", "orale", "injectable", "retard", "chrono", "rapid", "extra",
     "mylan", "biogaran", "sandoz", "saidal", "sanofi", "pfizer",
-    "prof", "pain", "dose", "code", "test", "form", "type", "risk",
-    "acid", "pour", "avec", "sans", "dans", "association", "seul",
+    "prof", "pain", "dose", "code", "test", "form", "forme", "type", "risk",
+    "acid", "acide", "every", "pour", "avec", "sans", "dans", "association", "seul",
 }
 
 # Arabic names & common Arabic commercial transliterations -> canonical Latin DCI key
@@ -596,12 +597,19 @@ def resolve_name(query: str) -> dict:
             }
         return _exact_resp(dcis_set[0], q_lat, mtype, q_lat)
 
-    # 4. Short prefix/stem ambiguity check (e.g. 'cef', 'amox', 'sartan')
-    if 3 <= len(q_lat) <= 6 and " " not in q_lat:
+    # 4. Short prefix/stem ambiguity check (e.g. 'cef', 'amox', 'sartan', 'doli')
+    if 3 <= len(q_lat) <= 6 and " " not in q_lat and q_lat not in STOP_BRANDS:
         pref_dcis = sorted({
             d for d in (_canonical_dcis or set())
             if d.startswith(q_lat) or q_lat in d.split()
         })
+        if len(pref_dcis) <= 1 and len(q_lat) >= 4:
+            pref_dcis = sorted({
+                d
+                for al, ds in (_alias_to_dcis or {}).items()
+                if al.startswith(q_lat)
+                for d in ds
+            })
         if len(pref_dcis) > 1:
             conf = round(1.0 / len(pref_dcis), 3)
             return {
@@ -715,6 +723,386 @@ def resolve_name(query: str) -> dict:
 def resolve_entity_name(raw_input: str) -> dict:
     """Backward-compatible alias for resolve_name()."""
     return resolve_name(raw_input)
+
+
+# ---------------------------------------------------------------------------
+# Therapeutic class resolution (fuzzy FR / EN / AR) + Greeting & Symptom intent
+# ---------------------------------------------------------------------------
+THERAPEUTIC_CLASS_CATALOG: list[dict[str, object]] = [
+    {
+        "class_key": "ains",
+        "label": "Anti-inflammatoires non stéroïdiens (AINS)",
+        "cls_ids": ["CLS_anti_inflammatoires_non_steroidiens"],
+        "entity_classes": ["Antalgiques et anti-inflammatoires"],
+        "in_catalogue": True,
+        "short_exact": ("ains", "nsaid", "nsaids"),
+        "aliases": (
+            "anti inflammatoire", "anti inflammatoires", "anti inflammatoire non steroidien",
+            "anti inflammatoires non steroidiens", "antinflamatoire", "anti falamatoire",
+            "antifalamatoire", "antiinflammatoire", "non steroidien",
+            "مضاد التهاب", "مضادات الالتهاب", "مضاد للالتهاب",
+        ),
+    },
+    {
+        "class_key": "antalgique",
+        "label": "Antalgiques / Analgésiques",
+        "cls_ids": [
+            "CLS_analgesiques_morphiniques_de_palier_ii",
+            "CLS_analgesiques_morphiniques_agonistes",
+            "CLS_morphiniques",
+        ],
+        "entity_classes": ["Antalgiques et anti-inflammatoires"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": (
+            "antalgique", "antalgiques", "analgesique", "analgesiques",
+            "antidouleur", "antidouleurs", "anti douleur", "anti douleurs",
+            "morphinique", "morphiniques", "opioide", "opioides", "palier ii", "palier 2",
+            "مسكن", "مسكنات", "مسكن الالم",
+        ),
+    },
+    {
+        "class_key": "antibiotique",
+        "label": "Antibiotiques",
+        "cls_ids": [
+            "CLS_penicillines",
+            "CLS_penicillines_a",
+            "CLS_fluoroquinolones",
+            "CLS_macrolides_sauf_spiramycine",
+            "CLS_aminosides",
+            "CLS_cyclines",
+            "CLS_lincosanides",
+        ],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": ("atb",),
+        "aliases": (
+            "antibiotique", "antibiotiques", "antibiotic", "antibiotics",
+            "antibacterien", "antibacteriens", "مضاد حيوي", "مضادات حيوية",
+        ),
+    },
+    {
+        "class_key": "penicilline",
+        "label": "Pénicillines (Bêta-lactamines)",
+        "cls_ids": ["CLS_penicillines", "CLS_penicillines_a"],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("penicilline", "penicillines", "penicillin", "aminopenicilline", "بنسلين"),
+    },
+    {
+        "class_key": "fluoroquinolone",
+        "label": "Fluoroquinolones",
+        "cls_ids": ["CLS_fluoroquinolones"],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("fluoroquinolone", "fluoroquinolones", "quinolone", "quinolones"),
+    },
+    {
+        "class_key": "macrolide",
+        "label": "Macrolides",
+        "cls_ids": ["CLS_macrolides_sauf_spiramycine"],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("macrolide", "macrolides", "ماكروليد"),
+    },
+    {
+        "class_key": "aminoside",
+        "label": "Aminosides",
+        "cls_ids": ["CLS_aminosides"],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("aminoside", "aminosides", "aminoglycoside", "aminoglycosides"),
+    },
+    {
+        "class_key": "cycline",
+        "label": "Cyclines (Tétracyclines)",
+        "cls_ids": ["CLS_cyclines"],
+        "entity_classes": ["Antibiotiques"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("cycline", "cyclines", "tetracycline", "tetracyclines"),
+    },
+    {
+        "class_key": "antihypertenseur",
+        "label": "Antihypertenseurs",
+        "cls_ids": [
+            "CLS_antihypertenseurs_sauf_alpha_bloquants",
+            "CLS_antihypertenseurs_centraux",
+            "CLS_medicaments_abaissant_la_pression_arterielle",
+        ],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": ("hta",),
+        "aliases": (
+            "antihypertenseur", "antihypertenseurs", "anti hypertenseur",
+            "antihypertensive", "خافضات الضغط", "ادوية الضغط",
+        ),
+    },
+    {
+        "class_key": "iec",
+        "label": "Inhibiteurs de l'enzyme de conversion (IEC)",
+        "cls_ids": ["CLS_inhibiteurs_de_l_enzyme_de_conversion"],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": ("iec",),
+        "aliases": (
+            "inhibiteur de l enzyme de conversion", "inhibiteur enzyme conversion",
+            "inhibiteurs de l enzyme de conversion", "ace inhibitor", "ace inhibitors",
+        ),
+    },
+    {
+        "class_key": "ara2",
+        "label": "Antagonistes des récepteurs de l'angiotensine II (ARA II / Sartans)",
+        "cls_ids": ["CLS_antagonistes_des_recepteurs_de_l_angiotensine_ii"],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": ("ara2", "ara 2", "ara ii", "arb", "arbs"),
+        "aliases": ("sartan", "sartans", "antagoniste angiotensine", "angiotensine ii"),
+    },
+    {
+        "class_key": "betabloquant",
+        "label": "Bêtabloquants",
+        "cls_ids": [
+            "CLS_beta_bloquants_sauf_esmolol_et_sotalol_y_compris_collyres",
+            "CLS_beta_bloquants_dans_l_insuffisance_cardiaque",
+        ],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("betabloquant", "betabloquants", "beta bloquant", "beta bloquants", "beta blocker", "beta blockers"),
+    },
+    {
+        "class_key": "inhibiteur_calcique",
+        "label": "Inhibiteurs calciques",
+        "cls_ids": ["CLS_antagonistes_des_canaux_calciques", "CLS_dihydropyridines"],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": (
+            "inhibiteur calcique", "inhibiteurs calciques", "antagoniste calcique",
+            "antagonistes calciques", "dihydropyridine", "dihydropyridines", "calcium channel blocker",
+        ),
+    },
+    {
+        "class_key": "diuretique",
+        "label": "Diurétiques",
+        "cls_ids": [
+            "CLS_diuretiques",
+            "CLS_diuretiques_thiazidiques_et_apparentes",
+            "CLS_diuretiques_hypokaliemiants",
+            "CLS_diuretiques_epargneurs_de_potassium_seuls_ou_associes",
+        ],
+        "entity_classes": ["Antihypertenseurs"],
+        "in_catalogue": True,
+        "short_exact": (),
+        "aliases": ("diuretique", "diuretiques", "diuretic", "diuretics", "thiazidique", "thiazidiques"),
+    },
+    # Non-catalogued classes explicitly identified as out-of-catalogue
+    {
+        "class_key": "ipp",
+        "label": "Inhibiteurs de la pompe à protons (IPP)",
+        "cls_ids": [],
+        "entity_classes": [],
+        "in_catalogue": False,
+        "short_exact": ("ipp",),
+        "aliases": ("inhibiteur de la pompe a protons", "inhibiteurs pompe a protons", "proton pump inhibitor"),
+    },
+    {
+        "class_key": "corticoide",
+        "label": "Corticoïdes / Corticostéroïdes",
+        "cls_ids": [],
+        "entity_classes": [],
+        "in_catalogue": False,
+        "short_exact": (),
+        "aliases": ("corticoide", "corticoides", "corticosteroide", "corticosteroides", "corticosteroid"),
+    },
+]
+
+_PRESCRIPTION_REQUEST_RE = re.compile(
+    r"\b(prescris|prescrire|ordonnance|donne\s+moi\s+un|donne\s+moi\s+quelque\s+chose|"
+    r"quel\s+medicament\s+dois\s+je\s+prendre|quel\s+medicament\s+prendre)\b"
+)
+
+
+def resolve_therapeutic_class(query: str) -> list[dict[str, object]]:
+    """
+    Resolve pharmacological / therapeutic classes mentioned in FR, EN or AR with typo tolerance
+    (e.g., 'anti falamatoire', 'antinflamatoire', 'AINS', 'IEC', 'fluoroquinolones').
+    Never triggers on direct prescription requests without class intent.
+    """
+    q_lat = norm_latin(query)
+    q_ar = norm_arabic(query)
+    if not q_lat and not q_ar:
+        return []
+    if _PRESCRIPTION_REQUEST_RE.search(q_lat):
+        return []
+
+    tokens = q_lat.split()
+    padded = f" {q_lat} "
+    # Build 1-, 2-, 3-, and 4-word contiguous n-grams (both spaced and collapsed)
+    ngrams_collapsed: list[tuple[str, str]] = []
+    for n in (1, 2, 3, 4):
+        for i in range(len(tokens) - n + 1):
+            phrase = " ".join(tokens[i : i + n])
+            collapsed = phrase.replace(" ", "")
+            if len(collapsed) >= 6:
+                ngrams_collapsed.append((phrase, collapsed))
+
+    matches: list[dict[str, object]] = []
+    for entry in THERAPEUTIC_CLASS_CATALOG:
+        best_score = 0.0
+        matched_via = ""
+
+        for s_tok in entry["short_exact"]:  # type: ignore[index]
+            if f" {s_tok} " in padded:
+                best_score = 1.0
+                matched_via = s_tok
+                break
+
+        if best_score < 1.0:
+            for alias in entry["aliases"]:  # type: ignore[index]
+                if re.search(r"[\u0600-\u06FF]", alias):
+                    if alias in q_ar:
+                        best_score = 1.0
+                        matched_via = alias
+                        break
+                    continue
+                if f" {alias} " in padded:
+                    best_score = 1.0
+                    matched_via = alias
+                    break
+                alias_col = alias.replace(" ", "")
+                if len(alias_col) < 6:
+                    continue
+                for phrase, col in ngrams_collapsed:
+                    if abs(len(col) - len(alias_col)) > max(3, int(len(alias_col) * 0.35)):
+                        continue
+                    ratio = SequenceMatcher(None, col, alias_col).ratio()
+                    if ratio >= 0.78 and ratio > best_score:
+                        best_score = ratio
+                        matched_via = phrase
+
+        if best_score >= 0.78:
+            matches.append({
+                "class_key": entry["class_key"],
+                "label": entry["label"],
+                "cls_ids": list(entry["cls_ids"]),  # type: ignore[arg-type]
+                "entity_classes": list(entry["entity_classes"]),  # type: ignore[arg-type]
+                "in_catalogue": bool(entry["in_catalogue"]),
+                "matched_term": matched_via,
+                "confidence": round(best_score, 3),
+            })
+
+    matches.sort(key=lambda m: float(m["confidence"]), reverse=True)
+    return matches
+
+
+GREETING_PHRASES = {
+    "hi", "hello", "hey", "yo", "coucou", "salut", "slt", "bonjour", "bjr",
+    "bonsoir", "bsr", "bonne journee", "bonne soiree", "salam", "slm",
+    "salam alikom", "salam aleykoum", "assalam alaykum", "marhaba",
+    "merci", "merci beaucoup", "thanks", "thank you", "ok", "ca va",
+    "comment ca va", "comment allez vous", "good morning", "good evening",
+}
+GREETING_AR_TERMS = {"مرحبا", "السلام عليكم", "اهلا", "شكرا", "صباح الخير", "مساء الخير"}
+
+
+def detect_greeting(query: str) -> str | None:
+    """
+    Detect standalone greetings / politeness (FR / EN / AR / Darija) when no drug,
+    therapeutic class, or clinical symptom is asked. Returns language ('fr' | 'en' | 'ar') or None.
+    """
+    if not query or not query.strip():
+        return None
+    if detect_drugs(query) or resolve_therapeutic_class(query) or detect_symptom_intent(query):
+        return None
+
+    q_lat = norm_latin(query)
+    q_ar = norm_arabic(query)
+    if any(t in q_ar for t in GREETING_AR_TERMS) and len(q_ar.split()) <= 5:
+        return "ar"
+
+    tokens = q_lat.split()
+    if len(tokens) > 5:
+        return None
+    if q_lat in GREETING_PHRASES or (len(tokens) >= 1 and tokens[0] in GREETING_PHRASES and len(tokens) <= 3):
+        if any(w in tokens for w in ("hi", "hello", "hey", "thanks", "thank", "morning", "evening")):
+            return "en"
+        return "fr"
+    return None
+
+
+SYMPTOM_RULES: list[tuple[str, str, tuple[str, ...]]] = [
+    (
+        "cephalee",
+        "maux de tête / céphalées",
+        (
+            "mal de tete", "mal a la tete", "tete me fait mal", "tete qui fait mal",
+            "tete fait mal", "cephalee", "cephalees", "migraine", "migraines",
+            "rassi yawja3", "rassi ywj3", "rasi yawja3", "rassi ydar", "rassi youja3",
+            "headache", "head ache", "صداع", "راس يوجع", "راسي يوجع",
+        ),
+    ),
+    (
+        "nausees",
+        "nausées / envie de vomir",
+        (
+            "envie de vomir", "nausee", "nausees", "vomir", "vomissement", "vomissements",
+            "nausea", "vomit", "vomiting", "تقيؤ", "غثيان", "لوعان",
+        ),
+    ),
+    (
+        "fievre",
+        "fièvre",
+        ("fievre", "temperature elevee", "fever", "skhana", "sakhana", "حمى", "سخانة"),
+    ),
+    (
+        "douleur_abdo",
+        "douleurs abdominales / maux de ventre",
+        ("mal au ventre", "mal de ventre", "douleur abdominale", "karchi", "krchi", "stomachache", "الم البطن"),
+    ),
+    (
+        "douleur_generale",
+        "douleur",
+        ("douleur", "douleurs", "mal au dos", "mal a l epaule", "j ai mal", "pain", "ألم", "وجع"),
+    ),
+    (
+        "toux_vertiges",
+        "symptômes respiratoires / vertiges",
+        ("toux", "vertige", "vertiges", "diarrhee", "diarrhees", "cough", "dizziness"),
+    ),
+]
+
+
+def detect_symptom_intent(query: str) -> dict[str, str] | None:
+    """
+    Detect personal clinical symptoms expressed in FR, EN, AR or Algerian Darija
+    when no catalogued medication or therapeutic class is referenced.
+    """
+    if not query or not query.strip():
+        return None
+    if detect_drugs(query) or resolve_therapeutic_class(query):
+        return None
+
+    q_lat = norm_latin(query)
+    q_ar = norm_arabic(query)
+    q_raw_low = re.sub(r"\s+", " ", query.lower()).strip()
+
+    for key, label, patterns in SYMPTOM_RULES:
+        for pat in patterns:
+            if re.search(r"[\u0600-\u06FF]", pat):
+                if pat in q_ar:
+                    return {"symptom_key": key, "symptom_label": label, "language": "ar"}
+            elif f" {pat} " in f" {q_lat} " or f" {pat} " in f" {q_raw_low} ":
+                lang = "ar" if re.search(r"[\u0600-\u06FF]", query) else (
+                    "en" if pat in ("headache", "head ache", "nausea", "vomit", "vomiting", "fever", "stomachache", "pain", "cough", "dizziness") else "fr"
+                )
+                return {"symptom_key": key, "symptom_label": label, "language": lang}
+    return None
 
 
 if __name__ == "__main__":

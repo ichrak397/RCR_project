@@ -578,6 +578,30 @@ def _call_p4_tool(p4: Any, tool_name: str, tool_input: dict) -> dict | Any:
     raise AttributeError(f"Fonction {tool_name} absente de tools_clinical.py")
 
 
+def _normalize_p4_item(item: dict, fallback_name: str = "") -> dict:
+    out_payload = dict(item.get("output") or {})
+    raw_st = str(item.get("status") or "ok")
+    prov = str(out_payload.get("provenance") or "").lower()
+    if prov == "cache":
+        st = "cache"
+    elif prov == "live" and raw_st in ("PASS", "ok"):
+        st = "live"
+    elif prov == "indisponible" and raw_st == "error":
+        st = "offline_fallback"
+        out_payload.setdefault("fallback", "local_corpus_only")
+    elif raw_st == "PASS":
+        st = "ok"
+    else:
+        st = raw_st
+    return {
+        "tool_name": str(item.get("tool_name") or fallback_name),
+        "input": item.get("input"),
+        "output": out_payload,
+        "status": st,
+        "latency_ms": float(item.get("latency_ms") or 0.0),
+    }
+
+
 def detect_and_run_clinical_tools(
     query: str,
     mentions: list[dict],
@@ -595,33 +619,82 @@ def detect_and_run_clinical_tools(
         ctx: dict[str, Any] = {}
         if mentions_l:
             ctx["dci"] = str(mentions_l[0])
-        raw_list = p4.route_and_execute_tools(query, ctx)
+        raw_list = p4.route_and_execute_tools(query, ctx) or []
         if raw_list:
-            normalized: list[dict] = []
-            for item in raw_list:
-                if isinstance(item, dict):
-                    out_payload = dict(item.get("output") or {})
-                    raw_st = str(item.get("status") or "ok")
-                    prov = str(out_payload.get("provenance") or "").lower()
-                    if prov == "cache":
-                        st = "cache"
-                    elif prov == "live" and raw_st in ("PASS", "ok"):
-                        st = "live"
-                    elif prov == "indisponible" and raw_st == "error":
-                        st = "offline_fallback"
-                        out_payload.setdefault("fallback", "local_corpus_only")
-                    elif raw_st == "PASS":
-                        st = "ok"
-                    else:
-                        st = raw_st
-                    normalized.append({
-                        "tool_name": str(item.get("tool_name") or ""),
-                        "input": item.get("input"),
-                        "output": out_payload,
-                        "status": st,
-                        "latency_ms": float(item.get("latency_ms") or 0.0),
-                    })
-            return normalized
+            return [_normalize_p4_item(item) for item in raw_list if isinstance(item, dict)]
+
+    tool_requests = _parse_clinical_tool_requests(query, mentions, drug_ids)
+    if not tool_requests:
+        return []
+
+    tools_used: list[dict] = []
+    for tool_name, tool_input in tool_requests:
+        t0 = time.perf_counter()
+        if p4 is None:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": {
+                    "status": "module_unavailable",
+                    "detail": "Module P4 src/tools_clinical.py non encore mergé sur main.",
+                },
+                "status": "unavailable",
+                "latency_ms": latency_ms,
+            })
+            continue
+
+        try:
+            raw_out = _call_p4_tool(p4, tool_name, tool_input)
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            if isinstance(raw_out, dict):
+                if {"tool_name", "input", "output", "status", "latency_ms"}.issubset(raw_out.keys()):
+                    entry = _normalize_p4_item(raw_out, fallback_name=tool_name)
+                    if not entry["latency_ms"]:
+                        entry["latency_ms"] = latency_ms
+                    tools_used.append(entry)
+                    continue
+                st = str(raw_out.get("status") or ("cache" if raw_out.get("from_cache") else "ok"))
+                out_payload = raw_out
+            else:
+                st = "ok"
+                out_payload = {"result": raw_out}
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": out_payload,
+                "status": st,
+                "latency_ms": latency_ms,
+            })
+        except AttributeError as exc:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": {"status": "module_unavailable", "detail": str(exc)},
+                "status": "unavailable",
+                "latency_ms": latency_ms,
+            })
+        except (TimeoutError, ConnectionError, OSError) as exc:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": {"error": str(exc), "fallback": "local_corpus_only"},
+                "status": "offline_fallback",
+                "latency_ms": latency_ms,
+            })
+        except Exception as exc:
+            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            tools_used.append({
+                "tool_name": tool_name,
+                "input": tool_input,
+                "output": {"error": str(exc)},
+                "status": "error",
+                "latency_ms": latency_ms,
+            })
+
+    return tools_used
 
 _P3_STATUS_MAP = {
     "success": "success",

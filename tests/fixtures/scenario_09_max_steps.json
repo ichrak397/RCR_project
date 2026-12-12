@@ -1,0 +1,38 @@
+{
+  "scenario_id": "scenario_09_max_steps",
+  "description": "Limite d'exécution atteinte. Le plan comporte 3 étapes mais max_steps=2 : les étapes non exécutées doivent être marquées skipped, le stop_reason doit être max_steps et un message de terminaison explicite doit être ajouté.",
+  "question": "Quels sont les équivalents du Doliprane en Algérie ?",
+  "no_llm": true,
+  "max_steps": 2,
+  "expected": {
+    "status": "answered",
+    "stop_reason": "max_steps",
+    "min_citations": 1,
+    "min_conflicts": 0,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "check_recorded_equivalents"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": "regle_substitution_equivalent",
+    "expected_population": null,
+    "answer_contains": ["Limite d'exécution atteinte"],
+    "skipped_statuses": {"check_recorded_equivalents": "skipped"}
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quels sont les équivalents du Doliprane en Algérie ?', no_llm=True, max_steps=2)\"",
+    "observed": {
+      "status": "answered",
+      "stop_reason": "max_steps",
+      "citations": 25,
+      "conflicts": 1,
+      "executed_actions": [
+        ["validate_question", "completed"],
+        ["run_reasoning_pipeline", "completed"],
+        ["check_recorded_equivalents", "skipped"]
+      ]
+    }
+  }
+}

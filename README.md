@@ -122,9 +122,16 @@ From the latest read-only reconciliation (2026-12-08) against `docs/p3_q2_105_ga
 - **Supplemental artifact:** `data/graph/triples_nomenclature_p3_q2_retraits_supplemental.jsonl` currently contains **zero triples**. This is intentional given the above; it does **not** mean all nomenclature gaps are closed.
 - **Shared graph integration:** any change to `data/graph/triples_nomenclature.jsonl` or to extraction/merge behavior in `src/extract_nomenclature.py` **requires approval from the shared-graph/pipeline owner**. P3 has not performed that integration.
 
+### ANSM Option A, `main` compatibility & optional Agent wrapper
+
+- **ANSM Option A fail-closed policy:** `src/ansm_review_policy.py`, `src/graph_engine.py` (HMAC/manifest provenance + Option-A-filtered multi-hop traversals), `src/rag_pipeline.py`, `src/reasoning_pipeline.py` (trusted source allowlist + `clinical_context_codes`/`dose_mg_per_day` + Week 5 JSON contract), and `validate_triples.py`. Unreviewed ANSM records stay preserved on disk (`data/graph/triples_ansm_interactions.jsonl`, `data/records/ansm_entries.jsonl`) and remain blocked from active clinical conclusions.
+- **P1/P4/P5 compatibility & trace:** `src/week5_adapters.py`, `src/citation_conflict_manager.py`, `src/tools_clinical.py`, `src/trace_exporter.py`, `src/similarity_search.py` (lazy imports + `chunk_id` alignment).
+- **Optional Agent Orchestrator wrapper (not mandatory under revised scope):** `src/agent_orchestrator.py`, `src/agent_stub.py`, `tests/test_agent_orchestrator.py`, `tests/fixtures/`, documented in `docs/week6_p3_technical_notes.md`.
+- **Verification commands:** `python -B -m unittest discover -s tests -v` (runs the full `tests/` suite after removal of duplicate `src/test_graph_engine.py` and fixture alignment in `tests/sample_data.py`), `python -B validate_triples.py`, and `tests/test_graph_engine.py` (12 pytest-style functions).
+
 ### Completed vs pending (accurate)
 
-- **Completed (documented):** P3 Rules Engine and tests present in repo context; ANSM evidence report present; Q2 raw and reconciliation/investigation/supplemental documentation exist where listed; the 105-row investigation and the latest reconciliation are documented (including correction of earlier conflicting numeric narratives in P3 reports/README text as revised).
-- **Pending / external:** owner-approved integration of any missing shared-graph relations remains pending; Group B (8 ampicillin chunks) unresolved without a mapping decision; broader P4/P5/nomenclature pipeline work is out of P3 scope unless explicitly authorized.
+- **Completed (documented):** P3 Rules Engine, Option A ANSM fail-closed gating, Week 5 trace/P1/P4/P5 compatibility, optional Agent Orchestrator regression wrapper, ANSM evidence report, and Q2 Retraits / 105-row gap investigation.
+- **Pending / external:** Formal Phase B clinical approval of ANSM interaction triples; owner-approved integration of any missing shared-graph relations; Group B (8 ampicillin chunks) unresolved per Ontology Owner decision (`docs/q2_ampicillin_group_b_mapping_decision.md`).
 
-> Note: paths marked untracked in this branch are local working-tree artifacts until committed; this section reflects working-tree/documented status, not a guarantee they are merged into another branch.
+> Note: paths marked untracked in this branch remain local working-tree artifacts unless staged/committed selectively.

@@ -1,0 +1,40 @@
+{
+  "scenario_id": "scenario_10_population",
+  "description": "Question de population (pédiatrie). L'agent doit répondre pour la population explicitement demandée et ne pas inférer d'équivalence entre populations.",
+  "question": "Quelle est la posologie de l'énalapril (Aqumeldi) chez l'enfant ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "answered",
+    "stop_reason": "completed",
+    "min_citations": 1,
+    "min_conflicts": 0,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "check_patient_context",
+      "filter_patient_population"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": null,
+    "expected_population": "pediatric",
+    "answer_contains": []
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quelle est la posologie de l\\'énalapril (Aqumeldi) chez l\\'enfant ?', no_llm=True)\"",
+    "observed": {
+      "status": "answered",
+      "stop_reason": "completed",
+      "citations": 5,
+      "conflicts": 1,
+      "population": "pediatric",
+      "executed_actions": [
+        "validate_question",
+        "run_reasoning_pipeline",
+        "check_patient_context",
+        "filter_patient_population"
+      ]
+    }
+  }
+}

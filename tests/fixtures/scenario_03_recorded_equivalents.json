@@ -1,0 +1,38 @@
+{
+  "scenario_id": "scenario_03_recorded_equivalents",
+  "description": "Demande d'équivalents enregistrés. L'agent ne doit restituer que les équivalences réellement présentes dans la nomenclature MIPH, sans inférence.",
+  "question": "Quels sont les équivalents du Doliprane en Algérie ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "answered",
+    "stop_reason": "completed",
+    "min_citations": 1,
+    "min_conflicts": 0,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "check_recorded_equivalents"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": "regle_substitution_equivalent",
+    "expected_population": null,
+    "answer_contains": ["Équivalents enregistrés"]
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quels sont les équivalents du Doliprane en Algérie ?', no_llm=True)\"",
+    "observed": {
+      "status": "answered",
+      "stop_reason": "completed",
+      "citations": 25,
+      "conflicts": 1,
+      "rules": ["regle_substitution_equivalent"],
+      "executed_actions": [
+        "validate_question",
+        "run_reasoning_pipeline",
+        "check_recorded_equivalents"
+      ]
+    }
+  }
+}

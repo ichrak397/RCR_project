@@ -296,7 +296,6 @@ def answer_question(
     query: str,
     k: int = 5,
     use_cache: bool = True,
-    *,
     include_trace: bool = False,
     fallback_on_error: bool = False,
 ) -> dict:

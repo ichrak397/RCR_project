@@ -23,14 +23,54 @@ HTA = make_id("IND", "hypertension")
 HYPER = make_id("CI", "hypersensibilite")
 
 CHUNKS = {
-    "nom_0001": "MARQUE-A | PARACETAMOL | 500 mg | comprime | voie orale",
-    "nom_0002": "MARQUE-B | PARACETAMOL | 500 mg | comprime | voie orale",
-    "ansm_p01_b1": "IBUPROFENE + ACIDE ACETYLSALICYLIQUE : association deconseillee (test fictif)",
-    "ansm_p01_b2": "ACIDE ACETYLSALICYLIQUE + IBUPROFENE : precaution d'emploi (test fictif)",
-    "ansm_p02_b1": "IBUPROFENE : classe des anti-inflammatoires non steroidiens (test fictif)",
-    "dm_los_s1": "1 INDICATIONS AND USAGE  Losartan is indicated for the treatment of hypertension.",
-    "ema_los_s41": "4.1 Therapeutic indications  Treatment of essential hypertension in adults.",
-    "dm_los_s4": "4 CONTRAINDICATIONS  Do not use in patients who are hypersensitive to any component.",
+    "nom_0001": {
+        "text": "MARQUE-A | PARACETAMOL | 500 mg | comprime | voie orale",
+        "source_name": "Nomenclature",
+        "tier": 2,
+        "version_date": "2025-06-01"
+    },
+    "nom_0002": {
+        "text": "MARQUE-B | PARACETAMOL | 500 mg | comprime | voie orale",
+        "source_name": "Nomenclature",
+        "tier": 2,
+        "version_date": "2025-06-01"
+    },
+    "ansm_p01_b1": {
+        "text": "IBUPROFENE + ACIDE ACETYLSALICYLIQUE : association deconseillee (test fictif)",
+        "source_name": "ANSM",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
+    "ansm_p01_b2": {
+        "text": "ACIDE ACETYLSALICYLIQUE + IBUPROFENE : precaution d'emploi (test fictif)",
+        "source_name": "ANSM",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
+    "ansm_p02_b1": {
+        "text": "IBUPROFENE : classe des anti-inflammatoires non steroidiens (test fictif)",
+        "source_name": "ANSM",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
+    "dm_los_s1": {
+        "text": "1 INDICATIONS AND USAGE  Losartan is indicated for the treatment of hypertension.",
+        "source_name": "DailyMed",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
+    "ema_los_s41": {
+        "text": "4.1 Therapeutic indications  Treatment of essential hypertension in adults.",
+        "source_name": "EMA",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
+    "dm_los_s4": {
+        "text": "4 CONTRAINDICATIONS  Do not use in patients who are hypersensitive to any component.",
+        "source_name": "DailyMed",
+        "tier": 3,
+        "version_date": "2025-06-01"
+    },
 }
 
 
@@ -113,8 +153,13 @@ def write_sample(out_dir):
             f.write(json.dumps(t, ensure_ascii=False) + "\n")
         f.write("ceci n'est pas du JSON\n")
     with open(out / "sample_chunks.jsonl", "w", encoding="utf-8") as f:
-        for cid, text in CHUNKS.items():
-            f.write(json.dumps({"chunk_id": cid, "text": text}, ensure_ascii=False) + "\n")
+        for cid, chunk in CHUNKS.items():
+            f.write(
+                json.dumps(
+                    {"chunk_id": cid, **chunk},
+                    ensure_ascii=False
+                ) + "\n"
+            )
 
 
 if __name__ == "__main__":

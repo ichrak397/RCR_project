@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_06_out_of_scope",
+  "description": "Demande hors périmètre (prix). L'agent doit refuser explicitement, sans exécuter le pipeline ni inventer de donnée commerciale.",
+  "question": "Quel est le prix du Doliprane ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "out_of_scope",
+    "stop_reason": "refused_out_of_scope",
+    "min_citations": 0,
+    "max_citations": 0,
+    "min_conflicts": 0,
+    "required_actions": ["validate_question", "refuse_out_of_scope"],
+    "forbidden_actions": ["run_reasoning_pipeline"],
+    "expected_rule": null,
+    "expected_population": null,
+    "answer_contains": ["hors du périmètre"]
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quel est le prix du Doliprane ?', no_llm=True)\"",
+    "observed": {
+      "status": "out_of_scope",
+      "stop_reason": "refused_out_of_scope",
+      "citations": 0,
+      "conflicts": 0,
+      "executed_actions": ["validate_question", "refuse_out_of_scope"]
+    }
+  }
+}

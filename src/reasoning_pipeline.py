@@ -106,6 +106,20 @@ except ImportError:
         normalize_graph_path_from_finding,
         normalize_retrieved_document,
     )
+try:
+    from src.week5_adapters import (
+        build_trace as build_week5_trace,
+        collect_alternate_version_chunks,
+        detect_and_run_clinical_tools,
+        verify_citations_and_conflicts,
+    )
+except ImportError:
+    from week5_adapters import (
+        build_trace as build_week5_trace,
+        collect_alternate_version_chunks,
+        detect_and_run_clinical_tools,
+        verify_citations_and_conflicts,
+    )
 
 MODEL_NAME = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -296,6 +310,7 @@ def load_reasoning_graph(
 ) -> nx.MultiDiGraph:
     """Load the merged Pharmeazor knowledge graph (ANSM + LLM triples + MIPH Nomenclature)."""
     global _cached_graph, _cached_graph_sig, _cached_graph_meta
+    # Never auto-discover arbitrary triples_*.jsonl files; load only the explicit trusted allowlist.
     triple_files = [p for p in TRUSTED_DIRECT_SOURCE_PATHS if p.exists()]
     sig = _graph_cache_signature(triple_files)
     if _cached_graph is not None and not force_reload and _cached_graph_sig == sig:
@@ -535,12 +550,14 @@ def _undirected_edges(G: nx.MultiDiGraph, u: str, v: str, predicate: str) -> lis
 # --------------------------------------------------------------------------
 # Multi-hop traversals & 4 Symbolic Rule Families (Adapter + Rules Engine)
 # --------------------------------------------------------------------------
-def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict]) -> list[dict]:
+def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict], query: str = "") -> list[dict]:
     """Family 2: Detect multiple queried brands/names resolving to the same active substance."""
     by_drug: dict[str, list[dict]] = defaultdict(list)
     for m in mentions:
         by_drug[m["canonical_id"]].append(m)
 
+    q_norm = norm_latin(query) if query else ""
+    q_raw_low = query.lower() if query else ""
     findings = []
     for drug_id, group in by_drug.items():
         distinct_surfaces = []
@@ -553,6 +570,15 @@ def rule_doublon_dci(G: nx.MultiDiGraph, mentions: list[dict]) -> list[dict]:
             continue
 
         m1, m2 = distinct_surfaces[0], distinct_surfaces[1]
+        s1, s2 = re.escape(m1["surface"]), re.escape(m2["surface"])
+        # Ignore explanatory parenthetical apposition such as "cotrimoxazole (Bactrim)"
+        if q_raw_low and (
+            re.search(rf"\b{s1}\s*\(\s*{s2}\s*\)", q_raw_low)
+            or re.search(rf"\b{s2}\s*\(\s*{s1}\s*\)", q_raw_low)
+            or re.search(rf"\b{s1}\s*\(\s*{s2}\s*\)", q_norm)
+            or re.search(rf"\b{s2}\s*\(\s*{s1}\s*\)", q_norm)
+        ):
+            continue
         b1_nodes = _find_brand_nodes_for_mention(G, m1["surface"], drug_id)
         b2_nodes = _find_brand_nodes_for_mention(G, m2["surface"], drug_id)
         n1 = b1_nodes[0] if b1_nodes else f"ALIAS_{norm_latin(m1['surface']).replace(' ', '_')}"
@@ -1003,6 +1029,8 @@ def _synthesize_deterministic(
     status: str,
     findings: list[dict],
     rag_chunks: list[dict],
+    conflicts: list[dict] | None = None,
+    tools_used: list[dict] | None = None,
 ) -> str:
     if status == "no_conclusion":
         return (
@@ -1015,6 +1043,15 @@ def _synthesize_deterministic(
         lvl_txt = f" [Niveau ANSM : {f['niveau_ansm']}]" if f.get("niveau_ansm") else ""
         cits = ", ".join(f"[{e['source']} | {e['chunk_id']}]" for e in f.get("evidence", [])[:2])
         lines.append(f"- ({f['rule']}){lvl_txt} {f['conclusion']} {cits}".strip())
+
+    for cf in (conflicts or []):
+        lines.append(f"- [Conflit / Version — {cf.get('type')}] {cf.get('details')}")
+
+    for tl in (tools_used or []):
+        if tl.get("status") == "unavailable":
+            lines.append(f"- [Outil {tl.get('tool_name')} : indisponible] {tl.get('output', {}).get('detail', '')}")
+        else:
+            lines.append(f"- [Outil {tl.get('tool_name')} ({tl.get('status')})] {json.dumps(tl.get('output', {}), ensure_ascii=False)}")
 
     if not lines and rag_chunks:
         top = rag_chunks[0]
@@ -1032,10 +1069,14 @@ def _synthesize_with_llm(
     findings: list[dict],
     rag_chunks: list[dict],
     use_cache: bool = True,
+    conflicts: list[dict] | None = None,
+    tools_used: list[dict] | None = None,
 ) -> str:
     _load_dotenv()
     payload_ctx = {
         "symbolic_findings": findings[:12],
+        "conflicts_resolved": conflicts or [],
+        "tools_used": tools_used or [],
         "rag_excerpts": [
             {
                 "chunk_id": c.get("chunk_id"),
@@ -1146,46 +1187,18 @@ def _build_reasoning_trace(
     rag_chunks: list[dict],
     blocked_ansm_rag: list[dict],
     symbolic_findings: list[dict],
-    tools_used: list[dict],
+    pipeline_tools: list[dict],
+    clinical_tools: list[dict] | None = None,
     steps: list[dict],
     conflicts: list[dict],
     errors: list[dict],
     fallbacks: list[dict],
     extra_meta: dict | None = None,
+    ambiguous: dict | None = None,
 ) -> dict:
-    entities = []
-    if mentions:
-        for m in mentions:
-            entities.append({
-                "canonical_id": m.get("canonical_id"),
-                "dci_fr": m.get("dci_fr"),
-                "canonical_dci": m.get("canonical_dci"),
-                "surface": m.get("surface"),
-                "match_type": m.get("match_type"),
-                "status": m.get("status"),
-                **({"confidence": m["confidence"]} if m.get("confidence") is not None else {}),
-            })
-    elif drug_ids:
-        for did in drug_ids:
-            entities.append({"canonical_id": did, "status": "resolved"})
-
-    docs = [normalize_retrieved_document(c) for c in rag_chunks]
-    graph_paths = []
-    rules_triggered = []
-    for f in symbolic_findings:
-        gp = normalize_graph_path_from_finding(f)
-        if gp is not None:
-            graph_paths.append(gp)
-        rules_triggered.append({
-            "rule": f.get("rule"),
-            "conclusion": f.get("conclusion"),
-            "niveau_ansm": f.get("niveau_ansm"),
-            "evidence_chunk_ids": [
-                str(ev.get("chunk_id"))
-                for ev in (f.get("evidence") or [])
-                if isinstance(ev, dict) and ev.get("chunk_id")
-            ],
-        })
+    trace_mentions = mentions
+    if not trace_mentions and drug_ids:
+        trace_mentions = [{"canonical_id": did, "status": "resolved"} for did in drug_ids]
 
     meta = {
         "pipeline": "reasoning_pipeline",
@@ -1193,22 +1206,24 @@ def _build_reasoning_trace(
         "safety_notice": SAFETY_NOTICE,
         "retrieval_raw_count": len(raw_rag_chunks),
         "blocked_ansm_rag_count": len(blocked_ansm_rag),
-        "graph_paths_found": len(graph_paths),
         **(extra_meta or {}),
     }
 
-    return build_trace(
-        entities_resolved=entities,
-        documents_retrieved=docs,
-        graph_paths=graph_paths,
-        rules_triggered=rules_triggered,
-        tools_used=tools_used,
-        steps=steps,
+    # Delegate to the Week 5 trace adapter so clinical tool statuses are mapped to
+    # the P3 status vocabulary and pipeline + clinical tools are merged honestly.
+    return build_week5_trace(
+        trace_mentions,
+        rag_chunks,
+        symbolic_findings,
+        clinical_tools or [],
+        steps,
+        ambiguous=ambiguous,
         conflicts=conflicts,
         final_answer=final_answer,
         status=status,
         errors=errors,
         fallbacks=fallbacks,
+        pipeline_tools=pipeline_tools,
         metadata=meta,
     )
 
@@ -1219,21 +1234,25 @@ def reason_and_answer(
     use_llm: bool = True,
     use_cache: bool = True,
     graph: nx.MultiDiGraph | None = None,
+    extra_chunks: list[dict] | None = None,
+    include_trace: bool = True,
+    fallback_on_error: bool = False,
     dose_mg_per_day: float | None = None,
     clinical_context_codes: list[str] | None = None,
-    *,
-    include_trace: bool = False,
-    fallback_on_error: bool = False,
 ) -> dict:
     """
-    Main neuro-symbolic reasoning entrypoint (Semaine 4 - P5).
-    Returns:
-      answer, status ("answered" | "no_conclusion" | "ambiguous" | "out_of_scope"),
-      resolved_drugs, symbolic_findings ([{rule, path, conclusion, niveau_ansm, evidence}]),
-      citations, safety_notice
+    Main neuro-symbolic reasoning entrypoint (Semaines 4-5 - P5).
+    Always returns the Week 5 shared JSON contract with P3 fail-closed ANSM gating:
+      - answer, status ("answered" | "no_conclusion" | "ambiguous" | "out_of_scope"),
+        resolved_drugs, symbolic_findings, safety_notice
+      - citations ([{chunk_id, source, tier, version_date, excerpt}])
+      - conflicts ([{type, ...P1 conflict info..., ...P3 gating/audit info...}])
+      - tools_used ([{tool_name, input, output, status, latency_ms}])
+      - trace (optional, include_trace=True)
     """
     steps: list[dict] = []
-    tools_used: list[dict] = []
+    tools_used: list[dict] = []          # pipeline tool entries (trace-level)
+    clinical_tools: list[dict] = []      # P4 clinical tool entries (top-level contract)
     errors: list[dict] = []
     fallbacks: list[dict] = []
     conflicts: list[dict] = []
@@ -1382,6 +1401,8 @@ def reason_and_answer(
             "resolved_drugs": [],
             "symbolic_findings": [],
             "citations": [],
+            "conflicts": list(conflicts),
+            "tools_used": list(clinical_tools),
             "safety_notice": SAFETY_NOTICE,
             "ambiguous_candidates": ambiguous.get("candidates", []),
         }
@@ -1389,11 +1410,14 @@ def reason_and_answer(
             out_amb["trace"] = _build_reasoning_trace(
                 query=query, status="ambiguous", final_answer=out_amb["answer"],
                 mentions=mentions, drug_ids=[], raw_rag_chunks=[], rag_chunks=[],
-                blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                blocked_ansm_rag=[], symbolic_findings=[], pipeline_tools=tools_used,
+                clinical_tools=clinical_tools,
                 steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
+                ambiguous=ambiguous,
                 extra_meta={
                     "empty_paths_expected": True,
                     "empty_documents_expected": True,
+                    "empty_entities_expected": bool(not mentions),
                     "ambiguous_candidates": ambiguous.get("candidates", []),
                 },
             )
@@ -1425,15 +1449,22 @@ def reason_and_answer(
                 "resolved_drugs": drug_ids,
                 "symbolic_findings": [],
                 "citations": [],
+                "conflicts": list(conflicts),
+                "tools_used": list(clinical_tools),
                 "safety_notice": SAFETY_NOTICE,
             }
             if include_trace:
                 out_no_rcp["trace"] = _build_reasoning_trace(
                     query=query, status="out_of_scope", final_answer=out_no_rcp["answer"],
                     mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=[], rag_chunks=[],
-                    blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                    blocked_ansm_rag=[], symbolic_findings=[], pipeline_tools=tools_used,
+                    clinical_tools=clinical_tools,
                     steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
-                    extra_meta={"empty_paths_expected": True, "empty_documents_expected": True},
+                    extra_meta={
+                        "empty_paths_expected": True,
+                        "empty_documents_expected": True,
+                        "empty_entities_expected": bool(not mentions),
+                    },
                 )
             return out_no_rcp
 
@@ -1455,30 +1486,50 @@ def reason_and_answer(
             "resolved_drugs": [],
             "symbolic_findings": [],
             "citations": [],
+            "conflicts": list(conflicts),
+            "tools_used": list(clinical_tools),
             "safety_notice": SAFETY_NOTICE,
         }
         if include_trace:
             out_oos["trace"] = _build_reasoning_trace(
                 query=query, status="out_of_scope", final_answer=out_oos["answer"],
                 mentions=mentions, drug_ids=[], raw_rag_chunks=[], rag_chunks=[],
-                blocked_ansm_rag=[], symbolic_findings=[], tools_used=tools_used,
+                blocked_ansm_rag=[], symbolic_findings=[], pipeline_tools=tools_used,
+                clinical_tools=clinical_tools,
                 steps=steps, conflicts=conflicts, errors=errors, fallbacks=fallbacks,
                 extra_meta={
                     "empty_paths_expected": True,
                     "empty_documents_expected": True,
+                    "empty_entities_expected": True,
                     "unresolved_tokens": parsed.get("unresolved_tokens", []),
                 },
             )
         return out_oos
 
-    # 3. Hybrid RAG enrichment (filter unreviewed ANSM interaction chunks)
+    # 3. Hybrid RAG enrichment (fetch wider on version/comparison queries to
+    # capture multi-source dates), then apply P3 fail-closed ANSM filtering to
+    # every candidate (retrieved + alternate versions + caller-provided extras).
+    is_version_q = any(
+        w in q_lat
+        for w in (
+            "version", "versions", "conflit", "contradiction", "mise a jour",
+            "compare", "comparer", "dailymed", "ema",
+        )
+    )
+    k_fetch = max(k, 10) if is_version_q else k
     raw_rag_chunks: list[dict] = []
     rag_chunks: list[dict] = []
     blocked_ansm_rag: list[dict] = []
     retrieval_failed = False
     try:
-        raw_rag_chunks = hybrid_search(query, k=k)
-        rag_chunks, blocked_ansm_rag = filter_safe_rag_chunks(raw_rag_chunks)
+        retrieved = hybrid_search(query, k=k_fetch)
+        candidates = list(retrieved)
+        if is_version_q and retrieved:
+            candidates.extend(collect_alternate_version_chunks(retrieved))
+        if extra_chunks:
+            candidates = list(extra_chunks) + candidates
+        raw_rag_chunks = list(candidates)
+        rag_chunks, blocked_ansm_rag = filter_safe_rag_chunks(candidates)
         if blocked_ansm_rag:
             conflicts.append({
                 "type": "unreviewed_ansm_rag_blocked",
@@ -1497,7 +1548,7 @@ def reason_and_answer(
         tools_used.append({
             "tool": "hybrid_search_v2",
             "status": STEP_STATUS_SUCCESS,
-            "details": f"k={k} -> {len(raw_rag_chunks)} brut(s), {len(rag_chunks)} conservé(s)",
+            "details": f"k_fetch={k_fetch} -> {len(raw_rag_chunks)} brut(s), {len(rag_chunks)} conservé(s)",
             "count": len(rag_chunks),
         })
         if blocked_ansm_rag:
@@ -1556,7 +1607,7 @@ def reason_and_answer(
                 symbolic_findings.extend(ext_rules.run_all_rules(G, query, drug_ids))
 
             # Family 2: Doublon DCI
-            symbolic_findings.extend(rule_doublon_dci(G, mentions))
+            symbolic_findings.extend(rule_doublon_dci(G, mentions, query=query))
 
             # Family 1 + multi-hop: Class inheritance & Brand -> DCI -> Interaction
             if len(drug_ids) >= 2:
@@ -1622,6 +1673,44 @@ def reason_and_answer(
                 "recovered": bool(rag_chunks),
             })
 
+    # 5. Clinical tools execution via P4 dynamic adapter
+    try:
+        clinical_tools = detect_and_run_clinical_tools(query, mentions, drug_ids) or []
+    except Exception as exc:
+        errors.append({"stage": "clinical_tools", "error_type": type(exc).__name__, "message": str(exc)})
+        steps.append({
+            "step": "clinical_tools",
+            "order": 4,
+            "status": STEP_STATUS_FAILED,
+            "summary": f"Échec de l'exécution des outils cliniques: {exc}",
+            "outputs_count": 0,
+            "error": str(exc),
+        })
+        tools_used.append({
+            "tool": "clinical_tools_adapter",
+            "status": STEP_STATUS_FAILED,
+            "details": str(exc),
+            "count": 0,
+            "error": str(exc),
+        })
+        if not fallback_on_error:
+            raise
+        clinical_tools = []
+        fallbacks.append({
+            "stage": "clinical_tools",
+            "reason": str(exc),
+            "fallback_mode": "local_corpus_only",
+            "recovered": True,
+        })
+    if clinical_tools:
+        for t in clinical_tools:
+            if t.get("status") == "offline_fallback":
+                fallbacks.append({
+                    "stage": "clinical_tools",
+                    "fallback_mode": "local_corpus_only",
+                    "reason": str((t.get("output") or {}).get("error") or "offline_fallback"),
+                })
+
     empty_docs_ok = (len(raw_rag_chunks) == 0) or (len(blocked_ansm_rag) > 0) or retrieval_failed
 
     # 5. Abstention check: interaction question with 0 approved interaction findings
@@ -1637,7 +1726,9 @@ def reason_and_answer(
             "summary": "Abstention sûre: aucune interaction validée (Phase A fail-closed).",
             "outputs_count": 0,
         })
-        ans_nc = _synthesize_deterministic(query, "no_conclusion", [], [])
+        ans_nc = _synthesize_deterministic(
+            query, "no_conclusion", [], [], tools_used=clinical_tools
+        )
         out_nc = {
             "query": query,
             "status": "no_conclusion",
@@ -1645,6 +1736,8 @@ def reason_and_answer(
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
+            "conflicts": list(conflicts),
+            "tools_used": list(clinical_tools),
             "safety_notice": SAFETY_NOTICE,
         }
         if include_trace:
@@ -1652,9 +1745,15 @@ def reason_and_answer(
                 query=query, status="no_conclusion", final_answer=ans_nc,
                 mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
                 rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
-                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                symbolic_findings=[], pipeline_tools=tools_used,
+                clinical_tools=clinical_tools, steps=steps,
                 conflicts=conflicts, errors=errors, fallbacks=fallbacks,
-                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+                extra_meta={
+                    "empty_paths_expected": True,
+                    "empty_documents_expected": empty_docs_ok,
+                    "empty_entities_expected": bool(not mentions),
+                    "graph_paths_found": 0,
+                },
             )
         return out_nc
 
@@ -1667,7 +1766,9 @@ def reason_and_answer(
             "summary": "Blocage ANSM: aucun contexte approuvé utilisable.",
             "outputs_count": 0,
         })
-        ans_blk = _synthesize_deterministic(query, "no_conclusion", [], [])
+        ans_blk = _synthesize_deterministic(
+            query, "no_conclusion", [], [], tools_used=clinical_tools
+        )
         out_blk = {
             "query": query,
             "status": "no_conclusion",
@@ -1675,6 +1776,8 @@ def reason_and_answer(
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
+            "conflicts": list(conflicts),
+            "tools_used": list(clinical_tools),
             "safety_notice": SAFETY_NOTICE,
         }
         if include_trace:
@@ -1682,9 +1785,15 @@ def reason_and_answer(
                 query=query, status="no_conclusion", final_answer=ans_blk,
                 mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
                 rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
-                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                symbolic_findings=[], pipeline_tools=tools_used,
+                clinical_tools=clinical_tools, steps=steps,
                 conflicts=conflicts, errors=errors, fallbacks=fallbacks,
-                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+                extra_meta={
+                    "empty_paths_expected": True,
+                    "empty_documents_expected": empty_docs_ok,
+                    "empty_entities_expected": bool(not mentions),
+                    "graph_paths_found": 0,
+                },
             )
         return out_blk
 
@@ -1696,7 +1805,9 @@ def reason_and_answer(
             "summary": "Abstention sûre: ni preuve graphe ni extrait RAG exploitable.",
             "outputs_count": 0,
         })
-        ans_empty = _synthesize_deterministic(query, "no_conclusion", [], [])
+        ans_empty = _synthesize_deterministic(
+            query, "no_conclusion", [], [], tools_used=clinical_tools
+        )
         out_empty = {
             "query": query,
             "status": "no_conclusion",
@@ -1704,6 +1815,8 @@ def reason_and_answer(
             "resolved_drugs": drug_ids,
             "symbolic_findings": [],
             "citations": [],
+            "conflicts": list(conflicts),
+            "tools_used": list(clinical_tools),
             "safety_notice": SAFETY_NOTICE,
         }
         if include_trace:
@@ -1711,37 +1824,33 @@ def reason_and_answer(
                 query=query, status="no_conclusion", final_answer=ans_empty,
                 mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
                 rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
-                symbolic_findings=[], tools_used=tools_used, steps=steps,
+                symbolic_findings=[], pipeline_tools=tools_used,
+                clinical_tools=clinical_tools, steps=steps,
                 conflicts=conflicts, errors=errors, fallbacks=fallbacks,
-                extra_meta={"empty_paths_expected": True, "empty_documents_expected": empty_docs_ok},
+                extra_meta={
+                    "empty_paths_expected": True,
+                    "empty_documents_expected": empty_docs_ok,
+                    "empty_entities_expected": bool(not mentions),
+                    "graph_paths_found": 0,
+                },
             )
         return out_empty
 
-    # Collect flat deduplicated citations from symbolic findings + RAG chunks
-    citations = []
-    seen_cids = set()
-    for f in symbolic_findings:
-        for ev in f.get("evidence", []):
-            if ev["chunk_id"] not in seen_cids:
-                seen_cids.add(ev["chunk_id"])
-                citations.append(ev)
-    for c in rag_chunks:
-        cid = str(c.get("chunk_id", ""))
-        if cid and cid not in seen_cids:
-            seen_cids.add(cid)
-            citations.append({
-                "chunk_id": cid,
-                "source": str(c.get("source_name", "")),
-                "tier": int(c.get("tier", 3)),
-                "version_date": str(c.get("version_date") or c.get("collected") or ""),
-                "citation": str(c.get("text", ""))[:240].strip(),
-            })
+    # 7. Citation verification & conflict/version resolution (P1 adapter),
+    # merged with the P3 gating/audit conflicts already accumulated above.
+    citations, p1_conflicts, p1_mode = verify_citations_and_conflicts(
+        symbolic_findings, rag_chunks, extra_chunks=rag_chunks, graph=G
+    )
+    conflicts.extend(p1_conflicts)
 
     status = "answered"
     llm_used = False
     if use_llm:
         try:
-            answer = _synthesize_with_llm(query, symbolic_findings, rag_chunks, use_cache=use_cache)
+            answer = _synthesize_with_llm(
+                query, symbolic_findings, rag_chunks, use_cache=use_cache,
+                conflicts=conflicts, tools_used=clinical_tools,
+            )
             llm_used = True
             steps.append({
                 "step": "answer_synthesis",
@@ -1775,7 +1884,10 @@ def reason_and_answer(
             })
             if not fallback_on_error:
                 raise
-            answer = _synthesize_deterministic(query, status, symbolic_findings, rag_chunks)
+            answer = _synthesize_deterministic(
+                query, status, symbolic_findings, rag_chunks,
+                conflicts=conflicts, tools_used=clinical_tools,
+            )
             fallbacks.append({
                 "stage": "answer_synthesis",
                 "reason": str(exc),
@@ -1796,7 +1908,10 @@ def reason_and_answer(
                 "count": 1,
             })
     else:
-        answer = _synthesize_deterministic(query, status, symbolic_findings, rag_chunks)
+        answer = _synthesize_deterministic(
+            query, status, symbolic_findings, rag_chunks,
+            conflicts=conflicts, tools_used=clinical_tools,
+        )
         steps.append({
             "step": "answer_synthesis",
             "order": 5,
@@ -1818,20 +1933,26 @@ def reason_and_answer(
         "resolved_drugs": drug_ids,
         "symbolic_findings": symbolic_findings,
         "citations": citations,
+        "conflicts": conflicts,
+        "tools_used": clinical_tools,
         "safety_notice": SAFETY_NOTICE,
     }
     if include_trace:
+        n_paths = sum(1 for f in symbolic_findings if f.get("path"))
         out["trace"] = _build_reasoning_trace(
             query=query, status=status, final_answer=answer,
             mentions=mentions, drug_ids=drug_ids, raw_rag_chunks=raw_rag_chunks,
             rag_chunks=rag_chunks, blocked_ansm_rag=blocked_ansm_rag,
-            symbolic_findings=symbolic_findings, tools_used=tools_used, steps=steps,
+            symbolic_findings=symbolic_findings, pipeline_tools=tools_used,
+            clinical_tools=clinical_tools, steps=steps,
             conflicts=conflicts, errors=errors, fallbacks=fallbacks,
             extra_meta={
                 "llm_used": llm_used,
                 "empty_entities_expected": bool(not drug_ids and is_class_meta),
-                "empty_paths_expected": (len(symbolic_findings) == 0),
+                "empty_paths_expected": (n_paths == 0),
                 "empty_documents_expected": empty_docs_ok,
+                "graph_paths_found": n_paths,
+                "citations_mode": p1_mode,
             },
         )
     return out

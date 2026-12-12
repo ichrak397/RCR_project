@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from src import ansm_review_policy, rag_pipeline, reasoning_pipeline
+from src import ansm_review_policy, graph_engine, rag_pipeline, reasoning_pipeline
 from src.ansm_review_policy import (
     evaluate_applicability_for_context,
     filter_safe_rag_chunks,
@@ -354,6 +354,156 @@ class TestTargetedRagSafetyAndCache(unittest.TestCase):
                 with mock.patch.object(reasoning_pipeline, "policy_fingerprint", return_value="fp_v2"):
                     _ = reasoning_pipeline._synthesize_with_llm("q", [], fake_chunks, use_cache=True)
                 self.assertEqual(len(calls), prev_calls + 2)
+
+
+class TestMultiHopAndAllowlistSecurity(unittest.TestCase):
+    def _build_brand_graph(self, inter_evidence: list[dict], *, extra_edge_attrs: dict | None = None) -> nx.MultiDiGraph:
+        G = _mini_graph(inter_evidence, extra_edge_attrs=extra_edge_attrs)
+        G.add_node("DRUG_40_lercanidipine", type="Substance", label="lercanidipine")
+        G.add_node("BRAND_voltarene", type="Medicament", label="Voltarene 50 mg")
+        G.add_node("BRAND_cozaar", type="Medicament", label="Cozaar 50 mg")
+        G.add_node("BRAND_zanidip", type="Medicament", label="Zanidip 10 mg")
+        G.add_edge(
+            "BRAND_voltarene", "DRUG_03_diclofenac", key="CONTIENT||",
+            predicate="CONTIENT", niveau="", population="", symmetric=False,
+            evidence=[{"chunk_id": "miph_v1", "source": "MIPH", "tier": 2, "version_date": "2026-08-31", "citation": "Voltarene"}],
+            n_evidence=1, best_tier=2, sources=["MIPH"],
+        )
+        G.add_edge(
+            "BRAND_cozaar", "DRUG_32_losartan", key="CONTIENT||",
+            predicate="CONTIENT", niveau="", population="", symmetric=False,
+            evidence=[{"chunk_id": "miph_c1", "source": "MIPH", "tier": 2, "version_date": "2026-08-31", "citation": "Cozaar"}],
+            n_evidence=1, best_tier=2, sources=["MIPH"],
+        )
+        G.add_edge(
+            "BRAND_zanidip", "DRUG_40_lercanidipine", key="CONTIENT||",
+            predicate="CONTIENT", niveau="", population="", symmetric=False,
+            evidence=[{"chunk_id": "miph_z1", "source": "MIPH", "tier": 2, "version_date": "2026-08-31", "citation": "Zanidip"}],
+            n_evidence=1, best_tier=2, sources=["MIPH"],
+        )
+        G.add_edge(
+            "DRUG_40_lercanidipine", "CLS_ains", key="MEMBRE_DE||",
+            predicate="MEMBRE_DE", niveau="", population="", symmetric=False,
+            evidence=[{"chunk_id": "ansm_cls_test", "source": "ANSM", "tier": 3, "version_date": "2024-06-07", "citation": "lercanidipine"}],
+            n_evidence=1, best_tier=3, sources=["ANSM"],
+        )
+        return G
+
+    def test_multihop_traversal_cannot_bypass_option_a_or_exclusions(self):
+        unreviewed_ev = {
+            "chunk_id": "ansm_unrev_001", "source": "ANSM", "tier": 3,
+            "version_date": "2024-06-07", "citation": "Unreviewed interaction",
+            "loaded_from": "triples_ansm_interactions.jsonl",
+            "origin_file": "triples_ansm_interactions.jsonl",
+            "provenance_verified": True,
+            "review_status": "legacy_unreviewed",
+        }
+        G_unrev = self._build_brand_graph([unreviewed_ev])
+        self.assertEqual(graph_engine.traverse_2hop_brand_interactions(G_unrev, "BRAND_voltarene"), [])
+        self.assertEqual(graph_engine.traverse_3hop_brand_to_brand(G_unrev, "BRAND_voltarene", "BRAND_cozaar"), [])
+        self.assertEqual(graph_engine.query_multi_hop(G_unrev, "BRAND_voltarene", "BRAND_cozaar")["count"], 0)
+
+        # Approved with exclusion for lercanidipine allows diclofenac+losartan but blocks lercanidipine
+        approved_ex_ev = {
+            "chunk_id": "ansm_app_001", "source": "ANSM", "tier": 3,
+            "version_date": "2024-06-07", "citation": "Precaution sauf lercanidipine",
+            "loaded_from": "triples_ansm_interactions.jsonl",
+            "origin_file": "triples_ansm_interactions.jsonl",
+            "provenance_verified": True,
+            "review_status": "approved_active",
+            "approval_ref": "APR-MH-1",
+            "applicability": {
+                "scope_kind": "class_with_exclusions",
+                "exclusions": [{"kind": "substance_reference_text", "label_fr": "lercanidipine"}],
+            },
+        }
+        G_app = self._build_brand_graph([approved_ex_ev])
+        res_2hop = graph_engine.traverse_2hop_brand_interactions(G_app, "BRAND_voltarene")
+        self.assertEqual(len(res_2hop), 1)
+        res_3hop_ok = graph_engine.query_multi_hop(G_app, "BRAND_voltarene", "BRAND_cozaar")
+        self.assertEqual(res_3hop_ok["count"], 1)
+        res_3hop_ex = graph_engine.query_multi_hop(G_app, "BRAND_zanidip", "BRAND_cozaar")
+        self.assertEqual(res_3hop_ex["count"], 0)
+
+        # Mixed edge keeps verified DailyMed and strips blocked ANSM evidence from path step
+        non_ansm = {
+            "chunk_id": "dm_safe_001", "source": "DailyMed", "tier": 3,
+            "version_date": "2025-01-01", "citation": "DailyMed NSAID+ARB warning",
+            "loaded_from": "triples_llm_antihypertenseurs_a.jsonl",
+            "origin_file": "triples_llm_antihypertenseurs_a.jsonl",
+            "provenance_verified": True,
+        }
+        G_mixed = self._build_brand_graph([unreviewed_ev, non_ansm], extra_edge_attrs={"gated_ansm_applicability_conflict": True})
+        mixed_mh = graph_engine.query_multi_hop(G_mixed, "BRAND_voltarene", "BRAND_cozaar")
+        self.assertEqual(mixed_mh["count"], 1)
+        inter_steps = [s for s in mixed_mh["results"][0]["path"] if s["predicate"] == "INTERAGIT_AVEC"]
+        self.assertEqual(inter_steps[0]["chunk_id"], "dm_safe_001")
+        self.assertEqual(inter_steps[0]["source"], "DailyMed")
+
+    def test_load_reasoning_graph_ignores_newly_discovered_untrusted_triple_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            untrusted = td / "triples_untrusted_extra.jsonl"
+            untrusted.write_text(
+                json.dumps({
+                    "subject": "DRUG_01_paracetamol",
+                    "predicate": "TRAITE",
+                    "object": "IND_douleur_test_new",
+                    "chunk_id": "c_new_1",
+                    "source": "DailyMed",
+                    "tier": 3,
+                    "version_date": "2025-01-01",
+                    "citation": "pain",
+                    "niveau": "",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            chunks_f = td / "chunks.jsonl"
+            chunks_f.write_text(
+                json.dumps({
+                    "chunk_id": "c_new_1",
+                    "source_name": "DailyMed",
+                    "tier": 3,
+                    "version_date": "2025-01-01",
+                    "text": "Indicated for pain relief.",
+                }) + "\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(reasoning_pipeline, "GRAPH_DIR", td), \
+                 mock.patch.object(reasoning_pipeline, "CHUNKS_PATH", chunks_f), \
+                 mock.patch.object(reasoning_pipeline, "ANSM_ENTRIES_PATH", td / "missing_ansm.jsonl"), \
+                 mock.patch.object(reasoning_pipeline, "TRUSTED_DIRECT_SOURCE_PATHS", ()), \
+                 mock.patch.object(reasoning_pipeline, "_cached_graph", None), \
+                 mock.patch.object(reasoning_pipeline, "_cached_graph_sig", None):
+                G = reasoning_pipeline.load_reasoning_graph(force_reload=True)
+            self.assertNotIn("IND_douleur_test_new", G)
+
+    def test_blocked_ansm_never_leaks_and_disk_records_remain_preserved(self):
+        ansm_inter_path = ROOT / "data" / "graph" / "triples_ansm_interactions.jsonl"
+        ansm_entries_path = ROOT / "data" / "records" / "ansm_entries.jsonl"
+        self.assertTrue(ansm_inter_path.exists())
+        self.assertTrue(ansm_entries_path.exists())
+        rows = [json.loads(line) for line in ansm_inter_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(rows), 62)
+        self.assertTrue(all(ansm_review_policy.effective_review_status(r) != "approved_active" for r in rows))
+
+        G_real = reasoning_pipeline.load_reasoning_graph(force_reload=True)
+        res = reasoning_pipeline.reason_and_answer(
+            "Peut-on associer Voltarene et Cozaar ? Quel est le niveau d'interaction ANSM ?",
+            use_llm=False,
+            graph=G_real,
+            include_trace=True,
+        )
+        self.assertEqual(res["status"], "no_conclusion")
+        self.assertEqual(res["citations"], [])
+        self.assertEqual(res["symbolic_findings"], [])
+        self.assertEqual(res["trace"]["graph_paths"], [])
+        self.assertEqual(res["trace"]["rules_triggered"], [])
+        for doc in res["trace"]["documents_retrieved"]:
+            self.assertFalse(str(doc.get("chunk_id", "")).startswith("ansm_thesaurus"))
+        self.assertNotIn("precaution_emploi", res["answer"].lower())
+        self.assertNotIn("association_deconseillee", res["answer"].lower())
+        self.assertNotIn("contre_indication", res["answer"].lower())
 
 
 if __name__ == "__main__":

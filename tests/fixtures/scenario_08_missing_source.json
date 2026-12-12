@@ -1,0 +1,39 @@
+{
+  "scenario_id": "scenario_08_missing_source",
+  "description": "Interaction demandée sans source validée disponible. L'agent doit répondre no_conclusion / no_source sans inventer de relation ni de niveau.",
+  "question": "Peut-on associer l'aspirine et l'ibuprofène ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "no_conclusion",
+    "stop_reason": "no_source",
+    "min_citations": 0,
+    "max_citations": 0,
+    "min_conflicts": 1,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "analyze_cross_source_evidence"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": null,
+    "expected_population": null,
+    "answer_contains": ["Aucune relation"]
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Peut-on associer l\\'aspirine et l\\'ibuprofène ?', no_llm=True)\"",
+    "observed": {
+      "status": "no_conclusion",
+      "stop_reason": "no_source",
+      "citations": 0,
+      "conflicts": 1,
+      "conflict_types": ["unreviewed_ansm_interactions_gated"],
+      "executed_actions": [
+        "validate_question",
+        "run_reasoning_pipeline",
+        "analyze_cross_source_evidence"
+      ]
+    }
+  }
+}

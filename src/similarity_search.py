@@ -13,13 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-try:
-    import chromadb
-except Exception:  # pragma: no cover
-    chromadb = None
-
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 try:
     from src.drug_resolver import (
@@ -60,9 +54,11 @@ def _strip_accents(text: str) -> str:
     return norm_latin(text)
 
 
-def _get_model() -> SentenceTransformer:
+def _get_model():
     global _model
     if _model is None:
+        from sentence_transformers import SentenceTransformer
+
         try:
             _model = SentenceTransformer(MODEL_NAME, local_files_only=True)
         except Exception:
@@ -73,8 +69,8 @@ def _get_model() -> SentenceTransformer:
 def _get_collection():
     global _collection
     if _collection is None:
-        if chromadb is None:
-            raise RuntimeError("chromadb is not installed; Chroma fallback is unavailable.")
+        import chromadb
+
         client = chromadb.PersistentClient(path=DB_PATH)
         try:
             _collection = client.get_collection(name=COLLECTION_NAME)
@@ -101,11 +97,26 @@ def _get_exact_index():
     with EMBEDDINGS_IDS_PATH.open("r", encoding="utf-8") as f:
         emb_ids = json.load(f)
     with DATA_PATH.open("r", encoding="utf-8") as f:
-        chunks = [json.loads(line) for line in f if line.strip()]
+        chunks_by_id = {}
+        for line in f:
+            if line.strip():
+                ch = json.loads(line)
+                cid = ch.get("chunk_id")
+                if cid:
+                    chunks_by_id[cid] = ch
 
-    if len(chunks) != len(emb_ids) or len(chunks) != embs.shape[0]:
+    if len(emb_ids) != embs.shape[0]:
         _exact_index = False
         return None
+
+    aligned_indices = [i for i, cid in enumerate(emb_ids) if cid in chunks_by_id]
+    if not aligned_indices:
+        _exact_index = False
+        return None
+    if len(aligned_indices) != len(emb_ids):
+        embs = embs[aligned_indices]
+        emb_ids = [emb_ids[i] for i in aligned_indices]
+    chunks = [chunks_by_id[cid] for cid in emb_ids]
 
     # Ensure float32 and unit L2 normalization
     embs = np.asarray(embs, dtype=np.float32)

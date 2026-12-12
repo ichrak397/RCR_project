@@ -1,0 +1,41 @@
+{
+  "scenario_id": "scenario_05_source_conflict",
+  "description": "Conflit de sources / de provenance : les extraits ANSM d'interaction sont bloqués par la Phase A alors que la question cible explicitement l'ANSM. L'agent doit exposer les conflits sans conclure cliniquement.",
+  "question": "Quelles sont les interactions entre l'aspirine et l'ibuprofène selon l'ANSM ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "no_conclusion",
+    "stop_reason": "no_source",
+    "min_citations": 0,
+    "max_citations": 0,
+    "min_conflicts": 2,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "analyze_cross_source_evidence",
+      "analyze_source_conflicts"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": null,
+    "expected_population": null,
+    "answer_contains": []
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quelles sont les interactions entre l\\'aspirine et l\\'ibuprofène selon l\\'ANSM ?', no_llm=True)\"",
+    "observed": {
+      "status": "no_conclusion",
+      "stop_reason": "no_source",
+      "citations": 0,
+      "conflicts": 2,
+      "conflict_types": ["unreviewed_ansm_interactions_gated", "unreviewed_ansm_rag_blocked"],
+      "executed_actions": [
+        "validate_question",
+        "run_reasoning_pipeline",
+        "analyze_cross_source_evidence",
+        "analyze_source_conflicts"
+      ]
+    }
+  }
+}

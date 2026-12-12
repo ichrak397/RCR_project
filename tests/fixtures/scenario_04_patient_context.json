@@ -1,0 +1,39 @@
+{
+  "scenario_id": "scenario_04_patient_context",
+  "description": "Contexte patient explicite (grossesse). L'agent doit utiliser la règle de classe documentée et ne jamais inventer de contexte absent.",
+  "question": "Quelles précautions prendre chez une patiente enceinte traitée par ibuprofène ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "answered",
+    "stop_reason": "completed",
+    "min_citations": 1,
+    "min_conflicts": 0,
+    "required_actions": [
+      "validate_question",
+      "run_reasoning_pipeline",
+      "check_patient_context"
+    ],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": "regle_classe_grossesse",
+    "expected_population": null,
+    "answer_contains": []
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quelles précautions prendre chez une patiente enceinte traitée par ibuprofène ?', no_llm=True)\"",
+    "observed": {
+      "status": "answered",
+      "stop_reason": "completed",
+      "citations": 6,
+      "conflicts": 1,
+      "patient_context": {"pregnancy": ["enceinte"]},
+      "rules": ["regle_classe_grossesse"],
+      "executed_actions": [
+        "validate_question",
+        "run_reasoning_pipeline",
+        "check_patient_context"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario_id": "scenario_01_direct_question",
+  "description": "Question directe sur les indications d'une substance du catalogue. L'agent doit déléguer au pipeline existant et restituer des citations réelles.",
+  "question": "Quelles sont les indications de l'ibuprofène ?",
+  "no_llm": true,
+  "max_steps": 6,
+  "expected": {
+    "status": "answered",
+    "stop_reason": "completed",
+    "min_citations": 1,
+    "min_conflicts": 0,
+    "required_actions": ["validate_question", "run_reasoning_pipeline"],
+    "forbidden_actions": ["refuse_out_of_scope"],
+    "expected_rule": null,
+    "expected_population": null,
+    "answer_contains": []
+  },
+  "provenance": {
+    "verified_on": "2026-12-11",
+    "command": "python -c \"from src.agent_orchestrator import run_agent; run_agent('Quelles sont les indications de l\\'ibuprofène ?', no_llm=True)\"",
+    "observed": {
+      "status": "answered",
+      "stop_reason": "completed",
+      "citations": 5,
+      "conflicts": 1,
+      "rules": ["traversee_graphe_indication"],
+      "executed_actions": ["validate_question", "run_reasoning_pipeline"]
+    }
+  }
+}

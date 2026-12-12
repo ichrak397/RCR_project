@@ -375,24 +375,47 @@ def route_and_execute_tools(question: str, context: dict[str, Any] | None = None
     q_low = _norm(question)
     tools_used: list[dict[str, Any]] = []
 
-    # 1. Verification fonction renale (Cockcroft-Gault)
-    if all(k in ctx for k in ("age_years", "weight_kg", "creatinine_umol_l", "sex")):
+    # 1. Extraction et verification fonction renale (Cockcroft-Gault)
+    age = ctx.get("age_years")
+    weight = ctx.get("weight_kg")
+    creat = ctx.get("creatinine_umol_l")
+    sex = ctx.get("sex")
+
+    if age is None:
+        m = re.search(r"\b(\d{1,3})\s*ans?\b", q_low)
+        if m:
+            age = float(m.group(1))
+    if weight is None:
+        m = re.search(r"\b(\d+(?:[.,]\d+)?)\s*kg\b", q_low)
+        if m:
+            weight = float(m.group(1).replace(",", "."))
+    if creat is None:
+        m = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(?:umol|µmol)", q_low)
+        if m:
+            creat = float(m.group(1).replace(",", "."))
+    if sex is None:
+        if any(w in q_low for w in ("femme", "patiente", "woman", "female")):
+            sex = "F"
+        elif any(w in q_low for w in ("homme", "patient", "man", "male")):
+            sex = "M"
+
+    if all(v is not None for v in (age, weight, creat, sex)):
         tools_used.append(
             calculate_cockcroft_gault(
-                age_years=ctx["age_years"],
-                weight_kg=ctx["weight_kg"],
-                creatinine_umol_l=ctx["creatinine_umol_l"],
-                sex=ctx["sex"],
+                age_years=age,
+                weight_kg=weight,
+                creatinine_umol_l=creat,
+                sex=sex,
             )
         )
 
-    # 2. Verification dose journaliere maximale
+    # 2. Verification dose journaliere maximale (avec prise en compte du poids extrait)
     if "daily_dose_mg" in ctx and "dci" in ctx:
         tools_used.append(
             check_max_daily_dose(
                 dci=ctx["dci"],
                 daily_dose_mg=ctx["daily_dose_mg"],
-                weight_kg=ctx.get("weight_kg"),
+                weight_kg=weight,
             )
         )
     else:
@@ -407,7 +430,7 @@ def route_and_execute_tools(question: str, context: dict[str, Any] | None = None
         if dose_mg is not None:
             for cand in ("paracetamol", "ibuprofene", "doliprane", "paralgan", "sapofen"):
                 if cand in q_low:
-                    tools_used.append(check_max_daily_dose(cand, dose_mg, ctx.get("weight_kg")))
+                    tools_used.append(check_max_daily_dose(cand, dose_mg, weight))
                     break
 
     # 3. Verification notice externe OpenFDA (avec support des marques algeriennes MIPH)

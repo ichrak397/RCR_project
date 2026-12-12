@@ -587,38 +587,22 @@ def detect_and_run_clinical_tools(
     Execute P4 `src/tools_clinical.py` tools when present; if P4 is not merged on `main`,
     honestly return `status: "unavailable"` with `module_unavailable` detail (no simulated results).
     """
-    tool_requests = _parse_clinical_tool_requests(query, mentions, drug_ids)
-    if not tool_requests:
-        return []
-
     p4 = _try_import("src.tools_clinical")
-    tools_used: list[dict] = []
 
-    for tool_name, tool_input in tool_requests:
-        t0 = time.perf_counter()
-        if p4 is None:
-            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            tools_used.append({
-                "tool_name": tool_name,
-                "input": tool_input,
-                "output": {
-                    "status": "module_unavailable",
-                    "detail": "Module P4 src/tools_clinical.py non encore mergé sur main.",
-                },
-                "status": "unavailable",
-                "latency_ms": latency_ms,
-            })
-            continue
-
-        try:
-            raw_out = _call_p4_tool(p4, tool_name, tool_input)
-            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            if isinstance(raw_out, dict):
-                if {"tool_name", "input", "output", "status", "latency_ms"}.issubset(raw_out.keys()):
-                    out_payload = dict(raw_out.get("output") or {})
-                    raw_st = str(raw_out.get("status") or "ok")
+    # Délégation directe au routeur unifié P4 (route_and_execute_tools) s'il est disponible
+    if p4 is not None and hasattr(p4, "route_and_execute_tools"):
+        mentions_l = [m.get("canonical_dci") or m.get("surface") for m in mentions if m]
+        ctx: dict[str, Any] = {}
+        if mentions_l:
+            ctx["dci"] = str(mentions_l[0])
+        raw_list = p4.route_and_execute_tools(query, ctx)
+        if raw_list:
+            normalized: list[dict] = []
+            for item in raw_list:
+                if isinstance(item, dict):
+                    out_payload = dict(item.get("output") or {})
+                    raw_st = str(item.get("status") or "ok")
                     prov = str(out_payload.get("provenance") or "").lower()
-                    # Never present a cached response as live; flag offline network misses explicitly.
                     if prov == "cache":
                         st = "cache"
                     elif prov == "live" and raw_st in ("PASS", "ok"):
@@ -630,56 +614,14 @@ def detect_and_run_clinical_tools(
                         st = "ok"
                     else:
                         st = raw_st
-                    tools_used.append({
-                        "tool_name": str(raw_out.get("tool_name") or tool_name),
-                        "input": raw_out.get("input"),
+                    normalized.append({
+                        "tool_name": str(item.get("tool_name") or ""),
+                        "input": item.get("input"),
                         "output": out_payload,
                         "status": st,
-                        "latency_ms": float(raw_out.get("latency_ms") if raw_out.get("latency_ms") is not None else latency_ms),
+                        "latency_ms": float(item.get("latency_ms") or 0.0),
                     })
-                    continue
-                st = str(raw_out.get("status") or ("cache" if raw_out.get("from_cache") else "ok"))
-                out_payload = raw_out
-            else:
-                st = "ok"
-                out_payload = {"result": raw_out}
-            tools_used.append({
-                "tool_name": tool_name,
-                "input": tool_input,
-                "output": out_payload,
-                "status": st,
-                "latency_ms": latency_ms,
-            })
-        except AttributeError as exc:
-            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            tools_used.append({
-                "tool_name": tool_name,
-                "input": tool_input,
-                "output": {"status": "module_unavailable", "detail": str(exc)},
-                "status": "unavailable",
-                "latency_ms": latency_ms,
-            })
-        except (TimeoutError, ConnectionError, OSError) as exc:
-            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            tools_used.append({
-                "tool_name": tool_name,
-                "input": tool_input,
-                "output": {"error": str(exc), "fallback": "local_corpus_only"},
-                "status": "offline_fallback",
-                "latency_ms": latency_ms,
-            })
-        except Exception as exc:
-            latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            tools_used.append({
-                "tool_name": tool_name,
-                "input": tool_input,
-                "output": {"error": str(exc)},
-                "status": "error",
-                "latency_ms": latency_ms,
-            })
-
-    return tools_used
-
+            return normalized
 
 _P3_STATUS_MAP = {
     "success": "success",
@@ -922,7 +864,7 @@ def format_trace_markdown(result: dict) -> str:
 
     tr = result.get("trace", {})
     lines = [
-        "### Trace d'exécution Pharmeazor (Semaine 5)",
+        "### Trace d'exécution Pharmeazor",
         f"- **Statut :** `{result.get('status')}`",
         f"- **Intégration modules :** `{json.dumps(tr.get('metadata', {}).get('integration_status', tr.get('integration_status', {})), ensure_ascii=False)}`",
         f"- **Entités résolues ({len(tr.get('entities_resolved', []))}) :** `{json.dumps(tr.get('entities_resolved', []), ensure_ascii=False)}`",

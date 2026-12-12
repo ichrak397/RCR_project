@@ -1353,7 +1353,8 @@ def reason_and_answer(
             )
         return res_out
 
-    if not drug_ids and not is_class_meta:
+    is_clinical_tool_q = bool(re.search(r"\b(cockcroft|gault|clairance\s+renale)\b", q_lat))
+    if not drug_ids and not is_class_meta and not is_clinical_tool_q:
         symp = detect_symptom_intent(query)
         q_tokens = set(q_lat.split())
         is_supplement = any(
@@ -1431,33 +1432,41 @@ def reason_and_answer(
     rag_chunks: list[dict] = []
     raw_retrieval_count = 0
     retrieval_failed = False
-    try:
-        rag_chunks = hybrid_search(rag_query, k=k_fetch)
-        if is_version_q and rag_chunks:
-            rag_chunks = rag_chunks + collect_alternate_version_chunks(rag_chunks)
-        if extra_chunks:
-            rag_chunks = list(extra_chunks) + rag_chunks
-        raw_retrieval_count = len(rag_chunks)
+    if is_clinical_tool_q and not drug_ids and not is_class_meta:
         steps.append({
             "step": "retrieval",
             "order": 3,
-            "status": "success",
-            "summary": f"{len(rag_chunks)} extraits récupérés (extra_chunks={len(extra_chunks or [])})",
+            "status": "skipped",
+            "summary": "Calculateur clinique autonome sans DCI nommée (retrieval ignoré)",
         })
-        pipeline_tools.append({"tool": "hybrid_search_v2", "status": "success", "count": len(rag_chunks)})
-    except Exception as exc:
-        if not fallback_on_error:
-            raise
-        retrieval_failed = True
-        errors.append({"stage": "retrieval", "error_type": type(exc).__name__, "message": str(exc)})
-        fallbacks.append({"stage": "retrieval", "fallback_mode": "symbolic_graph_only", "reason": str(exc)})
-        steps.append({
-            "step": "retrieval",
-            "order": 3,
-            "status": "failed",
-            "summary": f"Échec recherche hybride ({type(exc).__name__}): {exc}",
-        })
-        pipeline_tools.append({"tool": "hybrid_search_v2", "status": "failed"})
+    else:
+        try:
+            rag_chunks = hybrid_search(rag_query, k=k_fetch)
+            if is_version_q and rag_chunks:
+                rag_chunks = rag_chunks + collect_alternate_version_chunks(rag_chunks)
+            if extra_chunks:
+                rag_chunks = list(extra_chunks) + rag_chunks
+            raw_retrieval_count = len(rag_chunks)
+            steps.append({
+                "step": "retrieval",
+                "order": 3,
+                "status": "success",
+                "summary": f"{len(rag_chunks)} extraits récupérés (extra_chunks={len(extra_chunks or [])})",
+            })
+            pipeline_tools.append({"tool": "hybrid_search_v2", "status": "success", "count": len(rag_chunks)})
+        except Exception as exc:
+            if not fallback_on_error:
+                raise
+            retrieval_failed = True
+            errors.append({"stage": "retrieval", "error_type": type(exc).__name__, "message": str(exc)})
+            fallbacks.append({"stage": "retrieval", "fallback_mode": "symbolic_graph_only", "reason": str(exc)})
+            steps.append({
+                "step": "retrieval",
+                "order": 3,
+                "status": "failed",
+                "summary": f"Échec recherche hybride ({type(exc).__name__}): {exc}",
+            })
+            pipeline_tools.append({"tool": "hybrid_search_v2", "status": "failed"})
 
     # 4. Run symbolic rules & multi-hop graph traversals
     symbolic_findings: list[dict] = []
@@ -1593,7 +1602,7 @@ def reason_and_answer(
                 )
             return res_out
 
-    if not symbolic_findings and not rag_chunks:
+    if not symbolic_findings and not rag_chunks and not tools_used:
         answer = _synthesize_deterministic(query, "no_conclusion", [], [], tools_used=tools_used)
         steps.append({"step": "abstention_check", "order": next_order, "status": "success", "summary": "Ni preuve graphe ni extrait RAG"})
         res_out = {

@@ -9,6 +9,7 @@ Assistant d'aide à la recherche et au raisonnement clinique sur les médicament
 ```text
 RCR_project/
 ├── README.md                              # Documentation principale et accès rapide aux rapports
+├── app.py                                 # Interface Streamlit finale (5 vues, 5 modes, thème Clair/Sombre)
 ├── NOTE_COUVERTURE.md                     # Couverture & traçabilité détaillée des 40 médicaments
 ├── validate_triples.py                    # Validateur global des triplets du graphe
 ├── baseline_llm.py                        # Script baseline Semaine 1 (LLM seul)
@@ -40,15 +41,19 @@ RCR_project/
 │   ├── verify_nomenclature_p5.py          # Audit MIPH (lot 25 % P5) & calibration sur 30 triplets aléatoires
 │   └── ...                                # Scripts d'ingestion, nettoyage, chunking & indexation (Semaines 1–3)
 │
-├── tests/                                 # Suites de tests & benchmarks CSV
+├── tests/                                 # Suites de tests & benchmarks CSV (89 tests PASS)
 │   ├── test_week5_integration.py          # 8 tests d'intégration Semaine 5 (contrat JSON, conflits, outils, trace)
+│   ├── test_cahier_des_charges_checklist.py # 11 tests checklist cahier des charges & format prompt
+│   ├── test_conversational_and_classes.py # 6 tests classes thérapeutiques, salutations & refus empathiques
 │   ├── test_reasoning_w4.py               # 8 tests d'intégration Semaine 4 (multi-sauts, règles, abstention, refus)
 │   ├── test_name_resolver.py              # 7 tests unitaires de résolution de noms (Semaine 3)
-│   ├── test_graph_engine.py               # Tests du moteur de graphe (pytest)
+│   ├── test_citations_conflicts.py        # Tests P1 (ancrage citations, versions, conflits ANSM)
+│   ├── test_tools_clinical.py             # Tests P4 (Cockcroft-Gault, dose max, OpenFDA)
+│   ├── test_trace_*.py                    # Tests P3 (complétude, cohérence, erreurs & fallbacks)
 │   ├── benchmark_heldout_10.csv           # Jeu aveugle FR -> EN (10 questions + 3 hors corpus)
 │   └── benchmark_multilingual_30.csv      # Jeu multilingue FR / EN / AR (30 questions)
 │
-└── docs/                                  # Spécifications & rapports d'évaluation consolidés
+└── docs/                                  # Spécifications & rapports d'évaluation consolidés (S1 → S5)
     ├── ontology.md                        # Référence d'ontologie (types, prédicats, format de preuve)
     ├── chunk_format.md                    # Schéma des chunks et hiérarchie Tier 1–4
     ├── mission.md                         # Règles de sécurité clinique et périmètre
@@ -58,6 +63,9 @@ RCR_project/
     ├── semaine3_extraction_resolution.md  # Rapports Semaine 3 (Graphe 2 417 triples, Anti-hallucination P4, Noms 56/56)
     ├── semaine4_raisonnement_ablation.md  # Rapports Semaine 4 (Tests neuro-symboliques & Ablation 12/12 vs 6/12 vs 3/12)
     ├── semaine5_evaluation_complete.md    # Rapport Semaine 5 (4 KPIs, 7 tests communs, exemples JSON & état P1/P3/P4)
+    ├── semaine5_eval_outils_p4.md         # Évaluation dédiée des outils cliniques P4 (Semaine 5)
+    ├── semaine5_traces_exemples.md        # Exemples de traces P3 et schémas d'audit
+    ├── semaine5_tests_generalisation_et_stress.md # Stress-test & généralisation sur 15 questions inédites
     └── verif_nomenclature_miph.md         # Audits croisés Nomenclature MIPH (Lot 3 P4 + Lot 4 P5 & Calibration 30/30)
 ```
 
@@ -72,7 +80,8 @@ RCR_project/
 | **Semaines 1–2 : Retrieval & Multilingue** | [`docs/semaine2_evaluation_couverture.md`](docs/semaine2_evaluation_couverture.md) | **100 % Recall@5** sur held-out (`10/10`), **100 % refus** hors corpus (`3/3` & `6/6`), **87.5 %** multilingue FR/EN/AR |
 | **Semaine 3 : Graphe & Résolution** | [`docs/semaine3_extraction_resolution.md`](docs/semaine3_extraction_resolution.md) | **2 417 triples** fusionnés (`0` rejet), **0 % hallucination** P4 (`270/284` validés), **56/56 (100 %)** résolution de noms P5 |
 | **Semaine 4 : Raisonnement & Ablation** | [`docs/semaine4_raisonnement_ablation.md`](docs/semaine4_raisonnement_ablation.md) | **12/12 (100 %)** (`RAG + Graphe + Règles`) vs **6/12 (50 %)** (`RAG hybride`) vs **3/12 (25 %)** (`LLM seul`), **0** hallucination |
-| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) | Citations **117/117 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **3/3 (100 %)** *(P1, P3, P4 `loaded`)* |
+| **Semaine 5 : Intégration & 4 KPIs** | [`docs/semaine5_evaluation_complete.md`](docs/semaine5_evaluation_complete.md) · [`docs/semaine5_eval_outils_p4.md`](docs/semaine5_eval_outils_p4.md) | Citations **117/117 (100 %)** · Conflits/Versions **3/3 (100 %)** · Traces **12/12 (100 %)** · Outils P4 **3/3 (100 %)** *(P1, P3, P4 `loaded`)* · **89/89 tests PASS** |
+| **Semaine 5 : Généralisation & Stress-Test** | [`docs/semaine5_tests_generalisation_et_stress.md`](docs/semaine5_tests_generalisation_et_stress.md) | **15 questions inédites** hors cache (`9/15` PASS stricts, `10/15` cliniquement sûrs, `6` limites documentées honnêtement) |
 | **Audit Nomenclature MIPH** | [`docs/verif_nomenclature_miph.md`](docs/verif_nomenclature_miph.md) | Lots 3 (P4) & 4 (P5) : **388/388 (100 %)** conformes · Calibration sur 30 triplets : **0 faux positif, 0 manqué (30/30)** |
 
 ---
@@ -90,7 +99,13 @@ Chaque réponse de `reason_and_answer()` respecte le contrat JSON commun (`citat
 
 ## 4. Commandes clés
 
-### Suite de tests de non-régression (S3 + S4 + S5)
+### Interface utilisateur Streamlit (`app.py`)
+Interface complète à **5 vues** (`Accueil`, `Assistant`, `Comparaison`, `Évaluation`, `Sources`), **5 modes** (`LLM seul`, `BM25`, `Embeddings`, `RAG Hybride`, `Neuro-Symbolique`), bascule thème **Clair / Sombre**, affichage des métadonnées (`Version`, `Collecté`, `Tier`), graphe Graphviz et exports **JSON / Markdown** :
+```bash
+streamlit run app.py
+```
+
+### Suite de tests de non-régression (89 / 89 PASS)
 ```bash
 python -m unittest discover -s tests -v
 ```
@@ -126,4 +141,5 @@ python src/evaluate_multilingual.py
 
 - **Zéro hallucination :** refus déterministe hors catalogue / RCP absent (`néfopam`) et avertissement explicite en cas d'ambiguïté multi-DCI (ex. `Cotareg`, `Lotevan`).
 - **Avertissement graphe ouvert :** *« L'absence d'une relation dans le graphe de connaissances Pharmeazor ne signifie jamais une absence de risque clinique. »*
+- **Limites connues :** couverture clinique limitée aux 40 DCI (`14` ANPP Tier 1, `25` EMA/DailyMed Tier 3, `1` MIPH seule `néfopam`) ; les requêtes mixtes contenant une DCI valide dans une question hors spectre ou de prescription déguisée nécessitent la synthèse LLM ou un raffinement de garde-fou.
 - **Confidentialité :** les clés API (`.env`), la base locale (`data/chroma_db/`) et les caches LLM (`data/llm_*.json`) sont exclus de Git via `.gitignore`.

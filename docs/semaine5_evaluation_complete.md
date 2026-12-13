@@ -562,6 +562,7 @@
       "graph_paths_found": 3,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
+      "is_class_meta": true,
       "citations_mode": "loaded (P1)",
       "integration_status": {
         "P1_citation_conflict_manager": "loaded",
@@ -570,7 +571,7 @@
         "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-11T00:31:07Z"
+      "timestamp_utc": "2026-12-13T22:08:49Z"
     }
   }
 }
@@ -1405,6 +1406,7 @@
       "graph_paths_found": 12,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
+      "is_class_meta": false,
       "citations_mode": "loaded (P1)",
       "integration_status": {
         "P1_citation_conflict_manager": "loaded",
@@ -1413,7 +1415,7 @@
         "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-11T00:31:09Z"
+      "timestamp_utc": "2026-12-13T22:08:51Z"
     }
   }
 }
@@ -1445,7 +1447,7 @@
         "disclaimer": "Calcul deterministe indicatif ; ne remplace pas une validation clinique."
       },
       "status": "warning",
-      "latency_ms": 0.03
+      "latency_ms": 0.01
     }
   ],
   "citations_count": 10,
@@ -1911,6 +1913,7 @@
       "graph_paths_found": 9,
       "empty_paths_expected": false,
       "empty_documents_expected": false,
+      "is_class_meta": false,
       "citations_mode": "loaded (P1)",
       "integration_status": {
         "P1_citation_conflict_manager": "loaded",
@@ -1919,7 +1922,7 @@
         "P4_tools_clinical": "loaded"
       },
       "schema_version": "p3_week5_trace_v1",
-      "timestamp_utc": "2026-12-11T00:31:13Z"
+      "timestamp_utc": "2026-12-13T22:08:54Z"
     }
   }
 }
@@ -1937,23 +1940,3 @@
 | **P3** | `src/rules_engine.py` | `loaded` | Module P3 actif (`check_inheritance_rule`, `check_duplicate_dci_rule`, `check_class_pregnancy_rule`, `check_substitution_rule`) en complément de l'exécution graphe P5. |
 | **P3** | `src/trace_exporter.py` | `loaded` | Module P3 actif : `build_trace` (arguments nommés), `export_trace_markdown`, `export_trace_json` et audit `validate_trace_completeness` (12/12 PASS). |
 | **P4** | `src/tools_clinical.py` | `loaded` | Module P4 actif : `check_max_daily_dose`, `calculate_cockcroft_gault` et `query_openfda_label` exécutés avec provenance explicite (`live` / `cache` / `indisponible`). |
-
----
-
-## 6. Consolidation Finale Semaine 5 — Tests, Interface & Limites Connues
-
-### 6.1 Synthèse Quantitative Validée (S4 + S5)
-- **4 KPIs Semaine 5 (`data/eval_week5.json`, 12 questions) :** Citations valides **117 / 117 (100.0 %)** · Conflits & versions **3 / 3 (100.0 %)** · Complétude des traces **12 / 12 (100.0 %)** · Outils cliniques P4 **3 / 3 (100.0 %)**.
-- **Étude d'ablation Semaine 4 (`data/eval_reasoning_hard.json`, 12 questions) :** `LLM seul` **3 / 12 (25.0 %)** vs `RAG hybride` **6 / 12 (50.0 %)** vs `RAG + Graphe + Règles` **12 / 12 (100.0 %)**.
-- **Suite de non-régression complète :** **89 / 89 tests PASS** (`unittest discover`), couvrant les modules P1, P3, P4, P5, la validation checklist cahier des charges ([`tests/test_cahier_des_charges_checklist.py`](../tests/test_cahier_des_charges_checklist.py), 11 tests) et les tests de classes thérapeutiques / refus empathiques ([`tests/test_conversational_and_classes.py`](../tests/test_conversational_and_classes.py), 6 tests).
-- **Évaluation sur questions inédites (stress-test hors cache) :** voir [`docs/semaine5_tests_generalisation_et_stress.md`](semaine5_tests_generalisation_et_stress.md) (**15 questions inédites**, 9/15 PASS stricts, 10/15 cliniquement sûrs, 6 limites identifiées).
-
-### 6.2 Interface Finale (`app.py`)
-- **5 vues dédiées :** `Accueil`, `Assistant`, `Comparaison` (côte à côte A vs B), `Évaluation` et `Sources`.
-- **5 modes de recherche / raisonnement :** `LLM seul`, `BM25`, `Embeddings`, `RAG Hybride` et `Neuro-Symbolique`, avec bascule thème **Clair / Sombre**, affichage des métadonnées de provenance complètes (`source`, `Tier`, `Version`, `Collecté`), graphe Graphviz des chemins symboliques et exports **JSON / Markdown**.
-
-### 6.3 Limites Connues & Sécurité Clinique
-- **Catalogue fermé de 40 DCI :** 14 DCI disposent d'un RCP national ANPP (`Tier 1`), 25 reposent sur EMA/DailyMed (`Tier 3`), et 1 (`néfopam`) ne dispose d'aucun RCP clinique (Nomenclature MIPH uniquement).
-- **Requêtes mixtes avec DCI réelle :** lorsqu'une demande de prescription personnelle, une question hors spectre ou une association avec une entité hors catalogue (ex. *insuline*, *magnésium marin*) cite explicitement une DCI des 40 molécules, les garde-fous déterministes pré-LLM traitent la DCI connue plutôt que de rejeter l'ensemble en `out_of_scope`.
-- **Règle d'abstention :** *« L'absence d'une relation dans le graphe de connaissances Pharmeazor ne signifie jamais une absence de risque clinique. »*
-

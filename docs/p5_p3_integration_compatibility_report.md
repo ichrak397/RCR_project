@@ -1,9 +1,9 @@
 # Rapport d'Intégration et de Compatibilité P3 / P5 — Branche isolée `test-merge-p3`
 
-**Date de génération :** 2026-12-12  
-**Worktree isolé :** `D:\RCR_project_test_merge_p3` (branche `test-merge-p3`)  
-**Références fusionnées :** `p3-foreign @ 93f8212` + `origin/main @ 6d87ae2` (`--no-commit --no-ff`)  
-**Politique clinique ANSM appliquée :** **Option A — Fail-closed** (non négociable, aucun contournement)  
+- **Date de génération :** 2026-12-12 (mise à jour finale Phase 4–7 après commit `4eb65ad`)
+- **Worktree isolé :** `D:\RCR_project_test_merge_p3` (branche `test-merge-p3`, commit de finalisation `Finalize Option A test alignment and integration validation report` au-dessus de `4eb65ad958ff369b0789493c1a0da48c994ad271`)
+- **Références fusionnées :** `p3-foreign @ 93f8212` + `origin/main @ 6d87ae2` (fusion validée sur `test-merge-p3` via `4eb65ad`)
+- **Politique clinique ANSM appliquée :** **Option A — Fail-closed** (validée collectivement par l'équipe, non négociable)
 
 ---
 
@@ -16,18 +16,16 @@ L'intégration de test entre la branche P3 (`p3-foreign @ 93f8212e5f21f5c0c7e4c2
   - `validate_triples.py` : **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62, exit `0`).
   - `pytest tests/test_graph_engine.py -v` : **12 / 12 PASS** (exit `0`).
   - Exécution standard `tests/test_graph_engine.py` : **12 / 12 PASS**, **0 FAIL** (exit `0`).
-- **Suite unittest complète (`unittest discover -s tests -v`) :** **147 tests exécutés — 144 PASS, 3 FAIL, 0 ERROR** (exit `1`, 124.588s).
-  - Les **139** tests P1/P3/P4/W4-OptionA/Traces/Résolution passent à **100 %**, ainsi que **5 / 8** tests de `tests/test_week5_integration.py` (incluant désormais `test_5_clinical_tools_adapter_and_openfda_timeout_fallback`: **PASS** après correctif).
-  - Les **3 seuls échecs** restants concernent `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`) et sont **strictement la conséquence attendue de l'Option A fail-closed** (les interactions ANSM non validées `Voltarene + Cozaar` et `ibuprofène + acide acétylsalicylique` restent bloquées sans `status="answered"`).
+- **Suite unittest complète (`unittest discover -s tests -v`) :** **148 tests exécutés — 148 PASS, 0 FAIL, 0 ERROR** (exit `0`, `152.176s` au run Phase 7 ; `137.272s` au run Phase 4) après alignement Option A de `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`) et ajout du test de non-régression `test_9` (`tests/test_reasoning_w4.py` était déjà aligné `11/11`).
 - **Évaluation Semaine 5 (`evaluate_week5.py`, mode déterministe hors-ligne `use_llm=False`, sans cache) :**
   - **KPI 1 (Citations ancrées)** : **89 / 89 (100.0 %)** (vs `117 / 117` reporté sur `main` avec LLM + ANSM actif).
   - **KPI 2 (Conflits & versions)** : **2 / 3 (66.7 %)** (`W5_03` et `W5_05` PASS ; `W5_04` bloqué par Option A).
   - **KPI 3 (Traces 6 champs + audit P3)** : **12 / 12 (100.0 %)**.
-  - **KPI 4 (Outils P4 réels)** : **3 / 3 (100.0 %)** (`W5_06` `max_daily_dose_checker`, `W5_07` `cockcroft_gault_calculator`, `W5_08` `openfda_drug_label` tous **PASS** après correctif dans `src/tools_clinical.py` et `src/week5_adapters.py`).
-- **Exécutions LLM en direct & Interface Web :** `evaluate_week5.py` (avec LLM), `evaluate_reasoning_ablation.py` (Systèmes A/B/C Groq) et `rag_pipeline.answer_question()` sur requêtes non refusées sont **BLOQUÉS (`OSError: GROQ_API_KEY manquante dans .env`)** ; `app.py` (import Streamlit) est **BLOQUÉ (`ModuleNotFoundError: No module named 'streamlit'`)**. Ces chemins sont marqués **NOT VERIFIED**.
+  - **KPI 4 (Outils P4 réels)** : **3 / 3 (100.0 %)** (`W5_06` `max_daily_dose_checker`, `W5_07` `cockcroft_gault_calculator`, `W5_08` `openfda_drug_label`).
+- **Exécutions LLM en direct & Interface Web :** `evaluate_week5.py` (avec LLM), `evaluate_reasoning_ablation.py` (Systèmes A/B/C Groq) et `rag_pipeline.answer_question()` sur requêtes non refusées sont **`NOT VERIFIED`** (`GROQ_API_KEY` absente et `.env` inexistant) ; `app.py` / Streamlit est **`NOT VERIFIED`** (`streamlit` non installé dans l'environnement et installation globale interdite).
 - **Audit clinique ANSM (62 / 62) :** **62 / 62** triplets ANSM `INTERAGIT_AVEC` demeurent `legacy_unreviewed` et **bloqués** à deux niveaux (`load_reasoning_graph` et `graph_engine` multi-hop), avec **0 fuite** dans le graphe actif, le RAG filtré, les citations, les découvertes symboliques ou les traces actives.
 
-**Recommandation finale : `NO-GO (conditionnel) pour fusion directe sur main` / `READY FOR REVIEW ON test-merge-p3`** — Toutes les régressions techniques P4/P5 (`test_5`, `W5_07`, `W5_08`) ont été corrigées sans affaiblir Option A : `KPI 4 = 3 / 3 (100.0 %)`, `144 / 147 PASS` (seuls les 3 tests Option A attendus échouent), `12 / 12` `test_graph_engine` et `181 / 181` `validate_triples`. Avant tout merge dans `main`, une validation collective reste requise sur : (1) la mise à jour ou l'acceptation explicite des 3 tests P5 historiques incompatibles avec Option A (`test_1`–`test_3`) et (2) la vérification des chemins LLM (`GROQ_API_KEY`) et UI Streamlit (`app.py`) non disponibles dans cet environnement.
+**Recommandation finale (PR vers `main`) :** **`GO (sous réserve des 2 contrôles environnementaux LLM + Streamlit)` / `NO-GO pour merge sans exécution finale sur poste doté de GROQ_API_KEY et streamlit`**. Sur le plan logiciel, tests et sécurité clinique Option A, **tous les feux sont au vert (`148 / 148` unittest PASS, `12 / 12` pytest PASS, `181 / 181` triplets PASS, `KPI 4 = 3 / 3`, `0` fuite ANSM)**. Les seuls éléments encore `NOT VERIFIED` sont liés à l'absence de `GROQ_API_KEY` et du paquet `streamlit` dans l'environnement local.
 
 ---
 
@@ -109,8 +107,8 @@ L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `sr
 
 | # | Commande exécutée (`D:\RCR_project_test_merge_p3`, `OPENBLAS_NUM_THREADS=1`, `HF_HUB_OFFLINE=1`) | Résultat exact | Code sortie | Statut |
 |---:|---|---|---:|---|
-| 1 | `python -B -m unittest discover -s tests -v` | **147** tests exécutés : **144 PASS**, **3 FAIL** (`test_week5_integration.py`: `test_1`, `test_2`, `test_3`), **0 ERROR** (124.588s) | `1` | FAIL (uniquement 3 attendus Option A) |
-| 2 | `python -B -m pytest tests/test_graph_engine.py -v` (`pytest-9.2.0`, Python `3.12.8`) | **12 passed** in `0.62s` | `0` | PASS |
+| 1 | `python -B -m unittest discover -s tests -v` | **148** tests exécutés : **148 PASS**, **0 FAIL**, **0 ERROR** (`152.176s` Phase 7 ; `137.272s` Phase 4) | `0` | **PASS** |
+| 2 | `python -B -m pytest tests/test_graph_engine.py -v` (`pytest-9.2.0`, Python `3.12.8`) | **12 passed** in `0.50s` | `0` | **PASS** |
 | 3 | `python -B tests/test_graph_engine.py` | **12 passed**, **0 failed** | `0` | PASS |
 | 4 | `python -B validate_triples.py` | **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62) | `0` | PASS |
 | 5 | `git show origin/main:tests/test_reasoning_w4.py \| python -B -` | **8** tests exécutés : **6 PASS** (`test_3`..`test_8`), **2 FAIL** (`test_1`, `test_2`: `'no_conclusion' != 'answered'`) (19.008s) | `1` | FAIL (attendu Option A) |
@@ -124,40 +122,22 @@ L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `sr
 | 13 | 9 scénarios démo `app.py` via `reason_and_answer(..., use_llm=False)` | 9 / 9 exécutés sans exception (détails §10) | `0` | PASS (hors-ligne déterministe) |
 | 14 | `git diff --check` | Aucune sortie | `0` | PASS |
 
-### 7.1 Détail exact et tracebacks des 3 tests restants en échec (sur 147) après Phase 1
+### 7.1 Alignement Option A (Phase 4) & comparaison avec le rapport précédent (`4eb65ad`)
 
-Lors de la validation initiale avant correctifs Phase 1, **4 / 147** tests échouaient (`test_1`, `test_2`, `test_3`, `test_5`). Après correction de `test_5` dans `src/week5_adapters.py` (Phase 1), la relance complète `python -B -m unittest discover -s tests -v` (`Ran 147 tests in 124.588s`, `FAILED (failures=3)`, exit `1`) donne **`test_5` : `ok`**, et ne laisse que les **3 échecs attendus sous Option A** :
+| Évolution | Rapport précédent (`4eb65ad`, pré-Phase 4) | État final Phase 7 (`test-merge-p3` + Phase 4) | Détail exact |
+|---|---|---|---|
+| **Suite `unittest discover`** | `144 / 147 PASS` (`3` échecs `test_1`–`test_3`, exit `1`) | **`148 / 148 PASS`** (`0` échec, **exit `0`**) | `test_1`, `test_2`, `test_3` alignés sur Option A + **`test_9` ajouté** (`tests/test_week5_integration.py`) |
+| **`pytest` & `validate_triples`** | `12 / 12 PASS` & `181 / 181 PASS` | **`12 / 12 PASS` (0.50s)** & **`181 / 181 PASS`** | Stables, exit `0` |
+| **KPIs Week 5 (`use_llm=False`)** | `KPI1=89/89`, `KPI2=2/3`, `KPI3=12/12`, `KPI4=3/3` | **`KPI1=89/89`, `KPI2=2/3`, `KPI3=12/12`, `KPI4=3/3`** | Identiques (exit `0` ; `KPI 2` à `66.7 %` normal car `W5_04` bloqué Option A) |
+| **`tests/test_reasoning_w4.py`** | Déjà aligné Option A (`11/11` PASS) | **`11 / 11 PASS`** (inchangé) | Aucune modification nécessaire : couvrait déjà `no_conclusion` + `approved_active` synthétiques |
+| **Audit 62 ANSM & anti-fuite** | `62 / 62` bloquées, `0` fuite | **`62 / 62` bloquées, `0` fuite** | Reconfirmé en Phase 7 (`AUDIT_62_EXIT=0`) |
+| **LLM & Streamlit** | `NOT VERIFIED` (`GROQ_API_KEY` & `streamlit` absents) | **`NOT VERIFIED`** | `.env` absent, `GROQ_API_KEY` absente, `streamlit` non installé |
 
-1. **`test_1_shared_json_contract_all_statuses`** (`tests\test_week5_integration.py`, ligne `62`)
-   - **Assertion exacte :** `self.assertEqual(res["status"], expected_status, q)`
-   - **Traceback / erreur :**
-     ```text
-     AssertionError: 'no_conclusion' != 'answered'
-     - no_conclusion
-     + answered
-      : Peut-on associer Voltarene et Cozaar ?
-     ```
-   - **Lien avec Option A :** Le test d'origine P5 attend `"answered"` pour `Voltarene + Cozaar` (diclofénac / AINS + losartan / ARA II). Sous **Option A fail-closed**, les interactions ANSM sous-jacentes (`t:8f8ef65bb4fd`, `t:27015b102760`) sont `legacy_unreviewed` et bloquées ; en l'absence d'arête validée, le pipeline s'abstient proprement en `no_conclusion`.
-
-2. **`test_2_strict_citation_anchoring_rejects_hallucinations`** (`tests\test_week5_integration.py`, ligne `72`)
-   - **Assertion exacte :** `self.assertGreater(len(res["citations"]), 0)`
-   - **Traceback / erreur :**
-     ```text
-     AssertionError: 0 not greater than 0
-     ```
-   - **Lien avec Option A :** La requête testée (`"Peut-on associer Voltarene et Cozaar ? Quel est le niveau ANSM ?"`) est bloquée par Option A (`status="no_conclusion"`), ce qui empêche toute fuite de citation ANSM non validée (`res["citations"] == []`, 0 citation injectée).
-
-3. **`test_3_versions_and_ansm_conflicts_resolution`** (`tests\test_week5_integration.py`, ligne `98`)
-   - **Assertion exacte :** `self.assertGreater(len(ansm_conflicts), 0)`
-   - **Traceback / erreur :**
-     ```text
-     AssertionError: 0 not greater than 0
-     ```
-   - **Lien avec Option A :** Pour `"Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut ?"`, Option A bloque les 4 triplets ANSM non validés (`t:9a5cc22e81f1`, `t:16f0578a289d`, `t:a72c96776a09`, `t:ada7dd1229ef`) ainsi que les extraits RAG ANSM associés (`conflicts=[{"type": "unreviewed_ansm_rag_blocked", ...}]`) ; aucun `ansm_interaction_level_conflict` actif n'est donc émis avant validation clinique humaine. *(Les parties B et C de ce test sur le conflit de versions `amlodipine` et la mise à jour simulée `valsartan` 2026 passent, mais l'échec ligne `98` interrompt la méthode).*
-
-4. **`test_5_clinical_tools_adapter_and_openfda_timeout_fallback`** (`tests\test_week5_integration.py`, ligne `184`) — **CORRIGÉ (`ok` en Phase 2)**
-   - **Échec initial (avant Phase 1) :** `self.assertEqual(len(res_unavail["tools_used"]), 1)` → `AssertionError: 0 != 1`.
-   - **Cause & Correctif appliqué :** Régression pré-existante sur `origin/main` (commit `6d87ae2`) dans `src/week5_adapters.py::detect_and_run_clinical_tools`, où la fonction se terminait prématurément après `route_and_execute_tools`. Restauration complète de la boucle de repli (`_parse_clinical_tool_requests` / `_call_p4_tool`) et factorisation via `_normalize_p4_item`. **Vérifié `PASS` dans la relance complète des 147 tests.**
+**Tests modifiés et ajoutés dans `tests/test_week5_integration.py` (Phase 4, sans toucher aux données cliniques ni aux tests P5 indépendants d'ANSM) :**
+1. **`test_1_shared_json_contract_all_statuses` :** `Voltarene + Cozaar` vérifie désormais `status == "no_conclusion"`, `citations == []` et `symbolic_findings == []` ; ajout d'une requête non-ANSM (`ibuprofène` + grossesse → `status == "answered"`) pour continuer à valider les 4 statuts du contrat JSON.
+2. **`test_2_strict_citation_anchoring_rejects_hallucinations` :** `Voltarene + Cozaar` vérifie le blocage `no_conclusion` / `citations == []` ; l'ancrage strict des citations (`chunk_id in corpus_idx`, champs complets, filtrage `hallucinated_chunk_9999`) reste vérifié sur l'ibuprofène (grossesse).
+3. **`test_3_versions_and_ansm_conflicts_resolution` :** Partie A (`ibuprofène + acide acétylsalicylique`) vérifie `no_conclusion`, `0` `ansm_interaction_level_conflict` actif et la présence de `unreviewed_ansm_rag_blocked` ; Parties B (`amlodipine` DailyMed/EMA) et C (mise à jour simulée `valsartan` 2026) restent intégralement préservées.
+4. **`test_9_option_a_unreviewed_ansm_interactions_remain_blocked` *(nouveau)* :** vérifie de bout en bout (statut `no_conclusion`, `0` citation, `0` `INTERAGIT_AVEC` symbolique, `0` `graph_paths`, `0` chunk `ansm_*` en trace RAG et présence de `unreviewed_ansm_rag_blocked`) sur `Voltarene + Cozaar`, `H01` (`Cozaar + Aldactone`) et `H02` (`Voltarene + Triatec`), ainsi que le blocage multi-sauts `query_multi_hop == 0` même sur un graphe brut construit avec `triples_ansm_interactions.jsonl`.
 
 ---
 
@@ -167,7 +147,7 @@ Lors de la validation initiale avant correctifs Phase 1, **4 / 147** tests écho
 
 | Dimension | Baseline `main` (rapporté / documenté `origin/main`) | Branche intégrée `test-merge-p3` (mesuré) | Écart | Statut & Cause |
 |---|---|---|---|---|
-| **Tests unitaires `unittest`** | `89/89` *(rapporté P5)* · `72/72` *(commit `6f737e2`)* | **144 / 147 PASS** (`test_5` corrigé ; 3 FAIL Option A) | `3` échecs | **3× Option A attendus** (`test_1`..`test_3`) ; **0 régression technique** |
+| **Tests unitaires `unittest`** | `89/89` *(rapporté P5)* · `72/72` *(commit `6f737e2`)* | **148 / 148 PASS** (`test_1`–`test_3` alignés + `test_9` ajouté) | `0` échec | **100 % PASS (`exit 0`) sous Option A** |
 | **Graph Engine (`pytest` & script)** | `12 / 12` (`docs` / `test_graph_engine.py`) | **12 / 12 PASS** | `0` | **Équivalent — Compatible** |
 | **Validation triplets (`validate_triples.py`)** | `181 / 181` (ou graphe validé) | **181 / 181 PASS** (`0` erreur) | `0` | **Équivalent — Compatible** |
 | **KPI 1 (Citations ancrées)** | `117 / 117 (100.0 %)` *(avec LLM + ANSM actif)* | **89 / 89 (100.0 %)** *(`use_llm=False`, Option A)* | `-28` citations vérifiées (`0 %` sur taux) | **100 % ancrage conservé** ; moins de citations ANSM car `W5_02`/`W5_04` abstiennent |
@@ -256,6 +236,11 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
 - **Double barrière graphe vérifiée :**
   1. **Graphe runtime (`rp.load_reasoning_graph`) :** `blocked_ansm_interactions=62` ; **0** arête `INTERAGIT_AVEC` présente (`noeuds=1564`, `aretes=2196`, `ansm_review_summary.total_ansm_interaction_evidence=0`).
   2. **Graphe brut (`graph_engine.load_triples` + `build_graph`) :** charge les 62 preuves ANSM sur 34 arêtes `INTERAGIT_AVEC` avec `provenance_verified=True` et `review_status=legacy_unreviewed`, mais `query_multi_hop` retourne **0** résultat pour `Voltarene + Losartan`, `Diclofenac + Ramipril`, `Losartan + Spironolactone` et `Diclofenac` seul.
+- **Contrôle global Phase 7 (harnais lecture seule, aucune donnée modifiée) :**
+  - **Filtre par arête (`_filter_edge_for_traversal`) :** les **62 / 62** preuves ANSM sont bien localisées dans le graphe brut, mais **0 / 62** ne passe le filtre de traversée (`0 / 62` arêtes actives) ; les paires de classes `CLS_ARA2|CLS_Ksparing` et `CLS_AINS|CLS_antiagregants` retournent **0** résultat multi-sauts.
+  - **Filtre RAG corpus complet (`filter_safe_rag_chunks`) :** **14 060** chunks analysés → **581** chunks d'interaction ANSM non revus détectés, **581 / 581 retirés**, **0** chunk signalé conservé.
+  - **Ablation hors-ligne H01–H12 :** **0** chunk d'interaction ANSM exposé sur les 12 questions (`0` fuite RAG, citation, symbolique ou trace), y compris `H01` / `H02` qui abstiennent en `no_conclusion`.
+  - **Cas protégés `#2`, `#10`, `#21`, `#24`, `#29` :** tous `A_REVOIR` / `PORTEE_DE_LA_RELATION`, **0** approbation active (`approved_active_triples=0`).
 - **Contrôle de non-fuite RAG / Citations / Symbolique / Traces / Réponses :**
   - `H01` (**Cozaar + Aldactone**, ARA II + épargneur K) : 10 chunks RAG ANSM bloqués, `rag_only` refusé (`unreviewed_ansm_source`), `symbolic_ansm_interactions=0`, `leaked_in_rag_sources=[]`, `leaked_in_citations=[]`, `leaked_in_trace_docs=[]`, `reasoning_status="no_conclusion"`.
   - `H02` (**Voltarene + Triatec**, AINS + IEC) : 10 chunks RAG ANSM bloqués, `rag_only` refusé (`unreviewed_ansm_source`), `symbolic_ansm_interactions=0`, `leaked_in_rag_sources=[]`, `leaked_in_citations=[]`, `leaked_in_trace_docs=[]`, `reasoning_status="no_conclusion"`.
@@ -358,15 +343,15 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
 | **P1 (`src/citation_conflict_manager.py`)** | **100 % Compatible** | `test_citations_conflicts.py` **8 / 8 PASS** ; `evaluate_week5.py` charge `P1_citation_conflict_manager: loaded` et valide `89 / 89` citations. |
 | **P3 (`ansm_review_policy.py`, `rules_engine.py`, `trace_exporter.py`, Agent optionnel)** | **100 % Compatible** | `test_ansm_phasea_*` (`18/18`), `test_rules_engine_p3` (`26/26`), `test_trace_*` (`29/29`), `test_agent_orchestrator` (`28/28`) tous **PASS**. |
 | **P4 (`src/tools_clinical.py`, `graph_engine` multi-sauts)** | **100 % Compatible (après Phase 1)** | `test_tools_clinical.py` **12 / 12 PASS**, `query_multi_hop` respecte Option A (`12 / 12` `test_graph_engine`), et **KPI 4 = 3 / 3 (100.0 %)** (`W5_06`, `W5_07`, `W5_08` + `test_5` tous **PASS**). |
-| **P5 (`reasoning_pipeline.py`, `week5_adapters.py`, `evaluate_week5.py`, `app.py`)** | **Compatible avec écarts attendus Option A** | Signatures, outils P4 (`3/3`) et contrats JSON compatibles (`KPI 3 = 12/12`, `KPI 1 = 100%`). Les 3 seuls échecs `test_1`–`test_3` et `W5_02`/`W5_04` reflètent exclusivement Option A fail-closed. |
+| **P5 (`reasoning_pipeline.py`, `week5_adapters.py`, `evaluate_week5.py`, `app.py`)** | **100 % Compatible sous Option A** | Signatures, outils P4 (`3/3`), contrats JSON (`KPI 3 = 12/12`, `KPI 1 = 100%`) et suite `test_week5_integration.py` (`9/9 PASS`) entièrement compatibles. Seuls les appels LLM (`GROQ_API_KEY`) et UI Streamlit restent `NOT VERIFIED`. |
 
 ---
 
 ## 14. Analyse des régressions et correctifs proposés
 
-1. **Catégorie A — Comportement fail-closed Option A attendu (NE PAS « corriger » en réactivant ANSM) :**
-   - Tests/scénarios concernés : `test_week5_integration.py` (`test_1`, `test_2`, `test_3`), `origin/main:test_reasoning_w4.py` (`test_1`, `test_2`), `W5_02`, `W5_04`, `H01`, `H02`.
-   - **Proposition :** Une fois la politique Option A validée par l'équipe pour `main`, mettre à jour ces assertions P5/W4 afin qu'elles vérifient `status="no_conclusion"` et la présence du conflit `unreviewed_ansm_rag_blocked` tant que la revue clinique n'est pas signée.
+1. **Catégorie A — Comportement fail-closed Option A validé (Phase 4 — ALIGNÉ) :**
+   - `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`, nouveau `test_9`) et `tests/test_reasoning_w4.py` (`11/11`) passent désormais à **100 %** en validant explicitement le refus `no_conclusion` et la non-fuite des interactions ANSM non approuvées.
+   - `origin/main:tests/test_reasoning_w4.py` (`test_1`, `test_2`) reste incompatible uniquement lorsqu'on rejoue l'ancienne version pré-Option A de `origin/main` en lecture seule. `W5_02`, `W5_04`, `H01`, `H02` abstraient légitimement en `no_conclusion` tant qu'aucune validation clinique humaine n'est enregistrée.
 2. **Catégorie B — Régressions techniques pré-existantes sur `origin/main` (`6d87ae2`) — CORRIGÉES EN PHASE 1 :**
    - **`test_5` (`AssertionError: 0 != 1`) — CORRIGÉ :** `src/week5_adapters.py::detect_and_run_clinical_tools` a retrouvé la boucle complète `_parse_clinical_tool_requests` / `_call_p4_tool` (factorisée avec `_normalize_p4_item`) lorsqu'un outil manque ou que P4 est indisponible/simulé. Vérifié `ok` sur les 147 tests.
    - **`W5_07` (`cockcroft_gault`) — CORRIGÉ :** `src/tools_clinical.py::_norm` normalise désormais `\u00b5` et `\u03bc` en `u`. Vérifié `PASS` dans `evaluate_week5` (`warning`).
@@ -384,13 +369,16 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
 
 ---
 
-## 16. Recommandation finale (GO / NO-GO pour merge vers `main`)
+## 16. Recommandation finale (GO / NO-GO pour une future Pull Request vers `main`)
 
-**Verdict :** **`NO-GO` pour une fusion immédiate non arbitrée dans `main` ; `GO (sous réserve de validation collective)` sur `test-merge-p3` une fois les conditions ci-dessous actées.**
+**Verdict :** **`GO` sur la qualité logicielle et la conformité Option A ; `NO-GO` pour fusion finale sans exécution préalable des 2 contrôles environnementaux (`GROQ_API_KEY` et `streamlit`).**
 
-Les 3 régressions techniques P4/P5 (`test_5`, `W5_07`, `W5_08`) sont résolues (`KPI 4 = 3 / 3`, `144 / 147 PASS`) et **100 % des 62 interactions ANSM restent protégées** sans aucune fuite. Les points encore bloquants avant de merger dans `main` sont :
+**Preuves consolidées (Phase 7) :**
+- **`148 / 148` PASS** sur `unittest discover -s tests -v` (exit `0`), **`12 / 12` PASS** sur `pytest tests/test_graph_engine.py` (exit `0`), **`181 / 181` PASS** sur `validate_triples.py` (exit `0`).
+- **KPIs offline :** `KPI 1 = 89 / 89 (100.0 %)`, `KPI 2 = 2 / 3 (66.7 %, normal sous Option A)`, `KPI 3 = 12 / 12 (100.0 %)`, `KPI 4 = 3 / 3 (100.0 %)`.
+- **Sécurité clinique :** **62 / 62** interactions ANSM bloquées fail-closed à trois niveaux (chargement, filtre par arête `0 / 62` actif, filtre RAG `581 / 581` chunks retirés), **0 fuite** en RAG filtré, graphe multi-sauts, citations et traces (`test_9` + harnais d'audit lecture seule, exit `0`).
 
-1. **Arbitrage d'équipe sur les 3 tests P5 historiques (`test_1`, `test_2`, `test_3` dans `tests/test_week5_integration.py` et `test_1`–`test_2` dans `origin/main:tests/test_reasoning_w4.py`) :** décider collégialement d'aligner ces assertions sur Option A (`no_conclusion`) ou de conduire la validation clinique formelle (`approved_active` + `approval_ref` + `applicability`) des interactions ANSM.
-2. **Vérification LLM en direct (`evaluate_week5.py`, `evaluate_reasoning_ablation.py`) :** requiert `GROQ_API_KEY` (`NOT VERIFIED` dans cet environnement).
-3. **Vérification UI Streamlit (`app.py`) :** requiert le paquet `streamlit` (`NOT VERIFIED` dans cet environnement).
-4. **Ne pas toucher `D:\RCR_project` (`p3-foreign`) ni `main` sans validation collective.**
+**Conditions finales avant ouverture/fusion de PR vers `main` :**
+1. Exécuter `python src/evaluate_week5.py` et `python src/evaluate_reasoning_ablation.py` avec une clé `GROQ_API_KEY` valide (lever le statut `NOT VERIFIED`).
+2. Installer `streamlit` dans un environnement dédié et vérifier les parcours de `app.py` (lever le statut `NOT VERIFIED`).
+3. L'alignement Option A (`tests/test_week5_integration.py` + ce rapport actualisé) est désormais **commité** sur `test-merge-p3` ; seule l'ouverture de la PR vers `main` reste à décider. **`D:\RCR_project` (`p3-foreign`) et `main` demeurent intacts.**

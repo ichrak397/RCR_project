@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
+from src.graph_engine import build_graph, dedupe_triples, load_chunks, load_entities, load_triples, query_multi_hop
 from src.reasoning_pipeline import SAFETY_NOTICE, load_reasoning_graph, reason_and_answer
 from src.week5_adapters import (
     _load_corpus_index,
@@ -50,9 +51,10 @@ class TestWeek5Integration(unittest.TestCase):
         self.assertGreater(len(res["trace"]["steps"]), 0)
 
     def test_1_shared_json_contract_all_statuses(self):
-        """Test 1: Contract keys present across answered, ambiguous, no_conclusion, out_of_scope."""
+        """Test 1 (Option A): Contract keys across answered (non-ANSM), ambiguous, no_conclusion (incl. unreviewed ANSM), out_of_scope."""
         queries = [
-            ("Peut-on associer Voltarene et Cozaar ?", "answered"),
+            ("Quelles sont les contre-indications de l'ibuprofène pendant la grossesse ?", "answered"),
+            ("Peut-on associer Voltarene et Cozaar ?", "no_conclusion"),
             ("Posologie de lotevan ?", "ambiguous"),
             ("Peut-on associer paracétamol et amoxicilline ?", "no_conclusion"),
             ("Contre-indications de la warfarine ?", "out_of_scope"),
@@ -61,14 +63,27 @@ class TestWeek5Integration(unittest.TestCase):
             res = reason_and_answer(q, use_llm=False, graph=self.graph)
             self.assertEqual(res["status"], expected_status, q)
             self._assert_week5_contract(res)
+            if q == "Peut-on associer Voltarene et Cozaar ?":
+                self.assertEqual(res["citations"], [])
+                self.assertEqual(res["symbolic_findings"], [])
 
     def test_2_strict_citation_anchoring_rejects_hallucinations(self):
-        """Test 2: Every returned citation exists in corpus; unverified/fake chunk_ids are stripped."""
-        res = reason_and_answer(
+        """Test 2 (Option A): Unreviewed ANSM query fails closed with 0 citations; valid non-ANSM citations stay strictly anchored."""
+        res_blocked = reason_and_answer(
             "Peut-on associer Voltarene et Cozaar ? Quel est le niveau ANSM ?",
             use_llm=False,
             graph=self.graph,
         )
+        self.assertEqual(res_blocked["status"], "no_conclusion")
+        self.assertEqual(res_blocked["citations"], [])
+        self.assertEqual(res_blocked["symbolic_findings"], [])
+
+        res = reason_and_answer(
+            "Quelles sont les contre-indications de l'ibuprofène pendant la grossesse ?",
+            use_llm=False,
+            graph=self.graph,
+        )
+        self.assertEqual(res["status"], "answered")
         self.assertGreater(len(res["citations"]), 0)
         for c in res["citations"]:
             for field in ("chunk_id", "source", "tier", "version_date", "excerpt"):
@@ -87,17 +102,20 @@ class TestWeek5Integration(unittest.TestCase):
         self.assertEqual(verified, [])
 
     def test_3_versions_and_ansm_conflicts_resolution(self):
-        """Test 3: Strict ANSM hierarchy, multi-version document priority, simulated 2026 update & P1 hook."""
-        # A. Real ANSM multi-level conflict (ibuprofene + aspirine)
+        """Test 3 (Option A): Unreviewed ANSM conflicts remain blocked fail-closed; multi-version & simulated 2026 version rules work."""
+        # A. Unreviewed ANSM multi-level conflict (ibuprofene + aspirine) stays blocked under Option A
         res_ansm = reason_and_answer(
             "Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut ?",
             use_llm=False,
             graph=self.graph,
         )
-        ansm_conflicts = [c for c in res_ansm["conflicts"] if c["type"] == "ansm_interaction_level_conflict"]
-        self.assertGreater(len(ansm_conflicts), 0)
-        self.assertEqual(ansm_conflicts[0]["winner"], "association_deconseillee")
-        self.assertGreaterEqual(len(ansm_conflicts[0]["sources_compared"]), 2)
+        self.assertEqual(res_ansm["status"], "no_conclusion")
+        self.assertEqual(res_ansm["citations"], [])
+        self.assertEqual(res_ansm["symbolic_findings"], [])
+        active_ansm_conflicts = [c for c in res_ansm["conflicts"] if c["type"] == "ansm_interaction_level_conflict"]
+        self.assertEqual(active_ansm_conflicts, [])
+        blocked_rag_conflicts = [c for c in res_ansm["conflicts"] if c["type"] == "unreviewed_ansm_rag_blocked"]
+        self.assertGreater(len(blocked_rag_conflicts), 0)
 
         # B. Real 2-version document comparison (amlodipine DailyMed 2026 vs EMA 2025)
         res_ver = reason_and_answer(
@@ -262,6 +280,44 @@ class TestWeek5Integration(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("Trace d'exécution Pharmeazor", proc.stdout)
+
+    def test_9_option_a_unreviewed_ansm_interactions_remain_blocked(self):
+        """Test 9 (Option A non-regression): Unreviewed ANSM interactions stay blocked across reasoning, citations, trace, and multi-hop graph."""
+        # 1. Pipeline-level blocking for AINS+ARA2, ARA2+K-sparing (H01), and AINS+IEC (H02)
+        for q, expect_rag_block in (
+            ("Peut-on associer Voltarene et Cozaar ? Quel est le niveau d'interaction ANSM ?", False),
+            ("Un patient hypertendu traité par Cozaar et Aldactone présente un risque d'interaction médicamenteuse : quel est le niveau de gravité officiel ANSM ?", True),
+            ("Peut-on associer du Voltarene avec du Triatec chez un patient hypertendu ? Quel niveau ANSM précis s'applique et quel suivi est requis ?", True),
+        ):
+            res = reason_and_answer(q, use_llm=False, graph=self.graph)
+            self.assertEqual(res["status"], "no_conclusion", q)
+            self.assertEqual(res["citations"], [], q)
+            inter_findings = [f for f in res["symbolic_findings"] if "INTERAGIT_AVEC" in str(f.get("path", []))]
+            self.assertEqual(inter_findings, [], q)
+            self.assertEqual(res["trace"].get("graph_paths", []), [], q)
+            trace_cids = [str(d.get("chunk_id") or "") for d in res["trace"].get("documents_retrieved", [])]
+            self.assertFalse(any(cid.startswith("ansm_") for cid in trace_cids), (q, trace_cids))
+            if expect_rag_block:
+                self.assertTrue(
+                    any(c.get("type") == "unreviewed_ansm_rag_blocked" for c in res["conflicts"]),
+                    (q, res["conflicts"]),
+                )
+
+        # 2. Second defense layer: even if raw triples_ansm_interactions.jsonl edges are built into a graph, multi-hop stays blocked
+        chunks = load_chunks(ROOT / "data" / "chunks.jsonl")
+        ansm_entries = ROOT / "data" / "records" / "ansm_entries.jsonl"
+        if ansm_entries.exists():
+            chunks.update(load_chunks(ansm_entries))
+        t_files = [
+            ROOT / "data" / "graph" / "triples_ansm.jsonl",
+            ROOT / "data" / "graph" / "triples_ansm_interactions.jsonl",
+        ]
+        valid_raw, _ = load_triples(t_files, chunks)
+        facts_raw, _ = dedupe_triples(valid_raw)
+        G_raw = build_graph(facts_raw, load_entities(ROOT / "data" / "entities.csv"))
+        self.assertEqual(query_multi_hop(G_raw, "DRUG_03_diclofenac", "DRUG_32_losartan")["count"], 0)
+        self.assertEqual(query_multi_hop(G_raw, "DRUG_03_diclofenac", "DRUG_30_ramipril")["count"], 0)
+        self.assertEqual(query_multi_hop(G_raw, "DRUG_32_losartan", "DRUG_39_spironolactone")["count"], 0)
 
 
 if __name__ == "__main__":

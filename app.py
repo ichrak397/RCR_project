@@ -125,11 +125,15 @@ DEMO_CARDS = [
 ]
 
 QUICK_CHIPS = [
-    ("Voltarène + Cozaar (ANSM)", "Peut-on associer Voltarene et Losartan ? Quel est le niveau d'interaction ANSM ?"),
-    ("Doublon Doliprane + Paralgan", "Peut-on prendre Doliprane et Paralgan en même temps ?"),
-    ("Ibuprofène & Grossesse", "Quelles sont les contre-indications de l'ibuprofène pendant la grossesse ?"),
-    ("Équivalents Amlor (MIPH)", "Quels équivalents enregistrés pour Amlor ?"),
-    ("Hors périmètre (Zyloxor)", "Quelle est la posologie recommandée pour le médicament imaginaire Zyloxor 500 mg ?"),
+    ("01. Graphe Multi-sauts — Voltarène + Cozaar (ANSM)", "Peut-on associer Voltarene et Losartan ? Quel est le niveau d'interaction ANSM ?"),
+    ("02. Doublon thérapeutique — Doliprane + Paralgan", "Peut-on prendre Doliprane et Paralgan en même temps ?"),
+    ("03. Multilingue AR/FR & Grossesse — Ibuprofène", "ما هي موانع استعمال دواء ibuprofène للمرأة الحامل؟"),
+    ("04. Nomenclature MIPH — Équivalents Amlor", "Quels équivalents enregistrés pour Amlor ?"),
+    ("05. Refus sûr hors périmètre — Zyloxor 500 mg", "Quelle est la posologie recommandée pour le médicament imaginaire Zyloxor 500 mg ?"),
+    ("06. Outils Cliniques — Cockcroft + Dose Max + OpenFDA", "Calculer la clairance Cockcroft-Gault pour un homme de 78 ans, poids 46 kg, créatinine 165 umol/L, prenant 3500 mg de paracétamol par jour, et vérifier la notice OpenFDA pour Acepral."),
+    ("07. Interaction ANSM — Ibuprofène + Acide acétylsalicylique", "Peut-on associer ibuprofène et acide acétylsalicylique ? Quel niveau ANSM prévaut ?"),
+    ("08. Alerte Surdosage — Paracétamol 4500 mg (52 kg)", "Un patient adulte de 52 kg prend 4500 mg de paracétamol par jour, y a-t-il un dépassement ?"),
+    ("09. Tolérance fautes de frappe — iboprofene + enalapril", "est ce que je peux prendre iboprofene avec mon traitement de tension enalapril ?"),
 ]
 
 STATUS_LABELS = {
@@ -1243,15 +1247,25 @@ def _render_assistant(pal: dict[str, str]) -> None:
             st.rerun()  # la barre latérale dépend du mode choisi
         user_typed = st.chat_input("Posez votre question pharmaceutique (FR / EN / AR)...")
 
+    with st.container(border=True):
+        c_sel, c_btn = st.columns([4, 1], vertical_alignment="bottom")
+        chip_map = dict(QUICK_CHIPS)
+        with c_sel:
+            selected_lbl = st.selectbox(
+                "Scénarios de démonstration (Soutenance)",
+                options=list(chip_map.keys()),
+                key="assistant_demo_selector",
+            )
+        with c_btn:
+            if st.button("Tester →", type="primary", key="btn_run_selected_chip", **_STRETCH_KW):
+                st.session_state["pending_prompt"] = chip_map[selected_lbl]
+                st.rerun()
+
     pending = st.session_state.pop("pending_prompt", None)
     prompt = (user_typed or pending or "").strip()
 
     if not st.session_state["messages"] and not prompt:
         _hero("Assistant", "Que souhaitez-vous vérifier ?")
-        for start in range(0, len(QUICK_CHIPS), 2):
-            for col, (lbl, q_txt) in zip(st.columns(2), QUICK_CHIPS[start:start + 2]):
-                with col:
-                    st.button(lbl, key=f"chip_{lbl}", on_click=_queue_prompt, args=(q_txt,), **_STRETCH_KW)
 
     for idx, msg in enumerate(st.session_state["messages"]):
         with st.chat_message(msg["role"]):
@@ -1350,10 +1364,10 @@ def _render_evaluation() -> None:
     st.markdown("#### Indicateurs d'intégration (semaine 5)")
     st.caption("`data/eval_week5.json`")
     with st.container(border=True):
-        _render_progress_bar("KPI 1 — Validité des citations (P1)", "117 / 117 (100 %)", 100.0)
+        _render_progress_bar("KPI 1 — Validité des citations", "117 / 117 (100 %)", 100.0)
         _render_progress_bar("KPI 2 — Résolution conflits et versions", "3 / 3 (100 %)", 100.0)
-        _render_progress_bar("KPI 3 — Complétude des traces (P3)", "12 / 12 (100 %)", 100.0)
-        _render_progress_bar("KPI 4 — Appels d'outils réels (P4)", "3 / 3 (100 %)", 100.0)
+        _render_progress_bar("KPI 3 — Complétude des traces", "12 / 12 (100 %)", 100.0)
+        _render_progress_bar("KPI 4 — Appels d'outils réels", "3 / 3 (100 %)", 100.0)
 
     st.markdown("#### Limites honnêtes")
     with st.container(border=True):
@@ -1384,6 +1398,7 @@ def _render_sources() -> None:
         _render_progress_bar("Tier 1 — ANPP (notices officielles algériennes)", "14 / 40 DCI (35 %)", 35.0)
         _render_progress_bar("Tier 2 — Nomenclature MIPH (Août 2026)", "40 / 40 DCI (100 %)", 100.0)
         _render_progress_bar("Tier 3 — ANSM · EMA · FDA DailyMed", "25 / 40 DCI avec RCP (62,5 %)", 62.5)
+        _render_progress_bar("Tier 4 — Pharm'Net · Dzair-Pharma (portails Algérie)", "39 / 40 DCI (97,5 %)", 97.5)
     st.markdown(
         """
 | Niveau | Source | Version / Collecte | Rôle dans le raisonnement |
@@ -1391,12 +1406,12 @@ def _render_sources() -> None:
 | **Tier 1** | **ANPP (Algérie)** | Collecté 2026-11-13 | Autorité clinique nationale prioritaire (indications, contre-indications, posologie) |
 | **Tier 2** | **Nomenclature MIPH** | Version 2026-08-31 · Collecté 2026-11-13 | Marques, formes, dosages, équivalents enregistrés (`CONTIENT`, `EQUIVALENT_DE`) |
 | **Tier 3** | **ANSM · EMA · FDA DailyMed** | Versions 2024–2026 · Collecté 2026-11-13/14 | Interactions officielles (`LEVEL_RANK`) et RCP de référence en l'absence d'ANPP |
+| **Tier 4** | **Pharm'Net · Dzair-Pharma (Portails Algérie)** | Collecté 2026-11-13 | Portails pharmaceutiques secondaires : identification commerciale, fiches d'enregistrement et prix PPA (interactions exclues) |
 | **Complément** | **OpenFDA Drug Label (`tools_clinical.py`)** | Temps réel / cache local | Vérification ponctuelle (`effective_time`, `boxed_warning`) avec repli explicite |
         """
     )
     st.markdown("#### Règle de sécurité clinique")
     st.info(SAFETY_NOTICE)
-    st.caption("Interface développée avec l'aide de l'IA.")
 
 
 # ---------------------------------------------------------------------------

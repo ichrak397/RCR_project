@@ -1136,7 +1136,7 @@ def _new_chat() -> None:
 def _render_sidebar() -> None:
     with st.sidebar:
         st.markdown(
-            '<div class="ph-logo">Pharmeazor</div>'
+            '<div class="ph-logo">NeuroPharma</div>'
             '<div class="ph-logo-sub">Système Neuro-Symbolique · 40 DCI</div>',
             unsafe_allow_html=True,
         )

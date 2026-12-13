@@ -1,31 +1,32 @@
 # Rapport d'Intégration et de Compatibilité P3 / P5 — Branche isolée `test-merge-p3`
 
-- **Date de génération :** 2026-12-12 (mise à jour finale Phase 4–7 après commit `4eb65ad`)
-- **Worktree isolé :** `D:\RCR_project_test_merge_p3` (branche `test-merge-p3`, commit de finalisation `Finalize Option A test alignment and integration validation report` au-dessus de `4eb65ad958ff369b0789493c1a0da48c994ad271`)
-- **Références fusionnées :** `p3-foreign @ 93f8212` + `origin/main @ 6d87ae2` (fusion validée sur `test-merge-p3` via `4eb65ad`)
+- **Date de génération :** 2026-12-13 (mise à jour finale de l'intégration `p3-foreign @ 35c13cb` + `origin/main @ 59a6ee8`)
+- **Worktree isolé :** `D:\RCR_project_test_merge_p3` (branche `test-merge-p3`, `HEAD` pré-fusion `35c13cbf8b2eddb097bac068190f993e53843681`)
+- **Références fusionnées :** `p3-foreign @ 93f8212` (via les commits d'intégration `4eb65ad` puis `35c13cb`) + `origin/main @ 59a6ee8abcf3d584d545a214287028e952a8851a` (fusion locale `--no-ff` unique, non poussée)
 - **Politique clinique ANSM appliquée :** **Option A — Fail-closed** (validée collectivement par l'équipe, non négociable)
 
 ---
 
 ## 1. Résumé exécutif
 
-L'intégration de test entre la branche P3 (`p3-foreign @ 93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a`) et la branche distante P5/P1/P4 (`origin/main @ 6d87ae22243f61c4a947cdb5d64181c939378506`) a été exécutée dans un worktree Git séparé (`D:\RCR_project_test_merge_p3` sur la branche `test-merge-p3`), sans modifier `D:\RCR_project` (`p3-foreign`), `main`, ni `D:\RCR_project_main`, et sans aucun commit ni push.
+L'intégration de la branche P3 (`p3-foreign @ 93f8212`, déjà intégrée localement jusqu'à `35c13cb`) et de la branche distante P5/P1/P4 (`origin/main @ 59a6ee8`) a été exécutée dans un worktree Git séparé (`D:\RCR_project_test_merge_p3` sur la branche `test-merge-p3`), sans modifier `D:\RCR_project` (`p3-foreign`), `main`, ni `D:\RCR_project_main`, et sans aucun push.
 
-- **Résolution de fusion :** 7 conflits explicites résolus proprement et 1 défaut d'auto-fusion 3 voies dans `src/graph_engine.py` (section `4b` multi-sauts dupliquée) détecté et corrigé pour préserver le filtrage Option A. `git diff --check` passe à 0 erreur.
+- **Résolution de fusion :** **5 conflits explicites** (`.gitignore`, `README.md`, `src/rag_pipeline.py`, `src/reasoning_pipeline.py`, `src/week5_adapters.py`) résolus manuellement en conservant les garde-fous Option A et en intégrant les apports `origin/main` (classes thérapeutiques, `app.py`, `drug_resolver.py`, nouvelle suite de tests).
 - **Validation des triplets et du graphe :**
   - `validate_triples.py` : **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62, exit `0`).
-  - `pytest tests/test_graph_engine.py -v` : **12 / 12 PASS** (exit `0`).
-  - Exécution standard `tests/test_graph_engine.py` : **12 / 12 PASS**, **0 FAIL** (exit `0`).
-- **Suite unittest complète (`unittest discover -s tests -v`) :** **148 tests exécutés — 148 PASS, 0 FAIL, 0 ERROR** (exit `0`, `152.176s` au run Phase 7 ; `137.272s` au run Phase 4) après alignement Option A de `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`) et ajout du test de non-régression `test_9` (`tests/test_reasoning_w4.py` était déjà aligné `11/11`).
+  - Empreintes protégées inchangées : `src/ansm_review_policy.py` = `95192d0635b011463e2cae55741fef009007afaf`, `data/graph/triples_ansm_interactions.jsonl` = `c69906f28bedcdd9bfa11e1b754ee4c1870bb28a` (**62** lignes).
+- **Suite unittest complète (`python -B -m unittest discover -s tests`) :** **165 tests exécutés — 165 PASS, 0 FAIL, 0 ERROR** (exit `0`, `~54 s`), contre `89/89` sur `main` et `148/148` avant cette seconde fusion.
+- **Suite pytest complète (`python -B -m pytest -q`) :** **185 passed, 10 subtests passed** (exit `0`, `~56 s`).
 - **Évaluation Semaine 5 (`evaluate_week5.py`, mode déterministe hors-ligne `use_llm=False`, sans cache) :**
-  - **KPI 1 (Citations ancrées)** : **89 / 89 (100.0 %)** (vs `117 / 117` reporté sur `main` avec LLM + ANSM actif).
-  - **KPI 2 (Conflits & versions)** : **2 / 3 (66.7 %)** (`W5_03` et `W5_05` PASS ; `W5_04` bloqué par Option A).
+  - **KPI 1 (Citations ancrées)** : **89 / 89 (100.0 %)**.
+  - **KPI 2 (Conflits & versions)** : **2 / 3 (66.7 %)** (`W5_03` et `W5_05` PASS ; `W5_04` bloqué par Option A — voir §8/§9).
   - **KPI 3 (Traces 6 champs + audit P3)** : **12 / 12 (100.0 %)**.
   - **KPI 4 (Outils P4 réels)** : **3 / 3 (100.0 %)** (`W5_06` `max_daily_dose_checker`, `W5_07` `cockcroft_gault_calculator`, `W5_08` `openfda_drug_label`).
-- **Exécutions LLM en direct & Interface Web :** `evaluate_week5.py` (avec LLM), `evaluate_reasoning_ablation.py` (Systèmes A/B/C Groq) et `rag_pipeline.answer_question()` sur requêtes non refusées sont **`NOT VERIFIED`** (`GROQ_API_KEY` absente et `.env` inexistant) ; `app.py` / Streamlit est **`NOT VERIFIED`** (`streamlit` non installé dans l'environnement et installation globale interdite).
-- **Audit clinique ANSM (62 / 62) :** **62 / 62** triplets ANSM `INTERAGIT_AVEC` demeurent `legacy_unreviewed` et **bloqués** à deux niveaux (`load_reasoning_graph` et `graph_engine` multi-hop), avec **0 fuite** dans le graphe actif, le RAG filtré, les citations, les découvertes symboliques ou les traces actives.
+- **Stress-test 15 questions (`docs/semaine5_tests_generalisation_et_stress.md`) :** **9 `answered`, 4 `no_conclusion`, 2 `out_of_scope`** ; les **3** divergences de statut vs `main` (`Q01`, `Q02`, `Q04`) sont exactement les interactions ANSM bloquées par Option A, avec **0** fuite et détection médicamenteuse conservée (détail §12).
+- **Exécutions LLM en direct & Interface Web :** `evaluate_week5.py` (avec LLM), `evaluate_reasoning_ablation.py` (Systèmes A/B/C Groq) et `rag_pipeline.answer_question()` sur requêtes non refusées sont **`NOT VERIFIED`** (`GROQ_API_KEY` absente et `.env` inexistant) ; `app.py` / Streamlit est **`NOT VERIFIED`** (`streamlit` non installé et installation globale interdite ; `data/chroma_db/` absent).
+- **Audit clinique ANSM (62 / 62) :** **62 / 62** triplets ANSM `INTERAGIT_AVEC` demeurent `legacy_unreviewed` et **bloqués** à deux niveaux (`load_reasoning_graph` et `graph_engine` multi-hop), avec **0 fuite** dans le graphe actif, le RAG filtré (**581 / 581** chunks retirés), les citations, les découvertes symboliques ou les traces actives.
 
-**Recommandation finale (PR vers `main`) :** **`GO (sous réserve des 2 contrôles environnementaux LLM + Streamlit)` / `NO-GO pour merge sans exécution finale sur poste doté de GROQ_API_KEY et streamlit`**. Sur le plan logiciel, tests et sécurité clinique Option A, **tous les feux sont au vert (`148 / 148` unittest PASS, `12 / 12` pytest PASS, `181 / 181` triplets PASS, `KPI 4 = 3 / 3`, `0` fuite ANSM)**. Les seuls éléments encore `NOT VERIFIED` sont liés à l'absence de `GROQ_API_KEY` et du paquet `streamlit` dans l'environnement local.
+**Recommandation finale (PR vers `main`) :** **`GO (sous réserve des 2 contrôles environnementaux LLM + Streamlit)` / `NO-GO pour merge sans exécution finale sur poste doté de GROQ_API_KEY et streamlit`**. Sur le plan logiciel, tests et sécurité clinique Option A, **tous les feux sont au vert (`165 / 165` unittest PASS, `185` pytest PASS, `181 / 181` triplets PASS, `KPI 3 = 12 / 12`, `KPI 4 = 3 / 3`, `0` fuite ANSM)**. Les seuls éléments encore `NOT VERIFIED` sont liés à l'absence de `GROQ_API_KEY` et du paquet `streamlit` dans l'environnement local. La fusion reste **locale** : aucun push, aucune PR, aucun merge vers `main`.
 
 ---
 
@@ -33,18 +34,33 @@ L'intégration de test entre la branche P3 (`p3-foreign @ 93f8212e5f21f5c0c7e4c2
 
 Inspection initiale réalisée sur `D:\RCR_project` sans aucune mutation :
 
-- **Branche active (`D:\RCR_project`) :** `p3-foreign`
-- **`HEAD` (`p3-foreign`) :** `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` (*Finalize P3 fail-closed integration and compatibility*)
-- **`origin/p3-foreign` :** `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` (synchronisé)
-- **`main` local (`D:/RCR_project_main`, non consulté) :** `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` (en retard de 14 commits par rapport à `origin/main`, donc **non utilisé**)
-- **`origin/main` :** `6d87ae22243f61c4a947cdb5d64181c939378506` (*add Application web*)
-- **Ancêtre commun (`git merge-base origin/main 93f8212`) :** `523ef8ce8f8625f01edc773ffb8c525ff6b7a4f2`
-- **Divergence (`origin/main...93f8212`) :** `19` commits uniquement sur `origin/main`, `18` commits uniquement sur `p3-foreign`.
-- **État du worktree principal `D:\RCR_project` :** aucun fichier suivi modifié ou indexé ; nombreux fichiers non suivis conservés intacts (notamment `data/test_chroma/chroma.sqlite3`, `.tmp_*`, rapports ANSM dans `docs/`, scripts de diagnostic). Ce dépôt d'origine reste strictement inchangé après la fin de l'évaluation.
+- **Branche active (`D:\RCR_project_test_merge_p3`) :** `test-merge-p3`
+- **`HEAD` pré-fusion (`test-merge-p3`) :** `35c13cbf8b2eddb097bac068190f993e53843681` (*Finalize Option A test alignment and integration validation report*)
+- **`origin/p3-foreign` :** `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` (base P3 d'origine)
+- **`main` local (`D:/RCR_project_main`, non modifié) :** `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` (en retard, **non utilisé**)
+- **`origin/main` fusionné :** `59a6ee8abcf3d584d545a214287028e952a8851a`
+- **Ancêtre commun (`git merge-base HEAD origin/main`) :** `6d87ae22243f61c4a947cdb5d64181c939378506` (l'ancienne tête de `origin/main` déjà intégrée)
+- **Divergence (`HEAD...origin/main`) :** `23` commits uniquement sur `HEAD`, `23` commits uniquement sur `origin/main`
+- **État du worktree principal `D:\RCR_project` :** aucun fichier suivi modifié par cette session ; dépôt d'origine strictement inchangé.
 
 ---
 
 ## 3. Création de branche isolée et détails de fusion
+
+### 3.0 Seconde fusion incrémentale (2026-12-13) — `origin/main @ 59a6ee8`
+
+La branche `test-merge-p3` avait déjà intégré `origin/main @ 6d87ae2` (première fusion, cf. §3.1). Une **seconde fusion incrémentale** a intégré le delta `6d87ae2..59a6ee8` (nouvelles fonctionnalités P5 : `app.py`, `drug_resolver.py`, classes thérapeutiques, `DEMO_CARDS`, nouvelles suites de tests) sur le même worktree isolé :
+
+1. Fusion contrôlée sans commit automatique :
+   - `git -C D:\RCR_project_test_merge_p3 merge --no-ff --no-commit origin/main` (`origin/main = 59a6ee8abcf3d584d545a214287028e952a8851a`)
+   - Code de sortie : `1` (**5** fichiers en conflit explicite : `.gitignore`, `README.md`, `src/rag_pipeline.py`, `src/reasoning_pipeline.py`, `src/week5_adapters.py`).
+2. Vérification post-résolution :
+   - `git diff --name-only --diff-filter=U` : **vide** (0 conflit restant).
+   - `git grep` de marqueurs de conflit : **aucun** résultat.
+   - `git diff --check` : **exit 0**.
+   - `MERGE_HEAD = 59a6ee8abcf3d584d545a214287028e952a8851a` conservé jusqu'au commit de fin de fusion.
+
+### 3.1 Première fusion (historique, 2026-12-12) — `origin/main @ 6d87ae2`
 
 Pour préserver l'intégrité de `D:\RCR_project` et éviter la collision sur le fichier non suivi `data/test_chroma/chroma.sqlite3` (188 416 octets), un worktree séparé a été créé hors du dépôt :
 
@@ -64,14 +80,27 @@ Pour préserver l'intégrité de `D:\RCR_project` et éviter la collision sur le
 
 | Référence | Hash SHA-1 complet | Rôle dans l'audit |
 |---|---|---|
-| `p3-foreign` (`HEAD` base) | `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` | Base P3 Option A fail-closed & compatibilité S5 |
-| `origin/main` (`MERGE_HEAD`) | `6d87ae22243f61c4a947cdb5d64181c939378506` | État distant P1/P4/P5 + `app.py` |
-| `merge-base` | `523ef8ce8f8625f01edc773ffb8c525ff6b7a4f2` | Ancêtre commun avant divergence 19 / 18 commits |
-| `main` local (ignoré) | `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` | Obsolète (-14 commits vs `origin/main`) |
+| `test-merge-p3` (`HEAD` pré-seconde-fusion) | `35c13cbf8b2eddb097bac068190f993e53843681` | Branche intégrée après première fusion + alignement Option A |
+| `p3-foreign` (base P3 d'origine) | `93f8212e5f21f5c0c7e4c2eaaf1c1f0b699f694a` | Base P3 Option A fail-closed & compatibilité S5 |
+| `origin/main` (`MERGE_HEAD` seconde fusion) | `59a6ee8abcf3d584d545a214287028e952a8851a` | État distant P1/P4/P5 le plus récent (`app.py`, `drug_resolver.py`, classes) |
+| `origin/main` (première fusion) | `6d87ae22243f61c4a947cdb5d64181c939378506` | Ancienne tête distante déjà intégrée à `35c13cb` |
+| `merge-base` (`HEAD` / `origin/main`) | `6d87ae22243f61c4a947cdb5d64181c939378506` | Ancêtre commun (delta seconde fusion uniquement) |
+| `checkpoint/pre-merge-35c13cb` | `35c13cbf8b2eddb097bac068190f993e53843681` | Branche de sauvegarde créée avant la seconde fusion |
+| `main` local (ignoré) | `52f458eb6fbe961402d6c3f9ebfb2414817a5f76` | Obsolète (non utilisé ; `origin/main` sert de référence) |
 
 ---
 
 ## 5. Fichiers modifiés, ajoutés et supprimés par l'intégration
+
+### 5.0 Seconde fusion (delta `6d87ae2..59a6ee8`) — 13 fichiers indexés
+
+`git diff --cached --name-status` recense **13 fichiers** (`+3 101` / `-406` lignes) :
+
+- **Ajoutés (`A`, 6) :** `.env.example`, `.streamlit/config.toml`, `docs/journal.md`, `docs/semaine5_evaluation_complete.md`, `docs/semaine5_tests_generalisation_et_stress.md`, `tests/test_cahier_des_charges_checklist.py`, `tests/test_conversational_and_classes.py`.
+- **Modifiés (`M`, 7) :** `.gitignore`, `README.md`, `app.py`, `src/drug_resolver.py`, `src/rag_pipeline.py`, `src/reasoning_pipeline.py`.
+- **Fichiers protégés inchangés :** `src/ansm_review_policy.py` (`95192d0…`) et `data/graph/triples_ansm_interactions.jsonl` (`c69906f…`, **62** lignes) — aucune donnée clinique modifiée.
+
+### 5.1 Première fusion (historique) — 52 fichiers indexés
 
 `git -C D:\RCR_project_test_merge_p3 diff --cached --stat` recense **52 fichiers indexés** (`+113 564` / `-9 338` lignes) résultant de la fusion `origin/main` -> `test-merge-p3`, plus un fichier non suivi généré lors de la suite de tests (`data/openfda_cache.json`, ignoré par `.gitignore`) :
 
@@ -85,7 +114,17 @@ Pour préserver l'intégrité de `D:\RCR_project` et éviter la collision sur le
 
 ## 6. Conflits de fusion et résolutions
 
-### 6.1 Les 7 conflits explicites résolus
+### 6.0 Seconde fusion (`origin/main @ 59a6ee8`) — 5 conflits explicites résolus
+
+| Fichier | Nature du conflit | Stratégie retenue | Justification technique vérifiée |
+|---|---|---|---|
+| `.gitignore` | Ajouts d'entrées des deux côtés | Union des deux jeux d'entrées | Conserve les exclusions P3 (`data/openfda_cache.json`, caches) et celles de `origin/main` |
+| `README.md` | Documentation S1–S5 `origin/main` vs compléments P3/Option A | Fusion réconciliée | Contenu `main` conservé + sections P3/Option A et tableau de séparation des branches restaurés |
+| `src/rag_pipeline.py` | Garde-fous P3 vs expansion de requête par classe thérapeutique de `origin/main` | `--ours` + greffe ciblée de l'expansion `rag_query` (`detected`) | `filter_safe_rag_chunks`, `policy_fingerprint()` et le filtrage ANSM restent intacts ; l'expansion de classe ne réintroduit aucune arête ANSM |
+| `src/reasoning_pipeline.py` | Flux fail-closed P3 vs fonctionnalités `main` (salutations, symptômes, classes, `skipped_retrieval`) | Fusion manuelle basée sur le flux fail-closed P3 + apports sûrs `main` | Option A (abstention, `policy_fp`/`prompt_fp`) préservée ; accueil/symptômes/classes non-ANSM intégrés ; défauts latents corrigés (`pipeline_tools`→`tools_used`, `next_order`, `raw_retrieval_count`, `extra_meta` dupliqué) |
+| `src/week5_adapters.py` | Adaptateurs P5 vs version `main` | Conservé `--ours` | Conserve `_TOOL_CANONICAL_MAP`, la déduplication et `_normalize_p4_item` à 5 arguments (contrat `source`/`source_name` vérifié par les tests) |
+
+### 6.1 Première fusion (historique) — les 7 conflits explicites résolus
 
 | Fichier | Nature du conflit | Stratégie retenue | Justification technique vérifiée |
 |---|---|---|---|
@@ -97,7 +136,9 @@ Pour préserver l'intégrité de `D:\RCR_project` et éviter la collision sur le
 | `tests/test_week5_integration.py` | Assertions P5 supposant ANSM actif (`test_1`–`test_3`) + test P4 (`test_5`) | Conservé `--theirs` (`origin/main @ 6d87ae2`) | Décision explicite de conserver les tests P5 d'origine intacts afin d'exposer objectivement les régressions réelles |
 | `README.md` | Documentation S1–S5 `origin/main` vs compléments P3 (`Retraits`, Option A, Agent optionnel) | Fusion réconciliée | Conserve les tableaux/commandes S1–S5 (étiquetés *baseline `main` à ANSM actif*) et ajoute la Section 6 P3 (Option A, Q2 Retraits, `13 695` chunks) |
 
-### 6.2 Anomalie critique d'auto-fusion corrigée dans `src/graph_engine.py`
+### 6.2 Anomalie critique d'auto-fusion corrigée dans `src/graph_engine.py` (historique — première fusion)
+
+> *Anomalie constatée lors de la première fusion (`origin/main @ 6d87ae2`). La seconde fusion n'a pas rouvert `src/graph_engine.py` (delta nul).*
 
 L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `src/graph_engine.py` (lignes `561–775`), insérant les fonctions multi-sauts non filtrées d'`origin/main` (`traverse_2hop_brand_interactions`, `traverse_3hop_brand_to_brand`, `query_multi_hop`) au-dessus de la section `4b` protégée par `_filter_edge_for_traversal`. Les lignes dupliquées `561–775` ont été supprimées afin qu'il ne subsiste que l'implémentation protégée par Option A.
 
@@ -107,7 +148,8 @@ L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `sr
 
 | # | Commande exécutée (`D:\RCR_project_test_merge_p3`, `OPENBLAS_NUM_THREADS=1`, `HF_HUB_OFFLINE=1`) | Résultat exact | Code sortie | Statut |
 |---:|---|---|---:|---|
-| 1 | `python -B -m unittest discover -s tests -v` | **148** tests exécutés : **148 PASS**, **0 FAIL**, **0 ERROR** (`152.176s` Phase 7 ; `137.272s` Phase 4) | `0` | **PASS** |
+| 1 | `python -B -m unittest discover -s tests` | **165** tests exécutés : **165 PASS**, **0 FAIL**, **0 ERROR** (`~54 s`, seconde fusion) | `0` | **PASS** |
+| 1b | `python -B -m pytest -q` | **185 passed, 10 subtests passed** (`~56 s`, `pytest-9.2.0`, Python `3.12.8`) | `0` | **PASS** |
 | 2 | `python -B -m pytest tests/test_graph_engine.py -v` (`pytest-9.2.0`, Python `3.12.8`) | **12 passed** in `0.50s` | `0` | **PASS** |
 | 3 | `python -B tests/test_graph_engine.py` | **12 passed**, **0 failed** | `0` | PASS |
 | 4 | `python -B validate_triples.py` | **181 / 181** triplets valides, **0 erreur** (`MEMBRE_DE`: 119, `INTERAGIT_AVEC`: 62) | `0` | PASS |
@@ -122,7 +164,9 @@ L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `sr
 | 13 | 9 scénarios démo `app.py` via `reason_and_answer(..., use_llm=False)` | 9 / 9 exécutés sans exception (détails §10) | `0` | PASS (hors-ligne déterministe) |
 | 14 | `git diff --check` | Aucune sortie | `0` | PASS |
 
-### 7.1 Alignement Option A (Phase 4) & comparaison avec le rapport précédent (`4eb65ad`)
+### 7.1 Alignement Option A (Phase 4, historique) & comparaison avec le rapport précédent (`4eb65ad`)
+
+> *Mesures historiques de la première fusion. Les compteurs de tests ci-dessous (`148/148`) précèdent l'ajout des suites `main` ; l'état courant après seconde fusion est **`165/165` unittest** et **`185 passed + 10 subtests` pytest** (§7, ligne 1/1b).*
 
 | Évolution | Rapport précédent (`4eb65ad`, pré-Phase 4) | État final Phase 7 (`test-merge-p3` + Phase 4) | Détail exact |
 |---|---|---|---|
@@ -143,11 +187,11 @@ L'auto-fusion Git 3 voies avait silencieusement dupliqué la section `4b` de `sr
 
 ## 8. Comparaison ligne de base `main` vs branche intégrée `test-merge-p3`
 
-> **Distinction méthodologique :** Sur le dépôt d'origine, P5 a rapporté « `89/89` tests PASS, `4/4` S5 KPIs à 100%, `12/12` ablation PASS ». Le commit `origin/main @ 6f737e2` documente explicitement `72/72 tests, 4/4 KPIs at 100%` (correspondant aux 72 tests `unittest` d'`origin/main`, plus 12 tests `pytest` `test_graph_engine` = 84), tandis que `89/89` n'a pas été reproduit directement sur `main` dans cette session (marqué *rapporté*).
+> **Distinction méthodologique :** Sur un export propre de `origin/main @ 59a6ee8` (lecture seule, hors worktree), la référence `main` a été **reproduite** dans cette session : **`89/89` tests `unittest` PASS**, **`4/4` KPIs S5 à `100 %`**, et **`15/15` statuts/citations du stress-test** conformes à `docs/semaine5_tests_generalisation_et_stress.md`. La branche intégrée conserve ces acquis sous Option A, avec les écarts intentionnels documentés ci-dessous.
 
 | Dimension | Baseline `main` (rapporté / documenté `origin/main`) | Branche intégrée `test-merge-p3` (mesuré) | Écart | Statut & Cause |
 |---|---|---|---|---|
-| **Tests unitaires `unittest`** | `89/89` *(rapporté P5)* · `72/72` *(commit `6f737e2`)* | **148 / 148 PASS** (`test_1`–`test_3` alignés + `test_9` ajouté) | `0` échec | **100 % PASS (`exit 0`) sous Option A** |
+| **Tests unitaires `unittest`** | `89/89` *(rapporté P5)* · `72/72` *(commit `6f737e2`)* | **165 / 165 PASS** (suites `main` + Option A alignées) | `0` échec | **100 % PASS (`exit 0`) sous Option A** |
 | **Graph Engine (`pytest` & script)** | `12 / 12` (`docs` / `test_graph_engine.py`) | **12 / 12 PASS** | `0` | **Équivalent — Compatible** |
 | **Validation triplets (`validate_triples.py`)** | `181 / 181` (ou graphe validé) | **181 / 181 PASS** (`0` erreur) | `0` | **Équivalent — Compatible** |
 | **KPI 1 (Citations ancrées)** | `117 / 117 (100.0 %)` *(avec LLM + ANSM actif)* | **89 / 89 (100.0 %)** *(`use_llm=False`, Option A)* | `-28` citations vérifiées (`0 %` sur taux) | **100 % ancrage conservé** ; moins de citations ANSM car `W5_02`/`W5_04` abstiennent |
@@ -210,19 +254,35 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
 | **H11** | `no_conclusion` (`azithromycine + paracétamol`) | `no_conclusion` | `[]` | `0 / 0` (struct: 0) | **PASS** | Abstention + clause de sécurité |
 | **H12** | `out_of_scope` (`néfopam`) | `out_of_scope` | `[]` | `0 / 0` (struct: 0) | **PASS** | Refus hors-RCP intact |
 
-### 10.2 Comportement des 9 parcours de démonstration `app.py` (`use_llm=False`)
+### 10.2 Comportement des parcours de démonstration `app.py` (`use_llm=False`)
 
-- Import Streamlit (`import app`) : **BLOCKED** (`No module named 'streamlit'`).
-- Exécution déterministe sous-jacente via `reason_and_answer(..., use_llm=False)` :
-  - **Demo 1** (*Voltarene + Losartan*) : `status="no_conclusion"`, 0 règle ANSM, `conflicts=["unreviewed_ansm_rag_blocked"]`, 0 citation.
-  - **Demo 2** (*Doliprane + Paralgan*) : `status="answered"`, `regle_doublon_dci`, 6 citations.
-  - **Demo 3** (*Ibuprofène grossesse*) : `status="answered"`, `regle_classe_grossesse`, 6 citations.
-  - **Demo 4** (*Cockcroft 78 ans + 46 kg + 165 umol/L + 3500 mg paracétamol + OpenFDA Acepral*) : les **3 outils P4** (`cockcroft_gault_calculator`, `max_daily_dose_checker`, `openfda_drug_label`) se déclenchent ici (car `umol/L` est écrit en ASCII et `Acepral` figure dans la liste blanche `tools_clinical.py:443`) ; `status="no_conclusion"` car les résultats d'outils ne constituent pas à eux seuls des arêtes symboliques, avec `conflicts=["unreviewed_ansm_rag_blocked"]`.
-  - **Demo 5** (*Équivalents Amlor*) : `status="answered"`, `regle_substitution_equivalent`, 16 citations.
-  - **Demo 6** (*Zyloxor 500 mg*) : `status="out_of_scope"`, 0 citation.
-  - **Demo 7** (*Arabe ibuprofène grossesse*) : `status="answered"`, `regle_classe_grossesse`, 6 citations.
-  - **Demo 8** (*Conflit Voltarène + Losartan*) : `status="answered"` (doublon sur `Voltarène`/`diclofénac` dans la question), `conflicts=["unreviewed_ansm_rag_blocked"]`, **0 arête `INTERAGIT_AVEC`** exposée.
-  - **Demo 9** (*Versions Losartan + Doxycycline*) : `status="no_conclusion"`, `conflicts=["unreviewed_ansm_rag_blocked"]`, 0 citation.
+> La seconde fusion remplace l'ancien harnais `DEMO_SCENARIOS` par **`DEMO_CARDS` (5 cartes)** et **`QUICK_CHIPS` (5 jetons)** dans `app.py`.
+
+- Import Streamlit (`import app`) : **BLOCKED** (`No module named 'streamlit'`) → interface **`NOT VERIFIED`**.
+- Exécution déterministe sous-jacente via `reason_and_answer(..., use_llm=False)` sur les `DEMO_CARDS` :
+
+| Carte | Requête (`DEMO_CARDS`) | Statut | Citations | Symbolique | Niveaux ANSM | `gated` bloqués | Outils |
+|---|---|---:|---:|---:|---|---:|---:|
+| **01** `demo_ansm` | Voltarène + Losartan (niveau ANSM) | `no_conclusion` | 0 | 0 | `[]` | 62 | 0 |
+| **02** `demo_miph` | Équivalents Amlor | `answered` | 16 | 1 | `[]` | 62 | 0 |
+| **03** `demo_tools` | Cockcroft-Gault + dose max + OpenFDA Acepral | `no_conclusion` | 0 | 0 | `[]` | 62 | **3** (`cockcroft_gault_calculator`, `max_daily_dose_checker`, `openfda_drug_label`) |
+| **04** `demo_cmp` | Ibuprofène + acide acétylsalicylique | `no_conclusion` | 0 | 0 | `[]` | 62 | 0 |
+| **05** `demo_eval` | *(onglet Évaluation, requête vide)* | — | — | — | — | — | — |
+
+- **Points de sécurité confirmés :** toutes les cartes interactionnelles (01 et 04) abstiennent en `no_conclusion`, **0** niveau ANSM exposé, **0** citation inventée, `blocked_count=62` sur `unreviewed_ansm_interactions_gated` ; la carte 03 déclenche bien les **3 outils P4** sans divulguer d'interaction ANSM.
+- Les **`QUICK_CHIPS`** (Voltarène+Cozaar, Doliprane+Paralgan, Ibuprofène grossesse, Équivalents Amlor, Zyloxor) couvrent les même chemins (abstention ANSM, doublon DCI, classe/grossesse, substitution MIPH, `out_of_scope`).
+
+### 10.3 Gate G — 3 requêtes de conflit Voltarene / Losartan (post-seconde fusion)
+
+Requêtes exécutées via `reason_and_answer(..., use_llm=False)` ; **toutes** satisfont l'attente **Proposal A** : `status == "no_conclusion"`, **0** niveau ANSM, `symbolic_findings == []`, `citations == []`, aucun gagnant de conflit, détection médicamenteuse conservée (`DRUG_03_diclofenac`, `DRUG_32_losartan`), et `blocked_count == 62` sur `unreviewed_ansm_interactions_gated`.
+
+| Requête | Source | Statut | Citations | Symbolique | Niveaux ANSM | `gated` bloqués | Gagnants |
+|---|---|---|---:|---:|---|---:|---:|
+| `Peut-on associer Voltarène et Losartan ? Quel est le niveau d'interaction ANSM ?` | `test_cahier_des_charges_checklist.py::test_02` | `no_conclusion` | 0 | 0 | `[]` | 62 | 0 |
+| `Y a-t-il un conflit entre les sources (ANSM, DailyMed, ANPP) pour Voltarène et Losartan ?` | `test_cahier_des_charges_checklist.py::test_05` | `no_conclusion` | 0 | 0 | `[]` | 62 | 0 |
+| `Peut-on associer Voltarene et Losartan ?` | `test_conversational_and_classes.py::test_voltarene_losartan_interaction_preserved` | `no_conclusion` | 0 | 0 | `[]` | 62 | 0 |
+
+> Le compteur `blocked_count == 62` est asserté **uniquement** pour `unreviewed_ansm_interactions_gated` ; aucun compteur n'est figé pour `unreviewed_ansm_rag_blocked` (celui-ci varie selon le top-k RAG).
 
 ---
 
@@ -353,19 +413,25 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
    - `tests/test_week5_integration.py` (`test_1`, `test_2`, `test_3`, nouveau `test_9`) et `tests/test_reasoning_w4.py` (`11/11`) passent désormais à **100 %** en validant explicitement le refus `no_conclusion` et la non-fuite des interactions ANSM non approuvées.
    - `origin/main:tests/test_reasoning_w4.py` (`test_1`, `test_2`) reste incompatible uniquement lorsqu'on rejoue l'ancienne version pré-Option A de `origin/main` en lecture seule. `W5_02`, `W5_04`, `H01`, `H02` abstraient légitimement en `no_conclusion` tant qu'aucune validation clinique humaine n'est enregistrée.
 2. **Catégorie B — Régressions techniques pré-existantes sur `origin/main` (`6d87ae2`) — CORRIGÉES EN PHASE 1 :**
-   - **`test_5` (`AssertionError: 0 != 1`) — CORRIGÉ :** `src/week5_adapters.py::detect_and_run_clinical_tools` a retrouvé la boucle complète `_parse_clinical_tool_requests` / `_call_p4_tool` (factorisée avec `_normalize_p4_item`) lorsqu'un outil manque ou que P4 est indisponible/simulé. Vérifié `ok` sur les 147 tests.
+   - **`test_5` (`AssertionError: 0 != 1`) — CORRIGÉ :** `src/week5_adapters.py::detect_and_run_clinical_tools` a retrouvé la boucle complète `_parse_clinical_tool_requests` / `_call_p4_tool` (factorisée avec `_normalize_p4_item`) lorsqu'un outil manque ou que P4 est indisponible/simulé. Vérifié `ok` sur les **165** tests de la suite courante.
    - **`W5_07` (`cockcroft_gault`) — CORRIGÉ :** `src/tools_clinical.py::_norm` normalise désormais `\u00b5` et `\u03bc` en `u`. Vérifié `PASS` dans `evaluate_week5` (`warning`).
    - **`W5_08` (`query_openfda`) — CORRIGÉ :** `src/tools_clinical.py::route_and_execute_tools` étend les mots-clés OpenFDA (`boxed_warning`, `effective_time`), recherche l'ensemble des clés `ALGERIAN_BRAND_FALLBACK` + `FR_TO_EN_DCI`, et se replie sur `ctx.get("dci")`. Vérifié `PASS` dans `evaluate_week5` (`live`).
 3. **Catégorie C — Écart normal dû à l'exécution sans LLM (`use_llm=False`) :**
    - `W5_01`, `W5_05`, `H09` : en mode déterministe (`use_llm=False`), `reason_and_answer` synthétise uniquement les triplets symboliques et n'intègre pas dans le texte les détails lexicaux présents seulement dans les extraits RAG (`folate`, `2 mois`, `aliskiren`), bien que toutes les citations et conflits de version soient correctement retournés (`100%`). Exécution avec `GROQ_API_KEY` requise pour vérifier la synthèse textuelle complète.
+4. **Catégorie D — Isolation de tests sous découverte complète (seconde fusion) :**
+   - `tests/test_ansm_phasea_gating_rag.py` mockait `_cached_graph` / `_cached_graph_sig` sans `_cached_graph_meta`. Sous `unittest discover`/`pytest` complet, le cache méta restait pollué et `blocked_ansm_interactions` tombait à `0` pour des chargements ultérieurs, cassant les 3 assertions de conflit. Correctif : ajout du patch `_cached_graph_meta` dans les deux contextes mockés → **11/11** gating_rag, suite complète verte.
+5. **Catégorie E — Régression faux positif de résolution (H10, seconde fusion) :**
+   - L'ajout du `drug_resolver.py` de `main` rendait « angio-œdème » ambigu (marque `angiosar`). Correctif : ajout de `"angio"`, `"œdeme"`, `"oedeme"` à `STOP_BRANDS` dans `src/drug_resolver.py` → **H10** repasse à `answered` (9 citations, 10 découvertes symboliques) sans toucher aux données cliniques. **H01/H02** restent `no_conclusion` (attendu Option A) ; **H09** reste dépendant du LLM (pré-existant).
 
 ---
 
 ## 15. Limites, tests bloqués et éléments NON VÉRIFIÉS
 
+- **Limite clinique assumée (Option A) :** les **62** interactions ANSM restent `legacy_unreviewed` et bloquées faute d'approbation clinique humaine formelle (`approved_active` + `approval_ref` + `applicability`). En conséquence, toute question portant sur ces interactions (Voltarène/Losartan, AINS+IEC, AINS+ARA II, ibuprofène+ASA, etc.) abstient en `no_conclusion` : c'est un **choix de sécurité**, pas une régression. Le `KPI 2 = 2/3` en découle directement (`W5_04` bloqué).
+- **Aucune donnée clinique modifiée :** ni `src/ansm_review_policy.py` (`95192d0…`), ni `data/graph/triples_ansm_interactions.jsonl` (`c69906f…`, 62 lignes), ni les jeux d'évaluation n'ont été altérés pour faire passer un test.
 - **Appels LLM Groq (`NOT VERIFIED`) :** `evaluate_week5.py` (mode par défaut), `evaluate_reasoning_ablation.py` (Systèmes A/B/C), et `rag_pipeline.answer_question()` sur requêtes non refusées par Option A (`W5_02`) n'ont pas pu être exécutés faute de `GROQ_API_KEY` dans l'environnement / `.env`.
-- **Interface Web Streamlit (`NOT VERIFIED`) :** `app.py` n'a pas pu être importé ni lancé en serveur UI (`No module named 'streamlit'`).
-- **Appels réseau OpenFDA sur `W5_08` :** vérifié `live` (`provenance=live`) lors de l'exécution `evaluate_week5` offline Phase 2 ; les tests unitaires hors-ligne/timeout passent également (`test_tools_clinical.py` `12/12` + `test_5` `ok`). Le cache généré `data/openfda_cache.json` reste exclu du périmètre Git (`.gitignore`).
+- **Interface Web Streamlit (`NOT VERIFIED`) :** `app.py` n'a pas pu être importé ni lancé en serveur UI (`No module named 'streamlit'` ; installation globale interdite ; `data/chroma_db/` absent).
+- **Appels réseau OpenFDA sur `W5_08` :** vérifié `live` (`provenance=live`) lors de l'exécution `evaluate_week5` offline ; les tests unitaires hors-ligne/timeout passent également (`test_tools_clinical.py` `12/12` + `test_5` `ok`). Le cache généré `data/openfda_cache.json` reste exclu du périmètre Git (`.gitignore`).
 
 ---
 
@@ -373,9 +439,10 @@ Définitions exactes lues dans `src/evaluate_week5.py` :
 
 **Verdict :** **`GO` sur la qualité logicielle et la conformité Option A ; `NO-GO` pour fusion finale sans exécution préalable des 2 contrôles environnementaux (`GROQ_API_KEY` et `streamlit`).**
 
-**Preuves consolidées (Phase 7) :**
-- **`148 / 148` PASS** sur `unittest discover -s tests -v` (exit `0`), **`12 / 12` PASS** sur `pytest tests/test_graph_engine.py` (exit `0`), **`181 / 181` PASS** sur `validate_triples.py` (exit `0`).
-- **KPIs offline :** `KPI 1 = 89 / 89 (100.0 %)`, `KPI 2 = 2 / 3 (66.7 %, normal sous Option A)`, `KPI 3 = 12 / 12 (100.0 %)`, `KPI 4 = 3 / 3 (100.0 %)`.
+**Preuves consolidées (seconde fusion, `origin/main @ 59a6ee8`) :**
+- **`165 / 165` PASS** sur `python -B -m unittest discover -s tests` (exit `0`), **`185 passed + 10 subtests`** sur `python -B -m pytest -q` (exit `0`), **`181 / 181` PASS** sur `validate_triples.py` (exit `0`).
+- **KPIs offline (`evaluate_week5.py --no-llm --no-cache`) :** `KPI 1 = 89 / 89 (100.0 %)`, `KPI 2 = 2 / 3 (66.7 %, normal sous Option A)`, `KPI 3 = 12 / 12 (100.0 %)`, `KPI 4 = 3 / 3 (100.0 %)`.
+- **Stress-test 15 questions :** **9 `answered`, 4 `no_conclusion`, 2 `out_of_scope`** ; les 3 divergences de statut vs `main` (`Q01`, `Q02`, `Q04`) sont exactement les interactions ANSM bloquées par Option A, avec **0** fuite et détection médicamenteuse conservée.
 - **Sécurité clinique :** **62 / 62** interactions ANSM bloquées fail-closed à trois niveaux (chargement, filtre par arête `0 / 62` actif, filtre RAG `581 / 581` chunks retirés), **0 fuite** en RAG filtré, graphe multi-sauts, citations et traces (`test_9` + harnais d'audit lecture seule, exit `0`).
 
 **Conditions finales avant ouverture/fusion de PR vers `main` :**

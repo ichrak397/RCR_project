@@ -28,6 +28,7 @@ try:
         is_nomenclature_chunk,
         norm_arabic,
         norm_latin,
+        resolve_therapeutic_class,
     )
     from src.hybrid_search_v2 import search as hybrid_search
     from src.ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
@@ -49,6 +50,7 @@ except ImportError:
         is_nomenclature_chunk,
         norm_arabic,
         norm_latin,
+        resolve_therapeutic_class,
     )
     from hybrid_search_v2 import search as hybrid_search
     from ansm_review_policy import filter_safe_rag_chunks, policy_fingerprint
@@ -199,8 +201,11 @@ def _deterministic_refusal_reason(query: str, chunks: list[dict]) -> str | None:
             return "no_clinical_rcp_for_drug"
 
     # 2. No 40-drug DCI detected -> only allow if it's clearly a class/ANSM/Thésaurus query
+    resolved_classes = resolve_therapeutic_class(query)
+    has_in_cat_class = any(bool(c.get("in_catalogue")) for c in resolved_classes)
     is_class_or_meta = (
         src_filter == "ansm"
+        or has_in_cat_class
         or any(term in q_lat for term in CLASS_OR_META_TERMS)
         or any(term in q_ar for term in CLASS_OR_META_TERMS)
     )
@@ -323,8 +328,14 @@ def answer_question(
     })
 
     raw_chunks: list[dict] = []
+    rag_query = query
+    if not detected:
+        in_cat_classes = [c for c in resolve_therapeutic_class(query) if c.get("in_catalogue")]
+        if in_cat_classes:
+            rag_query = f"{query} {in_cat_classes[0]['label']}"
+
     try:
-        raw_chunks = hybrid_search(query, k=k)
+        raw_chunks = hybrid_search(rag_query, k=k)
         steps.append({
             "step": "retrieval",
             "order": 2,

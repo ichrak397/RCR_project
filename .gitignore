@@ -15,6 +15,9 @@ venv/
 .vscode/
 .idea/
 
+# Backup files
+*.bak
+
 # OS
 .DS_Store
 Thumbs.db
@@ -26,6 +29,7 @@ data/records/foreign_records_final_all.jsonl
 # Nested repository (old copy)
 RCR_project/
 
+data/vectordb/
 data/chroma_db/
 data/llm_cache.json
 data/llm_reasoning_cache.json
@@ -34,3 +38,4 @@ data/llm_week5_cache.json
 data/openfda_cache.json
 data/llm_extract_cache.json
 data/graph/llm_extract_cache.json
+data/llm_seul_cache.json

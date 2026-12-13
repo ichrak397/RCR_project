@@ -286,7 +286,8 @@ class TestTargetedRagSafetyAndCache(unittest.TestCase):
                  mock.patch.object(reasoning_pipeline, "GRAPH_DIR", empty_graph_dir), \
                  mock.patch.object(reasoning_pipeline, "TRUSTED_DIRECT_SOURCE_PATHS", ()), \
                  mock.patch.object(reasoning_pipeline, "_cached_graph", None), \
-                 mock.patch.object(reasoning_pipeline, "_cached_graph_sig", None):
+                 mock.patch.object(reasoning_pipeline, "_cached_graph_sig", None), \
+                 mock.patch.object(reasoning_pipeline, "_cached_graph_meta", {}):
                 G = reasoning_pipeline.load_reasoning_graph(force_reload=True)
             contient_edges = [d for _, _, d in G.edges(data=True) if d.get("predicate") == "CONTIENT"]
             self.assertEqual(len(contient_edges), 1)
@@ -474,7 +475,8 @@ class TestMultiHopAndAllowlistSecurity(unittest.TestCase):
                  mock.patch.object(reasoning_pipeline, "ANSM_ENTRIES_PATH", td / "missing_ansm.jsonl"), \
                  mock.patch.object(reasoning_pipeline, "TRUSTED_DIRECT_SOURCE_PATHS", ()), \
                  mock.patch.object(reasoning_pipeline, "_cached_graph", None), \
-                 mock.patch.object(reasoning_pipeline, "_cached_graph_sig", None):
+                 mock.patch.object(reasoning_pipeline, "_cached_graph_sig", None), \
+                 mock.patch.object(reasoning_pipeline, "_cached_graph_meta", {}):
                 G = reasoning_pipeline.load_reasoning_graph(force_reload=True)
             self.assertNotIn("IND_douleur_test_new", G)
 
